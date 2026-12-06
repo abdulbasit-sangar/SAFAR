@@ -118,9 +118,7 @@ export const AdminLayout = () => {
       {/* Mobile navigation drawer */}
       <div
         className={`fixed inset-0 z-[60] md:hidden ${
-          drawerOpen
-            ? "pointer-events-auto"
-            : "pointer-events-none"
+          drawerOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
         aria-hidden={!drawerOpen}
       >
@@ -273,10 +271,7 @@ export const AdminLayout = () => {
           </div>
         </header>
 
-        <main
-          id="main-content"
-          className="min-w-0 flex-1 overflow-x-hidden"
-        >
+        <main id="main-content" className="min-w-0 flex-1 overflow-x-hidden">
           <OfflineBanner />
           <Outlet />
         </main>
