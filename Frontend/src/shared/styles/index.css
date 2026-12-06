@@ -153,9 +153,9 @@
     background-color: var(--bg);
     color: var(--text);
     transition:
-      background-color 220ms ease,
-      color 220ms ease,
-      border-color 220ms ease;
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
   }
 
   ::selection {
@@ -629,7 +629,7 @@
      Hook classes live in HeroSection.jsx / HeroSearchBar.jsx; light mode
      keeps the existing Tailwind classes untouched. */
   .hero-bg-img {
-    transition: filter 350ms ease;
+    transition: filter 200ms ease;
   }
   html[data-theme="dark"] .hero-bg-img {
     filter: brightness(0.7) saturate(0.92);
@@ -918,16 +918,229 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
 
   /* ── Theme-adaptive logo ──────────────────────────────────────────────
      The navbar / footer / admin header render two <img> tags carrying
-     .logo-light and .logo-dark. This swap shows the matching artwork for
-     the active theme with zero JS. */
+     .logo-light and .logo-dark inside one link. Both are stacked in the
+     same grid cell and cross-fade by opacity, so the logo changes at
+     exactly the same speed as the rest of the theme flip instead of
+     snapping with a display swap. The hidden logo leaves the
+     accessibility tree once its fade finishes (visibility). */
+  a:has(> .logo-light):has(> .logo-dark) {
+    display: inline-grid;
+    align-items: center;
+    justify-items: start;
+  }
+  .logo-light,
   .logo-dark {
-    display: none;
+    grid-area: 1 / 1;
+  }
+  .logo-light {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease;
+  }
+  .logo-dark {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s linear 200ms;
   }
   html[data-theme="dark"] .logo-light {
-    display: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s linear 200ms;
   }
   html[data-theme="dark"] .logo-dark {
-    display: block;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease;
+  }
+
+  /* ── Theme toggle icons ───────────────────────────────────────────────
+     Both icons are stacked in one grid cell and cross-fade with the theme,
+     so the button changes at the same speed as everything else. */
+  .theme-toggle-btn {
+    display: grid;
+    place-items: center;
+  }
+  .theme-icon {
+    grid-area: 1 / 1;
+  }
+  .theme-icon-sun {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s linear 200ms;
+  }
+  .theme-icon-moon {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease;
+  }
+  html[data-theme="dark"] .theme-icon-sun {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease;
+  }
+  html[data-theme="dark"] .theme-icon-moon {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s linear 200ms;
+  }
+
+  /* ── Home hero slider (theme colors) ──────────────────────────────────
+     The slider JSX carries only each slide's static variant; every color
+     below resolves from CSS, so the hero flips in the same frame as the
+     navbar. `html[data-theme="dark"]` overrides give the light slide its
+     deep-blue dark-site look. */
+  .hero-section {
+    background-color: #ffffff;
+  }
+  html[data-theme="dark"] .hero-section {
+    background-color: #080f1e;
+  }
+  .hero-band--dark {
+    background-image: linear-gradient(to right, #080f1e 0%, #142747 55%, #1e40af 100%);
+  }
+  html[dir="rtl"] .hero-band--dark {
+    background-image: linear-gradient(to left, #080f1e 0%, #142747 55%, #1e40af 100%);
+  }
+  .hero-band--light {
+    background-image: linear-gradient(to right, #f8fafc 0%, #eff6ff 55%, #dbeafe 100%);
+  }
+  html[dir="rtl"] .hero-band--light {
+    background-image: linear-gradient(to left, #f8fafc 0%, #eff6ff 55%, #dbeafe 100%);
+  }
+  html[data-theme="dark"] .hero-band--light {
+    background-image: linear-gradient(to right, #0b1220 0%, #152a4e 55%, #1e40af 100%);
+  }
+  html[data-theme="dark"][dir="rtl"] .hero-band--light {
+    background-image: linear-gradient(to left, #0b1220 0%, #152a4e 55%, #1e40af 100%);
+  }
+  .hero-dotpattern {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .hero-dotpattern--dark {
+      display: block;
+    }
+    html[data-theme="dark"] .hero-dotpattern--light {
+      display: block;
+    }
+  }
+  .hero-shape1--dark {
+    background-color: rgb(255 255 255 / 0.07);
+  }
+  .hero-shape1--light {
+    background-color: rgb(30 58 138 / 0.07);
+  }
+  html[data-theme="dark"] .hero-shape1--light {
+    background-color: rgb(255 255 255 / 0.07);
+  }
+  .hero-shape2--dark {
+    background-color: rgb(147 197 253 / 0.35);
+  }
+  .hero-shape2--light {
+    background-color: rgb(30 64 175 / 0.35);
+  }
+  html[data-theme="dark"] .hero-shape2--light {
+    background-color: rgb(147 197 253 / 0.35);
+  }
+  .hero-ribbon--dark {
+    background-color: rgb(96 165 250 / 0.2);
+  }
+  .hero-ribbon--light {
+    background-color: rgb(59 130 246 / 0.2);
+  }
+  html[data-theme="dark"] .hero-ribbon--light {
+    background-color: rgb(96 165 250 / 0.2);
+  }
+  .hero-heading--dark {
+    color: #ffffff;
+  }
+  .hero-heading--light {
+    color: var(--color-navy);
+  }
+  html[data-theme="dark"] .hero-heading--light {
+    color: #ffffff;
+  }
+  .hero-accent--dark {
+    color: #93c5fd;
+  }
+  .hero-accent--light {
+    color: var(--color-brand-dark);
+  }
+  html[data-theme="dark"] .hero-accent--light {
+    color: #93c5fd;
+  }
+  .hero-subtitle--dark {
+    color: rgb(255 255 255 / 0.85);
+  }
+  .hero-subtitle--light {
+    color: var(--color-ash);
+  }
+  html[data-theme="dark"] .hero-subtitle--light {
+    color: rgb(255 255 255 / 0.85);
+  }
+  .hero-cta--dark {
+    background-color: var(--color-graphite-950);
+    color: var(--color-brand-dark);
+  }
+  .hero-cta--dark:hover {
+    background-color: var(--color-brand-pale);
+  }
+  html[data-theme="dark"] .hero-cta--dark {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+  html[data-theme="dark"] .hero-cta--dark:hover {
+    background-color: #1d4ed8;
+  }
+  .hero-cta--light {
+    background-color: var(--color-brass);
+    color: #ffffff;
+  }
+  .hero-cta--light:hover {
+    background-color: var(--color-brass-dark);
+  }
+  html[data-theme="dark"] .hero-cta--light {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+  html[data-theme="dark"] .hero-cta--light:hover {
+    background-color: #1d4ed8;
+  }
+  .hero-arrow {
+    color: #ffffff;
+  }
+  .hero-section[data-variant="light"] .hero-arrow {
+    color: var(--color-navy);
+  }
+  html[data-theme="dark"] .hero-section .hero-arrow {
+    color: #ffffff;
+  }
+  .hero-dot--active {
+    background-color: #ffffff;
+  }
+  .hero-section[data-variant="light"] .hero-dot--active {
+    background-color: var(--color-brand);
+  }
+  html[data-theme="dark"] .hero-section[data-variant="light"] .hero-dot--active {
+    background-color: #ffffff;
+  }
+  .hero-dot--idle {
+    background-color: rgb(255 255 255 / 0.4);
+  }
+  .hero-dot--idle:hover {
+    background-color: rgb(255 255 255 / 0.7);
+  }
+  .hero-section[data-variant="light"] .hero-dot--idle {
+    background-color: rgb(37 99 235 / 0.3);
+  }
+  .hero-section[data-variant="light"] .hero-dot--idle:hover {
+    background-color: rgb(37 99 235 / 0.6);
+  }
+  html[data-theme="dark"] .hero-section[data-variant="light"] .hero-dot--idle {
+    background-color: rgb(255 255 255 / 0.4);
+  }
+  html[data-theme="dark"] .hero-section[data-variant="light"] .hero-dot--idle:hover {
+    background-color: rgb(255 255 255 / 0.7);
   }
 
   /* ── Admin sidebar + dashboard ─────────────────────────────────────── */
@@ -1079,18 +1292,28 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   }
 }
 
-/* Added to <html> for ~350ms while the theme flips (see theme.js) so every
-   surface cross-fades smoothly instead of snapping. */
+/* Fallback fade for browsers without View Transitions (see theme.js):
+   added to <html> just before the flip so every surface cross-fades
+   together at the same 200ms speed. */
 html.theme-transition,
 html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {
   transition:
-    background-color 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease,
-    fill 220ms ease,
-    stroke 220ms ease !important;
+    background-color 200ms ease,
+    background-image 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    fill 200ms ease,
+    stroke 200ms ease !important;
+}
+
+/* View Transition cross-fade: the whole viewport (navbar, hero and
+   page) fades as one image at the same fast 200ms speed. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

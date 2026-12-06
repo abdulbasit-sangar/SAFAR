@@ -32,17 +32,14 @@ export const ThemeToggle = ({ className = "" }) => {
       aria-label={t(dark ? "nav.themeLight" : "nav.themeDark")}
       title={t(dark ? "nav.themeLight" : "nav.themeDark")}
       className={clsx(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone",
+        "theme-toggle-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone",
         "transition-all duration-200 hover:bg-brass/10 hover:text-brass-dark",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass",
         className,
       )}
     >
-      {dark ? (
-        <SunIcon className="h-[18px] w-[18px]" />
-      ) : (
-        <MoonIcon className="h-[18px] w-[18px]" />
-      )}
+      <SunIcon className="theme-icon theme-icon-sun h-[18px] w-[18px]" />
+      <MoonIcon className="theme-icon theme-icon-moon h-[18px] w-[18px]" />
     </button>
   );
 };
