@@ -87,6 +87,277 @@ try {
     }
   }
 
+  if (scenario === "usaPrice") {
+    await initI18n();
+    const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");
+    const { ToastProvider } = await load("/src/store/ui/ToastContext.jsx");
+    const { FavoritesProvider } = await load("/src/store/favorites/FavoritesContext.jsx");
+    const { CarCard } = await load("/src/shared/components/CarCard.jsx");
+    const { SpecsGrid } = await load("/src/features/catalog/details/SpecsGrid.jsx");
+    const wrap = (el, entry = "/") =>
+      h(MemoryRouter, { initialEntries: [entry] }, h(ToastProvider, null, h(AuthProvider, null, h(FavoritesProvider, null, el))));
+    const render = (el) => renderToStaticMarkup(wrap(el));
+    // Static price 5000 vs estimated total 7600: the two must never be
+    // confused in the assertions, and the mileage (45,000 km) must not
+    // collide with either formatted amount.
+    const usaExpenses = {
+      copart: { winningBidPrice: 5000, buyerFee: 500 },
+      usaTransport: { oceanShippingFee: 1200 },
+      afghanistan: { customsDuty: 800 },
+      other: { otherExpenses: 100 },
+    };
+    const usaCar = {
+      _id: "usa1",
+      brand: "Nissan",
+      model: "Pathfinder",
+      year: 2020,
+      price: 5000,
+      currency: "USD",
+      mileage: 45000,
+      mileageUnit: "km",
+      condition: "Used",
+      fuelType: "Petrol",
+      bodyType: "SUV",
+      transmission: "Automatic",
+      engineCC: 3500,
+      province: "USA Auction Cars",
+      city: "",
+      vin: "5N1DR2MN4LC123456",
+      color: "White",
+      images: [],
+      saleTime: "2026-11-24T17:00:00Z",
+      lotNumber: "68353936",
+      directLink: "https://www.copart.com/lot/68353936/clean-title-2020-nissan-pathfinder-s-pa-pittsburgh-south",
+      expenses: usaExpenses,
+      expenseTotals: { totalEstimatedCost: 7600 },
+    };
+    const normalCar = {
+      _id: "n1",
+      brand: "Toyota",
+      model: "Corolla",
+      year: 2022,
+      price: 12500,
+      currency: "USD",
+      mileage: 12000,
+      mileageUnit: "km",
+      condition: "Used",
+      fuelType: "Petrol",
+      bodyType: "Sedan",
+      transmission: "Automatic",
+      engineCC: 1800,
+      province: "Kabul",
+      city: "Kabul",
+      vin: "1HGCM82633A004352",
+      color: "White",
+      images: [],
+    };
+    out.cards = {};
+    for (const code of ["en", "ps", "fa-AF"]) {
+      await setLanguage(code);
+      out.cards[code] = {
+        usaCompact: render(h(CarCard, { car: usaCar, variant: "compact" })),
+        usaDefault: render(h(CarCard, { car: usaCar, variant: "default" })),
+        // No stored totals: the card must compute the same total from expenses.
+        usaNoStoredCompact: render(
+          h(CarCard, { car: { ...usaCar, expenseTotals: undefined }, variant: "compact" }),
+        ),
+        normalCompact: render(h(CarCard, { car: normalCar, variant: "compact" })),
+        normalDefault: render(h(CarCard, { car: normalCar, variant: "default" })),
+        specsUsa: render(h(SpecsGrid, { car: usaCar })),
+        specsNormal: render(h(SpecsGrid, { car: normalCar })),
+      };
+    }
+  }
+
+  if (scenario === "usaRows") {
+    await initI18n();
+    const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");
+    const { ToastProvider } = await load("/src/store/ui/ToastContext.jsx");
+    const { FavoritesProvider } = await load("/src/store/favorites/FavoritesContext.jsx");
+    const { CarCard } = await load("/src/shared/components/CarCard.jsx");
+    const { UsaAuctionRow } = await load("/src/shared/components/UsaAuctionRow.jsx");
+    const { SpecsGrid } = await load("/src/features/catalog/details/SpecsGrid.jsx");
+    const FilterResultsPage = (await load("/src/features/catalog/filters/FilterResultsPage.jsx")).default;
+    const fmt = await load("/src/shared/utils/format.js");
+    const wrap = (el, entry = "/") =>
+      h(MemoryRouter, { initialEntries: [entry] }, h(ToastProvider, null, h(AuthProvider, null, h(FavoritesProvider, null, el))));
+    const render = (el) => renderToStaticMarkup(wrap(el));
+    // Same money split as usaPrice (total 7600, winning bid 5000) so the
+    // remaining price must be exactly 2600; the address / engine type /
+    // interior colour / title type are the new public-display fields.
+    const usaCar = {
+      _id: "usa1",
+      brand: "Nissan",
+      model: "Pathfinder",
+      year: 2020,
+      price: 5000,
+      currency: "USD",
+      mileage: 45000,
+      mileageUnit: "km",
+      condition: "Used",
+      fuelType: "Petrol",
+      bodyType: "SUV",
+      transmission: "Automatic",
+      engineCC: 3500,
+      engineType: "3.5L V6",
+      province: "USA Auction Cars",
+      city: "",
+      address: "123 Main St, Pittsburgh, PA",
+      titleType: "Clean",
+      auctionProvider: "copart",
+      vin: "5N1DR2MN4LC123456",
+      color: "White",
+      interiorColor: "Black",
+      images: [],
+      saleTime: "2026-11-24T17:00:00Z",
+      lotNumber: "68353936",
+      directLink: "https://www.copart.com/lot/68353936/clean-title-2020-nissan-pathfinder-s-pa-pittsburgh-south",
+      expenses: {
+        copart: { winningBidPrice: 5000, buyerFee: 500 },
+        usaTransport: { oceanShippingFee: 1200 },
+        afghanistan: { customsDuty: 800 },
+        other: { otherExpenses: 100 },
+      },
+      expenseTotals: { totalEstimatedCost: 7600 },
+    };
+    const normalCar = {
+      _id: "n1",
+      brand: "Toyota",
+      model: "Corolla",
+      year: 2022,
+      price: 12500,
+      currency: "USD",
+      mileage: 12000,
+      mileageUnit: "km",
+      condition: "Used",
+      fuelType: "Petrol",
+      bodyType: "Sedan",
+      transmission: "Automatic",
+      engineCC: 1800,
+      province: "Kabul",
+      city: "Kabul",
+      vin: "1HGCM82633A004352",
+      color: "White",
+      images: [],
+    };
+    out.rows = {};
+    for (const code of ["en", "ps", "fa-AF"]) {
+      await setLanguage(code);
+      const usaNoAddress = { ...usaCar, address: "" };
+      const usaNoProvider = { ...usaCar, auctionProvider: undefined };
+      out.rows[code] = {
+        row: render(h(UsaAuctionRow, { car: usaCar })),
+        rowNoProvider: render(h(UsaAuctionRow, { car: usaNoProvider })),
+        rowNoAddress: render(h(UsaAuctionRow, { car: usaNoAddress })),
+        cardUsa: render(h(CarCard, { car: usaCar, variant: "compact" })),
+        cardUsaNoAddress: render(h(CarCard, { car: usaNoAddress, variant: "default" })),
+        specsUsa: render(h(SpecsGrid, { car: usaCar })),
+        specsUsaNoAddress: render(h(SpecsGrid, { car: usaNoAddress })),
+        normalCard: render(h(CarCard, { car: normalCar, variant: "compact" })),
+        // The list itself only renders once the fetch effect runs, which
+        // SSR never does — so the page render here proves the USA page
+        // mounts with the row branch wired in (heading + no crash), while
+        // the rows-vs-grid switch itself is covered by the row renders
+        // above plus the branch in FilterResultsPage.jsx.
+        usaPage: render(h(FilterResultsPage, { fixedProvince: "USA Auction Cars", fixedTitle: "USA Auction Cars" })),
+        normalPage: render(h(FilterResultsPage, {})),
+        helperUsa: fmt.publicCarLocation(usaCar),
+        helperUsaNoAddress: fmt.publicCarLocation(usaNoAddress),
+        helperNormal: fmt.publicCarLocation(normalCar),
+        // carLocation itself is unchanged: the admin row still sees the province.
+        legacyUsa: fmt.carLocation(usaCar),
+      };
+    }
+  }
+
+  if (scenario === "usaForm") {
+    await initI18n();
+    const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");
+    const { ToastProvider } = await load("/src/store/ui/ToastContext.jsx");
+    const { ListingFormSections } = await load("/src/features/admin/listing-form/ListingFormSections.jsx");
+    const CreateListingPage = (await load("/src/features/admin/create-listing/CreateListingPage.jsx")).default;
+    const { EMPTY_EXPENSES } = await load("/src/shared/utils/expenseTotals.js");
+    const wrap = (el, entry = "/") =>
+      h(MemoryRouter, { initialEntries: [entry] }, h(ToastProvider, null, h(AuthProvider, null, el)));
+    const render = (el) => renderToStaticMarkup(wrap(el));
+    const noop = () => {};
+    // Same shape as CreateListingPage's INITIAL_FORM, filled so every
+    // section renders with values (edit-load parity is covered by
+    // listingFormModel.test.js; here the point is which fields render).
+    const baseForm = {
+      title: "2020 Nissan Pathfinder",
+      brand: "Nissan",
+      model: "Pathfinder",
+      year: "2020",
+      price: "7600",
+      currency: "USD",
+      province: "Herat",
+      city: "",
+      mileage: "45000",
+      mileageUnit: "km",
+      fuelType: "Petrol",
+      bodyType: "SUV",
+      transmission: "Automatic",
+      condition: "Used",
+      engineCC: "3500",
+      color: "White",
+      vin: "5N1DR2MN4LC123456",
+      sellerPhone: "",
+      sellerWhatsapp: "",
+      sellerLocation: "",
+      description: "",
+      importedDate: "2024-01-01",
+      saleTime: "",
+      lotNumber: "68353936",
+      directLink: "https://www.copart.com/lot/68353936",
+      titleType: "clean",
+      engineType: "3.5L V6",
+      interiorColor: "Black",
+      address: "123 Main St, Pittsburgh, PA",
+      auctionProvider: "copart",
+      expenses: EMPTY_EXPENSES(),
+      features: [],
+    };
+    const usaForm = { ...baseForm, province: "USA Auction Cars" };
+    const options = {
+      brands: ["Nissan"],
+      modelsByBrand: { Nissan: ["Pathfinder"] },
+      years: ["2020"],
+      currencies: [{ code: "USD", symbol: "$" }],
+      engineCC: ["3500"],
+      fuelTypes: ["Petrol"],
+      bodyTypes: ["SUV"],
+      transmissions: ["Automatic"],
+      conditions: ["Used"],
+      mileageUnits: ["km", "miles"],
+      provinces: ["Herat", "Kabul"],
+      locationGroups: { provinces: ["Herat", "Kabul"], specialLocations: ["USA Auction Cars"] },
+      featureGroups: [],
+    };
+    const sectionProps = (form) => ({
+      form,
+      setForm: noop,
+      fieldErrors: {},
+      setFieldErrors: noop,
+      options,
+      optionsLoading: false,
+    });
+    out.form = {};
+    for (const code of ["en", "ps", "fa-AF"]) {
+      await setLanguage(code);
+      out.form[code] = {
+        usa: render(h(ListingFormSections, sectionProps(usaForm))),
+        normal: render(h(ListingFormSections, sectionProps(baseForm))),
+        // No signed-in admin in the harness, so the page renders with its
+        // default form (Herat) — the "Add USA Auction Car" button shows.
+        // The button's hidden-when-USA state cannot be exercised here:
+        // the province only becomes USA via the draft-restore effect or a
+        // user picking the location, and SSR runs neither.
+        create: render(h(CreateListingPage)),
+      };
+    }
+  }
+
   if (scenario === "pages") {
     await initI18n();
     const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");

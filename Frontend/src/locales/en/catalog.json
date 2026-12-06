@@ -14,7 +14,9 @@
     "engineCc": "{{value}} cc",
     "location": "Location",
     "vin": "VIN",
-    "imported": "Imported"
+    "imported": "Imported",
+    "exterior": "Exterior",
+    "interior": "Interior"
   },
   "gallery": {
     "viewFullScreen": "View full-screen image",
@@ -37,7 +39,20 @@
     "description": "Description",
     "similarEyebrow": "You may also like",
     "similarTitle": "Similar Listings",
-    "similarEmpty": "No similar listings found for this car yet."
+    "similarEmpty": "No similar listings found for this car yet.",
+    "auctionTitle": "Auction Information",
+    "auctionSaleTime": "Sale Time",
+    "auctionLotNumber": "Lot Number",
+    "viewOriginalAuction": "View Original Auction",
+    "expensesTitle": "Estimated Expenses",
+    "expensesTotal": "Total Estimated Vehicle Cost",
+    "estimatedTotal": "Estimated total",
+    "remainingPrice": "Remaining price",
+    "callForBidding": "Call for Bidding",
+    "titleType": "Title Type",
+    "address": "Address",
+    "auctionProvider": "Auction provider",
+    "biddingMessage": "Hello! I would like to bid on {{title}}{{lot}}."
   },
   "favorites": {
     "eyebrow": "Saved",
@@ -82,7 +97,8 @@
   "categories": {
     "dubai": "Dubai Cars",
     "from_america_to_herat": "From America to Herat",
-    "from_dubai_to_herat": "From Dubai to Herat"
+    "from_dubai_to_herat": "From Dubai to Herat",
+    "usa_auction_cars": "USA Auction Cars"
   },
   "results": {
     "filters": "Filters",

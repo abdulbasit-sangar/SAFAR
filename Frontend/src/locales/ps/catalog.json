@@ -14,7 +14,9 @@
     "engineCc": "{{value}} سي سي",
     "location": "موقعیت",
     "vin": "VIN",
-    "imported": "د واردولو نېټه"
+    "imported": "د واردولو نېټه",
+    "exterior": "بهرنۍ",
+    "interior": "داخلي"
   },
   "gallery": {
     "viewFullScreen": "انځور په بشپړ سکرین وګورئ",
@@ -37,7 +39,20 @@
     "description": "تشریح",
     "similarEyebrow": "ښايي تاسو ته هم خوښ شي",
     "similarTitle": "ورته اعلانونه",
-    "similarEmpty": "د دې موټر لپاره تر اوسه ورته اعلانونه ونه موندل شول."
+    "similarEmpty": "د دې موټر لپاره تر اوسه ورته اعلانونه ونه موندل شول.",
+    "auctionTitle": "د لیلام معلومات",
+    "auctionSaleTime": "د پلور وخت",
+    "auctionLotNumber": "د لاټ شمېره",
+    "viewOriginalAuction": "اصلي لیلام وګورئ",
+    "expensesTitle": "اټکل شوي لګښتونه",
+    "expensesTotal": "د موټر ټول اټکل شوی لګښت",
+    "estimatedTotal": "اټکلی ټولټال",
+    "remainingPrice": "پاتې بیه",
+    "callForBidding": "د داوطلبۍ لپاره اړیکه ونیسئ",
+    "titleType": "د سند ډول",
+    "address": "پته",
+    "auctionProvider": "\u062f \u0644\u06cc\u0644\u0627\u0645 \u0634\u0631\u06a9\u062a",
+    "biddingMessage": "سلام! زه غواړم په {{title}}{{lot}} بولۍ وکړم."
   },
   "favorites": {
     "eyebrow": "خوندي شوي",
@@ -83,7 +98,8 @@
   "categories": {
     "dubai": "د دوبي موټر",
     "from_america_to_herat": "له امریکا څخه هرات ته",
-    "from_dubai_to_herat": "له دوبي څخه هرات ته"
+    "from_dubai_to_herat": "له دوبي څخه هرات ته",
+    "usa_auction_cars": "د امریکا د لیلام موټر"
   },
   "results": {
     "filters": "فلټرونه",

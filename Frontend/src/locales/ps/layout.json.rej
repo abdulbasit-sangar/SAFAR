@@ -1,0 +1,11 @@
+diff a/Frontend/src/locales/ps/layout.json b/Frontend/src/locales/ps/layout.json	(rejected hunks)
+@@ -19,7 +19,8 @@
+     "logoAlt": "د Salar Motors لوګو",
+     "language": "ژبه",
+     "themeDark": "تور حالت",
+-    "themeLight": "روښانه حالت"
++    "themeLight": "روښانه حالت",
++    "usaAuctionCars": "د امریکا د لیلام موټر"
+   },
+   "footer": {
+     "about": "د عیاشۍ او وارد شویو موټرو په لوژستیک کې معیار. تایید شوی موجودي، د نړیوالو سرچینو بې ساري شفافیت، او له نړیوالو مرکزونو تر ستاسو منزل پورې اسانه مستقیم ترانزیت وړاندې کوو.",

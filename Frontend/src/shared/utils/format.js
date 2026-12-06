@@ -8,6 +8,12 @@
 import i18n from "../../i18n/index.js";
 import { intlLocale, isRtlLanguage, NUMBER_LOCALE } from "../../i18n/config.js";
 import { translateOption } from "../../i18n/optionLabels.js";
+import { LOCATION_USA_AUCTION } from "../constants/locations.js";
+
+// Sale-time formatting lives in saleTime.js (pure, no i18n dependency —
+// it always renders in English). Re-exported here so call sites that
+// already import from format.js can use it without a second import.
+export { formatSaleTime } from "./saleTime.js";
 
 // Locale-aware formatting (see i18n/config.js): dates follow the active
 // language with the Gregorian calendar; numbers use one unambiguous
@@ -72,6 +78,20 @@ export const carLocation = (car) =>
   [car?.city, translateOption("province", car?.province)]
     .filter(Boolean)
     .join(isRtlLanguage(i18n.language) ? "، " : ", ");
+
+// Public location: USA Auction Cars listings show the address entered with
+// the listing, or "USA" when none was entered — the province label ("USA
+// Auction Cars") must never appear as a location on a public surface.
+// Every other listing keeps carLocation exactly. carLocation itself is
+// unchanged: the admin row still shows the province.
+export const publicCarLocation = (car) => {
+  if (car?.province === LOCATION_USA_AUCTION) {
+    const address =
+      typeof car?.address === "string" ? car.address.trim() : "";
+    return address || "USA";
+  }
+  return carLocation(car);
+};
 
 export const formatDate = (dateValue) => {
   if (!dateValue) return null;

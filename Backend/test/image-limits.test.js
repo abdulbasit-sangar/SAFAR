@@ -444,6 +444,10 @@ test("there is no other route that can flip isHidden to visible", () => {
     "patch /sold/:id",
     "post /",
     "put /images/:id",
+    // Expense-config upsert (USA Auction Cars defaults). It cannot flip
+    // isHidden: it writes only the single ExpenseConfig document, never
+    // a Car — see expenseConfig.service.js.
+    "put /admin/expense-config",
   ].sort());
 });
 

@@ -11,6 +11,11 @@ import {
 } from "./services/imageCleanup.service.js";
 import ListingCreation from "./models/listingCreation.model.js";
 import ImageCleanupTask from "./models/imageCleanupTask.model.js";
+import AuctionVehicle from "./models/auctionVehicle.model.js";
+import AuctionRequest from "./models/auctionRequest.model.js";
+import AuctionQuotation from "./models/auctionQuotation.model.js";
+import AuctionBidRecord from "./models/auctionBidRecord.model.js";
+import AuctionShipment from "./models/auctionShipment.model.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -132,6 +137,13 @@ const startServer = async () => {
     await ListingCreation.createIndexes();
     await ImageCleanupTask.createIndexes();
     await Car.createIndexes();
+    // USA Auction Cars: creates the Auction* indexes (no migration — new
+    // collections, auto-created on first boot like the others above).
+    await AuctionVehicle.createIndexes();
+    await AuctionRequest.createIndexes();
+    await AuctionQuotation.createIndexes();
+    await AuctionBidRecord.createIndexes();
+    await AuctionShipment.createIndexes();
     // Builds the Admin indexes, including the partial unique index that
     // makes initial Super Admin setup atomic (initial_superadmin_singleton).
     // Instant on small collections; required once per deployment.

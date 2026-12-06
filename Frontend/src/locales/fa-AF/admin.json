@@ -1,5 +1,6 @@
 {
   "create": {
+    "addUsaAuctionCar": "\u0627\u0641\u0632\u0648\u062f\u0646 \u0645\u0648\u062a\u0631 \u062d\u0631\u0627\u062c \u0627\u0645\u0631\u06cc\u06a9\u0627",
     "cancel": "لغو",
     "eyebrow": "موجودی",
     "fields": {
@@ -32,7 +33,17 @@
       "vinHint": "اختیاری — 5–17 حرف/عدد. برای جستجوی این اعلان استفاده می‌شود.",
       "whatsapp": "شماره واتساپ",
       "whatsappHint": "اگر می‌خواهید شماره تلفون بالا دوباره استفاده شود، خالی بگذارید.",
-      "year": "سال"
+      "year": "سال",
+      "saleTime": "زمان فروش",
+      "lotNumber": "نمبر لات",
+      "directLink": "لینک مستقیم",
+      "titleType": "نوع سند مالکیت",
+      "engineType": "نوع انجن",
+      "interiorColor": "رنگ داخلی",
+      "address": "آدرس",
+      "auctionProvider": "\u062d\u0631\u0627\u062c",
+      "exteriorColor": "\u0631\u0646\u06af \u0628\u06cc\u0631\u0648\u0646\u06cc",
+      "expenseNotes": "یادداشت‌های هزینه‌ها"
     },
     "fixFields": "لطفاً فیلدهای علامت‌شده را اصلاح کنید.",
     "optionsError": "گزینه‌های فهرست (برند، موقعیت، انجن، سال) بارگیری نشد.",
@@ -42,7 +53,9 @@
       "core": "جزئیات اصلی",
       "location": "موقعیت",
       "seller": "معلومات فروشنده",
-      "specs": "مشخصات"
+      "specs": "مشخصات",
+      "auction": "معلومات حراج",
+      "expenses": "هزینه‌های برآوردی"
     },
     "select": {
       "bodyType": "انتخاب نوع بدنه",
@@ -60,10 +73,51 @@
       "model": "انتخاب مدل",
       "provinces": "ولایت‌های افغانستان",
       "transmission": "انتخاب گیربکس",
+      "titleType": "انتخاب نوع سند مالکیت",
+      "auctionProvider": "\u0628\u0631\u06af\u0632\u0627\u0631\u06a9\u0646\u0646\u062f\u0647 \u062d\u0631\u0627\u062c \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u062f",
       "year": "انتخاب سال"
     },
     "success": "“{{title}}” با موفقیت ثبت شد. تصاویر با موفقیت بارگذاری شد.",
-    "title": "ایجاد اعلان"
+    "title": "ایجاد اعلان",
+    "expenseFields": {
+      "winningBidPrice": "قیمت پیشنهاد برنده",
+      "buyerFee": "فیس خریدار",
+      "virtualBidFee": "فیس پیشنهاد مجازی",
+      "gateFee": "فیس دروازه",
+      "environmentalFee": "فیس محیط زیست",
+      "titleMailingFee": "فیس ارسال سند مالکیت",
+      "inlandTransportation": "حمل‌ونقل داخلی",
+      "loadingFee": "فیس بارگیری",
+      "exportDocumentationFee": "فیس اسناد صادرات",
+      "portHandlingFee": "فیس جابه‌جایی بندر",
+      "oceanShippingFee": "فیس حمل دریایی",
+      "marineInsurance": "بیمه دریایی",
+      "destinationPortCharges": "هزینه‌های بندر مقصد",
+      "transitTransportation": "حمل‌ونقل ترانزیتی",
+      "customsDuty": "حقوق گمرکی",
+      "customsClearanceFee": "فیس ترخیص گمرکی",
+      "transportationWithinAfghanistan": "حمل‌ونقل در داخل افغانستان",
+      "otherExpenses": "سایر هزینه‌ها"
+    },
+    "expenseGroups": {
+      "copart": "فیس‌های کوپارت",
+      "usaTransport": "حمل‌ونقل امریکا",
+      "afghanistan": "هزینه‌های افغانستان",
+      "other": "دیگر"
+    },
+    "hints": {
+      "saleTimeHint": "به وقت کابل وارد کنید (GMT+4:30).",
+      "directLinkHint": "لینک صفحه اصلی حراج کوپارت.",
+      "expensesHint": "مقادیر پیش‌فرض فقط برآوردهای اولیه هستند، نه قیمت‌های تضمین‌شده. هر مبلغ را برای این موتر بررسی و تنظیم کنید.",
+      "saleTimePreview": "زمان فروش (وقت کابل):"
+    },
+    "totals": {
+      "totalCopart": "مجموع کوپارت",
+      "totalUsaTransport": "مجموع حمل‌ونقل امریکا",
+      "totalAfghanistan": "مجموع افغانستان",
+      "totalOther": "مجموع دیگر",
+      "totalEstimatedCost": "مجموع هزینه برآوردی موتر"
+    }
   },
   "dashboard": {
     "activeCars": "موترهای فعال",
@@ -161,6 +215,7 @@
     "filter": "جستجوی موتر",
     "hiddenToast": "اعلان با موفقیت پنهان شد.",
     "keywordPlaceholder": "جستجو بر اساس عنوان، برند یا مدل…",
+    "locationAll": "همه مکان‌ها",
     "markedAvailable": "به حیث موجود علامت شد.",
     "markedFeatured": "به حیث ویژه علامت شد.",
     "markedSold": "به حیث فروخته شده علامت شد.",

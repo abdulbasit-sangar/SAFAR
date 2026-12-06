@@ -1,5 +1,6 @@
 import { apiClient, UPLOAD_TIMEOUT_MS } from "../api/client.js";
 import { cached, cacheKey, invalidateCache } from "../api/cache.js";
+import { kabulWallTimeToUtcIso } from "../../shared/utils/saleTime.js";
 
 const CREATION_STATUS_POLL_INTERVAL_MS = 2000;
 const CREATION_STATUS_POLL_ATTEMPTS = 75;
@@ -103,6 +104,15 @@ export const fetchCarById = async (id) => {
   });
 };
 
+// GET /api/cars/admin/expense-config — editable starting-point defaults
+// for USA Auction Cars estimated expenses, plus the buyer-fee rule.
+// Deliberately NOT cached: an admin can change the config at any time,
+// and the create form must pick up the current values.
+export const fetchExpenseConfig = async () => {
+  const { data } = await apiClient.get("/cars/admin/expense-config");
+  return data.data; // { defaults, buyerFeeRule }
+};
+
 // POST /api/cars — protected, multipart/form-data (images field name: "images")
 export const createCar = async (
   carFields,
@@ -116,6 +126,19 @@ export const createCar = async (
       // in a text field. Backend parses it back into an array before
       // validation (see parseFeaturesField in car.validator.js).
       formData.append("features", JSON.stringify(value || []));
+      return;
+    }
+    if (key === "expenses") {
+      // Same treatment as features: the expenses object travels as a JSON
+      // string and the backend parses it back before validation.
+      formData.append("expenses", JSON.stringify(value || {}));
+      return;
+    }
+    if (key === "saleTime") {
+      // The form holds Kabul wall time; the backend stores a UTC Date.
+      if (value !== undefined && value !== null && value !== "") {
+        formData.append("saleTime", kabulWallTimeToUtcIso(value) || value);
+      }
       return;
     }
     if (value !== undefined && value !== null && value !== "") {
@@ -263,6 +286,7 @@ export const deleteCar = async (id) => {
 // backend's car.service.js by value, not to a car.constants.js list), so
 // they stay defined here rather than in GET /api/cars/options.
 export const SORT_OPTIONS = [
+  { value: "sale_time", label: "Sale time: soonest first" },
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
   { value: "mileage_low", label: "Mileage: low to high" },

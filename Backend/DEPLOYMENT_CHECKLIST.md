@@ -116,3 +116,12 @@ Switch Postman environment to Production URL and run:
 - [ ] Send the token in the `X-Admin-Setup-Token` header for the one-time `/api/admin/register` request
 - [ ] Remove or rotate `ADMIN_SETUP_TOKEN` immediately after the first admin is created
 - [ ] Confirm `/api/admin/register` returns `403` without the setup token
+
+## 9. USA Auction Cars
+
+- [ ] Set `AUCTION_SERVICE_FEE_CENTS` (default 20000 = USD 200), `AUCTION_SERVICE_FEE_CURRENCY` (default USD) and `AUCTION_SERVICE_FEE_POLICY_VERSION` (default `2026-11-20-v1`) — see `Backend/.env.example`
+- [ ] Confirm the Auction* indexes exist (`auctionvehicles`, `auctionrequests`, `auctionquotations`, `auctionbidrecords`, `auctionshipments`) — they are auto-created by `server.js` via `createIndexes()` on boot; no migration is needed (new collections)
+- [ ] Confirm the public guest endpoint `POST /api/auctions/:id/requests` works without a CSRF header (exempted like anonymous favorites) and is rate-limited to 10 requests / 15 min per IP
+- [ ] Confirm a vehicle with any customer request cannot be hard-deleted (409) — archive it instead
+- [ ] Confirm public vehicle responses never contain the full VIN (only `vinLast4`), `adminNotes`, `createdBy` or `history`
+- [ ] Confirm bids can only be recorded against an `approved`, unexpired quotation and never above its approved maximum bid

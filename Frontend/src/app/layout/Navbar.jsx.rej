@@ -1,0 +1,11 @@
+diff a/Frontend/src/app/layout/Navbar.jsx b/Frontend/src/app/layout/Navbar.jsx	(rejected hunks)
+@@ -33,6 +35,9 @@ const NAV_LINKS = [
+   { to: "/", labelKey: "nav.home", end: true, icon: HomeIcon },
+   { to: "/listings", labelKey: "nav.allCars", icon: LayoutGridIcon },
+   { to: dubaiCarsPath(), labelKey: "nav.dubaiCars", icon: BuildingIcon },
++  // No gavel/auction glyph exists in icons.jsx, so the generic globe
++  // stands in for the USA category — no new icon art.
++  { to: usaAuctionCarsPath(), labelKey: "nav.usaAuctionCars", icon: GlobeIcon },
+ ];
+ 
+ const ON_THE_WAY_LINKS = [

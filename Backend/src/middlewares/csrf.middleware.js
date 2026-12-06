@@ -21,9 +21,18 @@ const issueCsrfCookie = (res) => {
 
 const ANONYMOUS_FAVORITES_MUTATION = /^\/api\/favorites\/[^/]+\/?$/;
 
+// Guest USA-auction requests (POST /api/auctions/:id/requests) are
+// anonymous by design — no account exists — so they are exempt exactly
+// like anonymous favorites. Nothing else under /api/auctions is exempt:
+// every admin mutation still needs the CSRF header.
+const ANONYMOUS_AUCTION_REQUEST = /^\/api\/auctions\/[^/]+\/requests\/?$/;
+
 const isAnonymousFavoritesMutation = (req) =>
   (req.method === "POST" || req.method === "DELETE") &&
   ANONYMOUS_FAVORITES_MUTATION.test(req.path);
+
+const isAnonymousAuctionRequest = (req) =>
+  req.method === "POST" && ANONYMOUS_AUCTION_REQUEST.test(req.path);
 
 // SECURITY FIX: Compare SHA-256 hashes of both tokens, not the raw
 // strings. This makes buffers always equal length, so timingSafeEqual
@@ -41,6 +50,7 @@ const csrfTokensMatch = (headerToken, cookieToken) => {
 export const csrfProtection = (req, res, next) => {
   if (req.method === "OPTIONS") return next();
   if (isAnonymousFavoritesMutation(req)) return next();
+  if (isAnonymousAuctionRequest(req)) return next();
 
   const cookieToken = req.cookies?.[CSRF_COOKIE] || issueCsrfCookie(res);
   const unsafeMethod = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);

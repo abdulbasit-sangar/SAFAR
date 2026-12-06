@@ -4,7 +4,8 @@
     "oldest": "تر ټولو زاړه لومړی",
     "price_asc": "بیه: له ټیټې څخه لوړې",
     "price_desc": "بیه: له لوړې څخه ټیټې",
-    "mileage_low": "تللی واټن: له کم څخه ډېر"
+    "mileage_low": "تللی واټن: له کم څخه ډېر",
+    "sale_time": "د پلور وخت: تر ټولو نږدې لومړی"
   },
   "role": {
     "superadmin": "لوی اډمین",
@@ -52,7 +53,8 @@
     "sar_e_pol": "سرپل",
     "dubai": "دوبي",
     "from_america_to_herat": "له امریکا څخه هرات ته",
-    "from_dubai_to_herat": "له دوبي څخه هرات ته"
+    "from_dubai_to_herat": "له دوبي څخه هرات ته",
+    "usa_auction_cars": "د امریکا لیلام موټر"
   },
   "featureGroup": {
     "safety": "خوندیتوب",
@@ -146,5 +148,17 @@
     "new": "نوی",
     "used": "کارول شوی",
     "certified_pre_owned": "تایید شوی کارول شوی"
+  },
+  "titleType": {
+    "clean": "پاک سرلیک",
+    "salvage": "د ژغورنې سرلیک",
+    "rebuilt": "بیا جوړ شوی سرلیک",
+    "junk": "د کباړ سرلیک",
+    "parts_only": "یوازې پرزې"
+  },
+  "auctionProvider": {
+    "copart": "\u06a9\u0648\u067e\u0627\u0631\u067c",
+    "iaai": "IAAI",
+    "other": "\u0646\u0648\u0631"
   }
 }

@@ -163,3 +163,14 @@ export const favoritesLimiter = createLimiter(
   undefined,
   "favorites",
 );
+
+// Guest USA-auction requests: 10 per 15 minutes per IP. Same factory
+// pattern as the other public write limiters; the endpoint is anonymous
+// (no account), so IP is the only key available.
+export const auctionRequestLimiter = createLimiter(
+  15 * 60 * 1000,
+  10,
+  "Too many auction requests. Please try again after 15 minutes.",
+  undefined,
+  "auction-request",
+);

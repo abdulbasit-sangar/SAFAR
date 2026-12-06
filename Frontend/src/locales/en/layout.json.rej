@@ -1,0 +1,11 @@
+diff a/Frontend/src/locales/en/layout.json b/Frontend/src/locales/en/layout.json	(rejected hunks)
+@@ -19,7 +19,8 @@
+     "logoAlt": "Salar Motors logo",
+     "language": "Language",
+     "themeDark": "Switch to dark mode",
+-    "themeLight": "Switch to light mode"
++    "themeLight": "Switch to light mode",
++    "usaAuctionCars": "USA Auction Cars"
+   },
+   "footer": {
+     "about": "The benchmark in luxury and imported vehicle logistics. Delivering verified inventory, unmatched global sourcing transparency, and seamless direct transit from international hubs to your destination.",

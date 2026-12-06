@@ -11,6 +11,7 @@ import {
   LOCATION_ON_THE_WAY,
   dubaiCarsPath,
   onTheWayPath,
+  usaAuctionCarsPath,
 } from "../../shared/constants/locations.js";
 import logoLight from "../../assets/safarLogo-Light.svg";
 import logoDark from "../../assets/safarLogo-Dark.svg";
@@ -73,6 +74,7 @@ const TelegramBrandIcon = ({ className = "" }) => (
 const QUICK_LINKS = [
   { to: "/", labelKey: "nav.home" },
   { to: "/listings", labelKey: "nav.allCars" },
+  { to: "/usa-auction-cars", labelKey: "nav.usaAuctionCars" },
   { to: dubaiCarsPath(), labelKey: "nav.dubaiCars" },
   {
     to: onTheWayPath(LOCATION_ON_THE_WAY.AMERICA_TO_HERAT),

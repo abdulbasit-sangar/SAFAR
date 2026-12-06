@@ -1,0 +1,9 @@
+diff a/Frontend/src/app/layout/Footer.jsx b/Frontend/src/app/layout/Footer.jsx	(rejected hunks)
+@@ -74,6 +75,7 @@ const QUICK_LINKS = [
+   { to: "/", labelKey: "nav.home" },
+   { to: "/listings", labelKey: "nav.allCars" },
+   { to: dubaiCarsPath(), labelKey: "nav.dubaiCars" },
++  { to: usaAuctionCarsPath(), labelKey: "nav.usaAuctionCars" },
+   {
+     to: onTheWayPath(LOCATION_ON_THE_WAY.AMERICA_TO_HERAT),
+     labelKey: "footer.onTheWayAmerica",

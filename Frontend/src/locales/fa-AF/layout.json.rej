@@ -1,0 +1,11 @@
+diff a/Frontend/src/locales/fa-AF/layout.json b/Frontend/src/locales/fa-AF/layout.json	(rejected hunks)
+@@ -19,7 +19,8 @@
+     "logoAlt": "لوگوی Salar Motors",
+     "language": "زبان",
+     "themeDark": "حالت تاریک",
+-    "themeLight": "حالت روشن"
++    "themeLight": "حالت روشن",
++    "usaAuctionCars": "موترهای حراج امریکا"
+   },
+   "footer": {
+     "about": "معیار برتر در لوجستیک موترهای لوکس و وارداتی. موجودی تایید شده، شفافیت بی‌نظیر در تهیه از بازارهای جهانی، و انتقال مستقیم و روان از مراکز بین‌المللی تا مقصد شما.",

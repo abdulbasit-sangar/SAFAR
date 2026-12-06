@@ -4,7 +4,8 @@
     "oldest": "Oldest first",
     "price_asc": "Price: low to high",
     "price_desc": "Price: high to low",
-    "mileage_low": "Mileage: low to high"
+    "mileage_low": "Mileage: low to high",
+    "sale_time": "Sale time: soonest first"
   },
   "role": {
     "superadmin": "Super Admin",
@@ -52,7 +53,8 @@
     "sar_e_pol": "Sar-e Pol",
     "dubai": "Dubai",
     "from_america_to_herat": "From America to Herat",
-    "from_dubai_to_herat": "From Dubai to Herat"
+    "from_dubai_to_herat": "From Dubai to Herat",
+    "usa_auction_cars": "USA Auction Cars"
   },
   "featureGroup": {
     "safety": "Safety",
@@ -146,5 +148,17 @@
     "new": "New",
     "used": "Used",
     "certified_pre_owned": "Certified Pre-Owned"
+  },
+  "titleType": {
+    "clean": "Clean Title",
+    "salvage": "Salvage Title",
+    "rebuilt": "Rebuilt Title",
+    "junk": "Junk Title",
+    "parts_only": "Parts Only"
+  },
+  "auctionProvider": {
+    "copart": "Copart",
+    "iaai": "IAAI",
+    "other": "Other"
   }
 }

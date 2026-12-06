@@ -37,21 +37,31 @@ import { useToast } from "../../../store/ui/ToastContext.jsx";
 import { useAuth } from "../../../store/auth/AuthContext.jsx";
 import { areaPath } from "../../../shared/utils/areaPath.js";
 import { parseApiError } from "../../../services/api/client.js";
+import { useOptionLabel } from "../../../i18n/optionLabels.js";
 
 const LIMIT = 10;
 
-export default function ManageListingsPage() {
+export default function ManageListingsPage({
+  fixedProvince = "",
+  fixedTitle = "",
+}) {
   const { t } = useTranslation("admin");
   const { t: tCommon } = useTranslation();
   const toast = useToast();
   const { admin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const optionLabel = useOptionLabel();
 
   const page = Math.max(1, parseInt(searchParams.get("page"), 10) || 1);
   const sort = searchParams.get("sort") || "newest";
   const keyword = searchParams.get("keyword") || "";
   const status = searchParams.get("status") || "all";
-  const filtersActive = Boolean(keyword) || status !== "all";
+  // A fixed province forces the view (admin USA Auction Cars page); the
+  // URL param is ignored then. Otherwise the Location filter drives it.
+  const province = fixedProvince || searchParams.get("province") || "";
+  const pageTitle = fixedProvince ? fixedTitle : t("listings.title");
+  const filtersActive =
+    Boolean(keyword) || status !== "all" || Boolean(province);
 
   const [filtersOpen, setFiltersOpen] = useState(() => filtersActive);
   const [keywordInput, setKeywordInput] = useState(keyword);
@@ -64,8 +74,12 @@ export default function ManageListingsPage() {
         sort,
         keyword: keyword || undefined,
         status: status === "all" ? undefined : status,
+        // A location filter selects that location; with no location the
+        // default Manage Listings view shows ordinary listings only (USA
+        // Auction Cars live in their own admin view).
+        ...(province ? { province } : { excludeUsa: true }),
       }),
-    [page, sort, keyword, status],
+    [page, sort, keyword, status, province],
   );
 
   const { data, loading, error, refetch } = useAsyncData(fetcher, [
@@ -73,6 +87,7 @@ export default function ManageListingsPage() {
     sort,
     keyword,
     status,
+    province,
   ]);
 
   const { options } = useCarOptions();
@@ -111,7 +126,7 @@ export default function ManageListingsPage() {
 
   const clearFilters = () => {
     setKeywordInput("");
-    updateParams({ keyword: null, status: null, page: null });
+    updateParams({ keyword: null, status: null, province: null, page: null });
   };
 
   // Keep the search box in sync with the URL (e.g. back/forward navigation).
@@ -301,7 +316,7 @@ export default function ManageListingsPage() {
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h1 className="font-display text-3xl font-semibold leading-tight text-bone sm:text-4xl">
-              {t("listings.title")}
+              {pageTitle}
             </h1>
           </div>
 
@@ -350,7 +365,7 @@ export default function ManageListingsPage() {
           aria-label={t("listings.filter")}
           className="mb-6 rounded-2xl border border-card bg-card p-4 sm:mb-8 sm:p-5"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_220px_auto] lg:items-end">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_200px_200px_auto] lg:items-end">
             <div className="min-w-0 sm:col-span-2 lg:col-span-1">
               <Input
                 type="search"
@@ -379,6 +394,32 @@ export default function ManageListingsPage() {
               <option value="hidden">{t("listings.statusHidden")}</option>
               <option value="featured">{t("listings.statusFeatured")}</option>
             </Select>
+            {!fixedProvince && (
+              <Select
+                value={province}
+                onChange={(event) =>
+                  updateParams({
+                    province: event.target.value || null,
+                    page: null,
+                  })
+                }
+                aria-label={t("listings.locationAll")}
+              >
+                <option value="">{t("listings.locationAll")}</option>
+                {(options?.locationGroups?.provinces ?? []).map((value) => (
+                  <option key={value} value={value}>
+                    {optionLabel("province", value)}
+                  </option>
+                ))}
+                {(options?.locationGroups?.specialLocations ?? []).map(
+                  (value) => (
+                    <option key={value} value={value}>
+                      {optionLabel("province", value)}
+                    </option>
+                  ),
+                )}
+              </Select>
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -428,7 +469,7 @@ export default function ManageListingsPage() {
       ) : cars.length > 0 ? (
         <>
           <section
-            aria-label={t("listings.title")}
+            aria-label={pageTitle}
             className="space-y-3 sm:space-y-4"
           >
             {cars.map((car) => (

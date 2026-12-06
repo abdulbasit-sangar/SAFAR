@@ -42,8 +42,12 @@ export const UPLOAD_TIMEOUT_MS = 120000;
 // Anonymous favorites are scoped by X-Device-Id, not by a cookie session, and
 // the backend exempts them from CSRF (see csrf.middleware.js). They must not
 // depend on the Admin CSRF handshake. Everything else keeps CSRF.
+// Guest USA-auction requests are anonymous the same way: POST
+// /auctions/:id/requests is CSRF-exempt on the backend, so it skips the
+// handshake too — every other /auctions/* call keeps it.
 const isAnonymousFavoritesRequest = (config) =>
-  /^\/favorites(\/|$)/.test(config.url || "");
+  /^\/favorites(\/|$)/.test(config.url || "") ||
+  /^\/auctions\/[^/]+\/requests\/?$/.test(config.url || "");
 
 // ─── Session-isolated API clients ────────────────────────────────────────────
 // Each role (superadmin / manager) gets its own axios instance with:

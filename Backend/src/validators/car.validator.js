@@ -97,6 +97,78 @@ const fields = {
   features: Joi.array()
     .items(Joi.string().valid(...VEHICLE_FEATURES))
     .max(60),
+  // ── USA Auction Cars (province === "USA Auction Cars") ───────────────────
+  // Optional for every other listing; the create form only sends them for
+  // USA auction listings. saleTime is stored as a UTC Date (the frontend
+  // converts Kabul wall time ↔ UTC explicitly).
+  saleTime: Joi.date(),
+  lotNumber: Joi.string().trim().max(40).messages({
+    "string.max": "Lot number must not exceed 40 characters",
+  }),
+  directLink: Joi.string()
+    .trim()
+    .max(500)
+    .uri({ scheme: ["http", "https"] })
+    .allow("")
+    .messages({
+      "string.uri": "Direct link must be a valid http(s) URL",
+      "string.max": "Direct link must not exceed 500 characters",
+    }),
+  titleType: Joi.string()
+    .trim()
+    .valid("clean", "salvage", "rebuilt", "junk", "parts_only")
+    .messages({
+      "any.only":
+        "Title type must be one of: clean, salvage, rebuilt, junk, parts_only",
+    }),
+  auctionProvider: Joi.string()
+    .trim()
+    .valid("copart", "iaai", "other")
+    .messages({
+      "any.only": "Auction provider must be one of: copart, iaai, other",
+    }),
+  engineType: Joi.string().trim().max(120).messages({
+    "string.max": "Engine type must not exceed 120 characters",
+  }),
+  interiorColor: Joi.string().trim().max(120).messages({
+    "string.max": "Interior color must not exceed 120 characters",
+  }),
+  address: Joi.string().trim().max(200).messages({
+    "string.max": "Address must not exceed 200 characters",
+  }),
+  // Estimated expenses, all in USD. Every amount is a non-negative number;
+  // the server recomputes expenseTotals itself — expenseTotals is NOT a
+  // schema field here, so a client-sent totals object is rejected as an
+  // unknown field (and the services overwrite it regardless).
+  expenses: Joi.object({
+    copart: Joi.object({
+      winningBidPrice: Joi.number().min(0),
+      buyerFee: Joi.number().min(0),
+      virtualBidFee: Joi.number().min(0),
+      gateFee: Joi.number().min(0),
+      environmentalFee: Joi.number().min(0),
+      titleMailingFee: Joi.number().min(0),
+    }).optional(),
+    usaTransport: Joi.object({
+      inlandTransportation: Joi.number().min(0),
+      loadingFee: Joi.number().min(0),
+      exportDocumentationFee: Joi.number().min(0),
+      portHandlingFee: Joi.number().min(0),
+      oceanShippingFee: Joi.number().min(0),
+      marineInsurance: Joi.number().min(0),
+    }).optional(),
+    afghanistan: Joi.object({
+      destinationPortCharges: Joi.number().min(0),
+      transitTransportation: Joi.number().min(0),
+      customsDuty: Joi.number().min(0),
+      customsClearanceFee: Joi.number().min(0),
+      transportationWithinAfghanistan: Joi.number().min(0),
+    }).optional(),
+    other: Joi.object({
+      otherExpenses: Joi.number().min(0),
+    }).optional(),
+    expenseNotes: Joi.string().trim().max(500).allow(""),
+  }).optional(),
 };
 
 // ─── Create car schema — all required fields enforced ─────────────────────────
@@ -135,6 +207,15 @@ const createCarSchema = Joi.object({
   description: fields.description.optional(),
   importedDate: fields.importedDate.optional(),
   features: fields.features.optional(),
+  saleTime: fields.saleTime.optional(),
+  lotNumber: fields.lotNumber.optional(),
+  directLink: fields.directLink.optional(),
+  titleType: fields.titleType.optional(),
+  auctionProvider: fields.auctionProvider.optional(),
+  engineType: fields.engineType.optional(),
+  interiorColor: fields.interiorColor.optional(),
+  address: fields.address.optional(),
+  expenses: fields.expenses.optional(),
 });
 
 // ─── Update car schema — all fields optional (PATCH semantics) ────────────────
@@ -168,6 +249,15 @@ const updateCarSchema = Joi.object({
   description: clearable(fields.description).optional(),
   importedDate: clearable(fields.importedDate).optional(),
   features: fields.features.optional(),
+  saleTime: clearable(fields.saleTime).optional(),
+  lotNumber: clearable(fields.lotNumber).optional(),
+  directLink: clearable(fields.directLink).optional(),
+  titleType: clearable(fields.titleType).optional(),
+  auctionProvider: clearable(fields.auctionProvider).optional(),
+  engineType: clearable(fields.engineType).optional(),
+  interiorColor: clearable(fields.interiorColor).optional(),
+  address: clearable(fields.address).optional(),
+  expenses: fields.expenses.optional(),
 })
   .min(1)
   .messages({ "object.min": "At least one field must be provided for update" });
@@ -213,11 +303,13 @@ export const validateUpdateCar = validate(updateCarSchema, true);
 export const validateUpdateFeatures = validate(updateFeaturesSchema);
 export const validateRemoveImage = validate(removeImageSchema);
 
-// ─── Parse `features` from multipart form-data ─────────────────────────────────
+// ─── Parse `features` (and `expenses`) from multipart form-data ─────────────
 // Create Listing sends images as multipart/form-data, so the `features`
 // field arrives as a plain string (a JSON-encoded array) rather than a real
 // array — multer doesn't parse JSON inside text fields. This runs BEFORE
-// validateCreateCar so Joi validates an actual array, not a string.
+// validateCreateCar so Joi validates an actual array, not a string. The
+// `expenses` object arrives the same way and is parsed the same way; the
+// exported name stays parseFeaturesField so the route chain is unchanged.
 export const parseFeaturesField = (req, res, next) => {
   if (typeof req.body.features === "string") {
     try {
@@ -225,6 +317,17 @@ export const parseFeaturesField = (req, res, next) => {
       req.body.features = Array.isArray(parsed) ? parsed : [];
     } catch {
       req.body.features = [];
+    }
+  }
+  if (typeof req.body.expenses === "string") {
+    try {
+      const parsed = JSON.parse(req.body.expenses);
+      req.body.expenses =
+        parsed && typeof parsed === "object" && !Array.isArray(parsed)
+          ? parsed
+          : {};
+    } catch {
+      req.body.expenses = {};
     }
   }
   next();

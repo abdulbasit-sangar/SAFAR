@@ -246,6 +246,148 @@ const carSchema = new mongoose.Schema(
       type: Date,
     },
 
+    // ── USA Auction Cars (province === LOCATION_USA_AUCTION) ─────────────────
+    // A location type inside this same listing model — NOT a separate
+    // service/model. Only listings whose province is "USA Auction Cars"
+    // carry these fields; every other listing leaves them empty and is
+    // completely unaffected. Sale time is stored as a UTC Date (the
+    // frontend converts Kabul wall time ↔ UTC explicitly — see
+    // Frontend/src/shared/utils/saleTime.js); display always formats it
+    // in Asia/Kabul.
+    saleTime: {
+      type: Date,
+    },
+
+    // Copart lot number, shown on the card and the details page.
+    lotNumber: {
+      type: String,
+      trim: true,
+      maxlength: [40, "Lot number must not exceed 40 characters"],
+    },
+
+    // Original Copart auction URL. Shown only as a "View Original Auction"
+    // link — the long URL itself is never displayed or reproduced.
+    directLink: {
+      type: String,
+      trim: true,
+      maxlength: [500, "Direct link must not exceed 500 characters"],
+      match: [
+        /^https?:\/\/\S+$/i,
+        "Direct link must be a valid http(s) URL",
+      ],
+    },
+
+    // Copart title type for the listing.
+    titleType: {
+      type: String,
+      trim: true,
+      enum: {
+        values: ["clean", "salvage", "rebuilt", "junk", "parts_only"],
+        message:
+          "Title type must be one of: clean, salvage, rebuilt, junk, parts_only",
+      },
+    },
+
+    // Engine description as shown on Copart, e.g. "2.5L 4".
+    engineType: {
+      type: String,
+      trim: true,
+      maxlength: [120, "Engine type must not exceed 120 characters"],
+    },
+
+    // Interior colour as shown on Copart. The existing Color field is the
+    // exterior colour — there is no separate exterior field.
+    interiorColor: {
+      type: String,
+      trim: true,
+      maxlength: [120, "Interior color must not exceed 120 characters"],
+    },
+
+    // Exact Copart yard address for the listing.
+    address: {
+      type: String,
+      trim: true,
+      maxlength: [200, "Address must not exceed 200 characters"],
+    },
+
+    // Auction house running the sale (Copart, IAAI or another house).
+    auctionProvider: {
+      type: String,
+      trim: true,
+      enum: {
+        values: ["copart", "iaai", "other"],
+        message: "Auction provider must be one of: copart, iaai, other",
+      },
+    },
+
+    // Estimated expenses, all in USD. Grouped so the form and the details
+    // page can render per-group subtotals. Every amount is editable per
+    // listing; the global starting-point defaults live separately in the
+    // ExpenseConfig document (see models/expenseConfig.model.js), never here.
+    expenses: {
+      type: new mongoose.Schema(
+        {
+          copart: {
+            winningBidPrice: { type: Number, min: 0, default: 0 },
+            buyerFee: { type: Number, min: 0, default: 0 },
+            virtualBidFee: { type: Number, min: 0, default: 0 },
+            gateFee: { type: Number, min: 0, default: 0 },
+            environmentalFee: { type: Number, min: 0, default: 0 },
+            titleMailingFee: { type: Number, min: 0, default: 0 },
+          },
+          usaTransport: {
+            inlandTransportation: { type: Number, min: 0, default: 0 },
+            loadingFee: { type: Number, min: 0, default: 0 },
+            exportDocumentationFee: { type: Number, min: 0, default: 0 },
+            portHandlingFee: { type: Number, min: 0, default: 0 },
+            oceanShippingFee: { type: Number, min: 0, default: 0 },
+            marineInsurance: { type: Number, min: 0, default: 0 },
+          },
+          afghanistan: {
+            destinationPortCharges: { type: Number, min: 0, default: 0 },
+            transitTransportation: { type: Number, min: 0, default: 0 },
+            customsDuty: { type: Number, min: 0, default: 0 },
+            customsClearanceFee: { type: Number, min: 0, default: 0 },
+            transportationWithinAfghanistan: {
+              type: Number,
+              min: 0,
+              default: 0,
+            },
+          },
+          other: {
+            otherExpenses: { type: Number, min: 0, default: 0 },
+          },
+          expenseNotes: {
+            type: String,
+            trim: true,
+            maxlength: [500, "Expense notes must not exceed 500 characters"],
+          },
+        },
+        { _id: false },
+      ),
+      default: () => ({}),
+    },
+
+    // Stored totals, ALWAYS recomputed server-side on create/update (see
+    // utils/expenseTotals.js) — client-sent totals are ignored. Rule:
+    // totalCopart sums ALL copart fields INCLUDING winningBidPrice;
+    // totalEstimatedCost = totalCopart + totalUsaTransport +
+    // totalAfghanistan + totalOther, so the winning bid is counted
+    // exactly once.
+    expenseTotals: {
+      type: new mongoose.Schema(
+        {
+          totalCopart: { type: Number, min: 0, default: 0 },
+          totalUsaTransport: { type: Number, min: 0, default: 0 },
+          totalAfghanistan: { type: Number, min: 0, default: 0 },
+          totalOther: { type: Number, min: 0, default: 0 },
+          totalEstimatedCost: { type: Number, min: 0, default: 0 },
+        },
+        { _id: false },
+      ),
+      default: () => ({}),
+    },
+
     // ── Description ────────────────────────────────────────────────────────────
     description: {
       type: String,
@@ -338,6 +480,8 @@ carSchema.index({ isHidden: 1, mileage: 1 });
 // (imageCleanup.service.js + upload.middleware.js): without it, every image
 // delete scans the whole collection for {"images.public_id": {$in: [...]}}.
 carSchema.index({ "images.public_id": 1 });
+// USA Auction Cars page sorts by sale time within the one province value.
+carSchema.index({ province: 1, saleTime: 1 });
 // ─── Pre-save hook: auto-generate slug from title + partial _id ───────────────
 carSchema.pre("save", async function (next) {
   if (!this.isModified("title") && this.slug) return next();

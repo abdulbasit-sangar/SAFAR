@@ -3,13 +3,40 @@ import { useOptionLabel } from "../../../i18n/optionLabels.js";
 import { Input, Select, Textarea } from "../../../shared/components/Input.jsx";
 import { FeaturesSelector } from "../../../shared/components/FeaturesSelector.jsx";
 import { SearchableSelect } from "../../../shared/components/SearchableSelect.jsx";
+import { LOCATION_USA_AUCTION } from "../../../shared/constants/locations.js";
+import {
+  formatSaleTime,
+  kabulWallTimeToUtcIso,
+} from "../../../shared/utils/saleTime.js";
+import {
+  EXPENSE_GROUPS,
+  computeExpenseTotals,
+} from "../../../shared/utils/expenseTotals.js";
+import { formatPrice } from "../../../shared/utils/format.js";
+
+// Copart title types — the backend enum (Backend/src/models/car.model.js).
+// The values are stored exactly as listed; only the labels are translated
+// (options: titleType.* via useOptionLabel). Hardcoded here because the
+// options endpoint does not serve them.
+const TITLE_TYPE_OPTIONS = ["clean", "salvage", "rebuilt", "junk", "parts_only"];
+
+// Auction providers — the backend enum (Backend/src/models/car.model.js).
+// Same pattern as TITLE_TYPE_OPTIONS: values stored exactly as listed,
+// labels translated (options: auctionProvider.* via useOptionLabel).
+const AUCTION_PROVIDER_OPTIONS = ["copart", "iaai", "other"];
 
 /**
- * ListingFormSections — every vehicle-detail field of a listing (core,
- * location, specs, features, seller). Shared by Create Listing and Edit
- * Vehicle so the two forms always offer the same fields, options and
+ * ListingFormSections — every vehicle-detail field of a listing (location
+ * first, then core, specs, features, seller). Shared by Create Listing and
+ * Edit Vehicle so the two forms always offer the same fields, options and
  * behaviour. Images are NOT part of this component: they are handled
  * differently when creating (upload) vs. editing (existing image manager).
+ *
+ * Location is the FIRST section: the rest of the form only renders once a
+ * location is selected (Create defaults the location to Herat, so the
+ * sections show immediately there). A "USA Auction Cars" listing shows
+ * the Auction Information + Estimated Expenses sections instead of the
+ * Features selector and Seller Information sections.
  */
 export const ListingFormSections = ({
   form,
@@ -18,9 +45,13 @@ export const ListingFormSections = ({
   setFieldErrors,
   options,
   optionsLoading,
+  onPriceManualEdit,
 }) => {
   const { t } = useTranslation("admin");
   const label = useOptionLabel();
+
+  const isUsa = form.province === LOCATION_USA_AUCTION;
+  const hasLocation = Boolean(form.province?.trim());
 
   const updateField = (key) => (e) => {
     setForm((prev) => ({
@@ -32,6 +63,11 @@ export const ListingFormSections = ({
       ...prev,
       [key]: undefined,
     }));
+  };
+
+  const updatePrice = (e) => {
+    updateField("price")(e);
+    onPriceManualEdit?.();
   };
 
   const updateBrand = (event) => {
@@ -53,8 +89,112 @@ export const ListingFormSections = ({
     setFieldErrors((prev) => ({ ...prev, model: undefined }));
   };
 
+  // One expense amount: an empty input means 0 (the backend stores
+  // numbers, min 0), so the field shows blank instead of a "0" the admin
+  // has to delete before typing.
+  const updateExpense = (group, field) => (e) => {
+    const raw = e.target.value;
+    const value = raw === "" ? 0 : Number(raw);
+    setForm((prev) => ({
+      ...prev,
+      expenses: {
+        ...(prev.expenses ?? {}),
+        [group]: {
+          ...(prev.expenses?.[group] ?? {}),
+          [field]: Number.isFinite(value) ? value : 0,
+        },
+      },
+    }));
+
+    setFieldErrors((prev) => ({
+      ...prev,
+      expenses: {
+        ...(prev.expenses ?? {}),
+        [group]: {
+          ...(prev.expenses?.[group] ?? {}),
+          [field]: undefined,
+        },
+      },
+    }));
+  };
+
+  const updateExpenseNotes = (e) => {
+    const value = e.target.value;
+    setForm((prev) => ({
+      ...prev,
+      expenses: { ...(prev.expenses ?? {}), expenseNotes: value },
+    }));
+    setFieldErrors((prev) => ({ ...prev, expenseNotes: undefined }));
+  };
+
+  const totals = computeExpenseTotals(form.expenses ?? {});
+  const saleTimePreview =
+    form.saleTime && kabulWallTimeToUtcIso(form.saleTime)
+      ? formatSaleTime(kabulWallTimeToUtcIso(form.saleTime))
+      : "";
+
   return (
     <>
+        {/* ==================== LOCATION ==================== */}
+
+        <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
+          <h2 className="font-display text-lg font-semibold text-bone">
+            {t("create.sections.location")}
+          </h2>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            {/* LOCATION DROPDOWN — Afghan provinces/cities plus the
+                "Dubai Cars" / "On The Way" / "USA Auction Cars" special
+                categories, grouped so admins can tell them apart at a
+                glance. Both groups are still the same underlying
+                `province` field (see
+                Backend/src/constants/car.constants.js LOCATIONS). */}
+            <Select
+              label={t("create.fields.location")}
+              required
+              value={form.province}
+              onChange={updateField("province")}
+              error={fieldErrors.province}
+              disabled={optionsLoading}
+            >
+              <option value="">
+                {optionsLoading
+                  ? t("create.select.loadingLocations")
+                  : t("create.select.location")}
+              </option>
+              {(options?.locationGroups?.specialLocations?.length ?? 0) > 0 && (
+                <optgroup label={t("create.select.categories")}>
+                  {options.locationGroups.specialLocations.map((v) => (
+                    <option key={v} value={v}>
+                      {label("province", v)}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label={t("create.select.provinces")}>
+                {(
+                  options?.locationGroups?.provinces ??
+                  options?.provinces ??
+                  []
+                ).map((v) => (
+                  <option key={v} value={v}>
+                    {label("province", v)}
+                  </option>
+                ))}
+              </optgroup>
+            </Select>
+
+            <Input
+              label={t("create.fields.city")}
+              placeholder={t("create.fields.cityPlaceholder")}
+              value={form.city}
+              onChange={updateField("city")}
+            />
+          </div>
+        </section>
+
+        {hasLocation && (
+        <>
         {/* ==================== CORE DETAILS ==================== */}
 
         <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
@@ -135,19 +275,25 @@ export const ListingFormSections = ({
               ))}
             </Select>
 
+            {/* Price + currency are hidden for USA Auction Cars: the price
+                is auto-filled from the estimated total (see
+                CreateListingPage) and USA cars have no currency choice. */}
+            {!isUsa && (
             <Input
               label={t("create.fields.price")}
               type="number"
               required
               placeholder="1500000"
               value={form.price}
-              onChange={updateField("price")}
+              onChange={updatePrice}
               error={fieldErrors.price}
             />
+            )}
 
             {/* CURRENCY DROPDOWN — spec requirement #2: price and currency
                 are stored separately (see Backend/src/models/car.model.js)
                 and only combined at display time (shared/utils/format.js). */}
+            {!isUsa && (
             <Select
               label={t("create.fields.currency")}
               value={form.currency}
@@ -160,6 +306,7 @@ export const ListingFormSections = ({
                 </option>
               ))}
             </Select>
+            )}
           </div>
 
           <Input
@@ -171,63 +318,6 @@ export const ListingFormSections = ({
             onChange={updateField("vin")}
             error={fieldErrors.vin}
           />
-        </section>
-
-        {/* ==================== LOCATION ==================== */}
-
-        <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
-          <h2 className="font-display text-lg font-semibold text-bone">
-            {t("create.sections.location")}
-          </h2>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            {/* LOCATION DROPDOWN — Afghan provinces/cities plus the
-                "Dubai Cars" / "On The Way" special categories, grouped
-                so admins can tell them apart at a glance. Both groups are
-                still the same underlying `province` field (see
-                Backend/src/constants/car.constants.js LOCATIONS). */}
-            <Select
-              label={t("create.fields.location")}
-              required
-              value={form.province}
-              onChange={updateField("province")}
-              error={fieldErrors.province}
-              disabled={optionsLoading}
-            >
-              <option value="">
-                {optionsLoading
-                  ? t("create.select.loadingLocations")
-                  : t("create.select.location")}
-              </option>
-              {(options?.locationGroups?.specialLocations?.length ?? 0) > 0 && (
-                <optgroup label={t("create.select.categories")}>
-                  {options.locationGroups.specialLocations.map((v) => (
-                    <option key={v} value={v}>
-                      {label("province", v)}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              <optgroup label={t("create.select.provinces")}>
-                {(
-                  options?.locationGroups?.provinces ??
-                  options?.provinces ??
-                  []
-                ).map((v) => (
-                  <option key={v} value={v}>
-                    {label("province", v)}
-                  </option>
-                ))}
-              </optgroup>
-            </Select>
-
-            <Input
-              label={t("create.fields.city")}
-              placeholder={t("create.fields.cityPlaceholder")}
-              value={form.city}
-              onChange={updateField("city")}
-            />
-          </div>
         </section>
 
         {/* ==================== SPECIFICATIONS ==================== */}
@@ -262,7 +352,18 @@ export const ListingFormSections = ({
             </Select>
           </div>
 
-          {/* ENGINE DROPDOWN */}
+          {/* ENGINE — USA cars use a free-text engine type (e.g. "2.5L 4");
+              normal cars keep the engine-size dropdown. */}
+          {isUsa ? (
+            <Input
+              label={t("create.fields.engineType")}
+              placeholder="2.5L 4"
+              maxLength={120}
+              value={form.engineType ?? ""}
+              onChange={updateField("engineType")}
+              error={fieldErrors.engineType}
+            />
+          ) : (
           <Select
             label={t("create.fields.engine")}
             value={form.engineCC}
@@ -281,6 +382,37 @@ export const ListingFormSections = ({
               </option>
             ))}
           </Select>
+          )}
+
+          {/* TITLE TYPE + INTERIOR COLOR (USA only) — moved here from
+              Auction Information so the Specifications section holds every
+              vehicle attribute. */}
+          {isUsa && (
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Select
+              label={t("create.fields.titleType")}
+              value={form.titleType ?? ""}
+              onChange={updateField("titleType")}
+              error={fieldErrors.titleType}
+            >
+              <option value="">{t("create.select.titleType")}</option>
+
+              {TITLE_TYPE_OPTIONS.map((v) => (
+                <option key={v} value={v}>
+                  {label("titleType", v)}
+                </option>
+              ))}
+            </Select>
+
+            <Input
+              label={t("create.fields.interiorColor")}
+              maxLength={120}
+              value={form.interiorColor ?? ""}
+              onChange={updateField("interiorColor")}
+              error={fieldErrors.interiorColor}
+            />
+          </div>
+          )}
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Select
@@ -327,6 +459,9 @@ export const ListingFormSections = ({
               ))}
             </Select>
 
+            {/* Condition is hidden for USA Auction Cars (the title type
+                carries that information instead). */}
+            {!isUsa && (
             <Select
               label={t("create.fields.condition")}
               value={form.condition}
@@ -340,22 +475,30 @@ export const ListingFormSections = ({
                 </option>
               ))}
             </Select>
+            )}
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Input
-              label={t("create.fields.color")}
+              label={
+                isUsa
+                  ? t("create.fields.exteriorColor")
+                  : t("create.fields.color")
+              }
               placeholder={t("create.fields.colorPlaceholder")}
               value={form.color}
               onChange={updateField("color")}
             />
 
+            {/* Imported Date is hidden for USA Auction Cars. */}
+            {!isUsa && (
             <Input
               label={t("create.fields.importedDate")}
               type="date"
               value={form.importedDate}
               onChange={updateField("importedDate")}
             />
+            )}
           </div>
 
           <Textarea
@@ -368,8 +511,184 @@ export const ListingFormSections = ({
           />
         </section>
 
+        {/* ==================== AUCTION INFORMATION (USA only) ==================== */}
+
+        {isUsa && (
+        <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
+          <h2 className="font-display text-lg font-semibold text-bone">
+            {t("create.sections.auction")}
+          </h2>
+
+          <Input
+            label={t("create.fields.saleTime")}
+            type="datetime-local"
+            value={form.saleTime}
+            onChange={updateField("saleTime")}
+            error={fieldErrors.saleTime}
+            hint={t("create.hints.saleTimeHint")}
+          />
+          {saleTimePreview && (
+            <p className="text-sm text-ash">
+              {t("create.hints.saleTimePreview")}{" "}
+              <span className="font-medium text-bone" dir="ltr">
+                {saleTimePreview}
+              </span>
+            </p>
+          )}
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Input
+              label={t("create.fields.lotNumber")}
+              placeholder="12345678"
+              maxLength={40}
+              value={form.lotNumber}
+              onChange={updateField("lotNumber")}
+              error={fieldErrors.lotNumber}
+            />
+
+            <Input
+              label={t("create.fields.directLink")}
+              type="url"
+              dir="ltr"
+              placeholder="https://www.copart.com/lot/12345678"
+              hint={t("create.hints.directLinkHint")}
+              value={form.directLink}
+              onChange={updateField("directLink")}
+              error={fieldErrors.directLink}
+            />
+          </div>
+
+          {/* Auction provider + address. Title Type, Engine Type and
+              Interior Color now live in Specifications above. */}
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Select
+              label={t("create.fields.auctionProvider")}
+              value={form.auctionProvider ?? ""}
+              onChange={updateField("auctionProvider")}
+              error={fieldErrors.auctionProvider}
+            >
+              <option value="">{t("create.select.auctionProvider")}</option>
+
+              {AUCTION_PROVIDER_OPTIONS.map((v) => (
+                <option key={v} value={v}>
+                  {label("auctionProvider", v)}
+                </option>
+              ))}
+            </Select>
+
+            <Input
+              label={t("create.fields.address")}
+              dir="ltr"
+              placeholder="1234 W Mockingbird Ln, Dallas, TX 75201"
+              maxLength={200}
+              value={form.address ?? ""}
+              onChange={updateField("address")}
+              error={fieldErrors.address}
+            />
+          </div>
+        </section>
+        )}
+
+        {/* ==================== ESTIMATED EXPENSES (USA only) ==================== */}
+
+        {isUsa && (
+        <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-6">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-bone">
+              {t("create.sections.expenses")}
+            </h2>
+            <p className="mt-1.5 text-xs text-ash">
+              {t("create.hints.expensesHint")}
+            </p>
+          </div>
+
+          {Object.entries(EXPENSE_GROUPS).map(([group, fields]) => {
+            const groupTotal = fields.reduce(
+              (sum, field) =>
+                sum + (Number(form.expenses?.[group]?.[field]) || 0),
+              0,
+            );
+            return (
+              <div key={group} className="space-y-4">
+                <div className="flex items-baseline justify-between gap-3 border-b border-card pb-2">
+                  <h3 className="text-sm font-semibold text-bone">
+                    {t(`create.expenseGroups.${group}`)}
+                  </h3>
+                  <span className="font-mono text-sm font-semibold text-brass-dark">
+                    {formatPrice(groupTotal, "USD")}
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {fields.map((field) => {
+                    const amount = Number(form.expenses?.[group]?.[field]) || 0;
+                    return (
+                      <Input
+                        key={field}
+                        label={t(`create.expenseFields.${field}`)}
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder="0"
+                        value={amount === 0 ? "" : amount}
+                        onChange={updateExpense(group, field)}
+                        error={fieldErrors.expenses?.[group]?.[field]}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+
+          <Textarea
+            label={t("create.fields.expenseNotes")}
+            maxLength={500}
+            value={form.expenses?.expenseNotes ?? ""}
+            onChange={updateExpenseNotes}
+            error={fieldErrors.expenseNotes}
+            hint={`${(form.expenses?.expenseNotes ?? "").length} / 500`}
+          />
+
+          <div className="space-y-2 border-t border-card pt-4">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-ash">{t("create.totals.totalCopart")}</span>
+              <span className="font-mono font-medium text-bone">
+                {formatPrice(totals.totalCopart, "USD")}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-ash">{t("create.totals.totalUsaTransport")}</span>
+              <span className="font-mono font-medium text-bone">
+                {formatPrice(totals.totalUsaTransport, "USD")}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-ash">{t("create.totals.totalAfghanistan")}</span>
+              <span className="font-mono font-medium text-bone">
+                {formatPrice(totals.totalAfghanistan, "USD")}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-ash">{t("create.totals.totalOther")}</span>
+              <span className="font-mono font-medium text-bone">
+                {formatPrice(totals.totalOther, "USD")}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 border-t border-card pt-3">
+              <span className="font-display text-base font-semibold text-bone">
+                {t("create.totals.totalEstimatedCost")}
+              </span>
+              <span className="font-mono text-base font-semibold text-brass-dark">
+                {formatPrice(totals.totalEstimatedCost, "USD")}
+              </span>
+            </div>
+          </div>
+        </section>
+        )}
+
         {/* ==================== FEATURES ==================== */}
 
+        {!isUsa && (
         <section className="glass-panel rounded-premium-lg p-5 sm:p-6">
           <FeaturesSelector
             featureGroups={options?.featureGroups ?? []}
@@ -377,11 +696,13 @@ export const ListingFormSections = ({
             onChange={(features) => setForm((prev) => ({ ...prev, features }))}
           />
         </section>
+        )}
 
         {/* ==================== SELLER INFORMATION ==================== */}
         {/* Spec requirement #1: seller info now belongs to the individual
             listing, not the admin's profile — so different vehicles can
             list different sellers. */}
+        {!isUsa && (
         <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
           <h2 className="font-display text-lg font-semibold text-bone">
             {t("create.sections.seller")}
@@ -416,6 +737,9 @@ export const ListingFormSections = ({
             error={fieldErrors.sellerLocation}
           />
         </section>
+        )}
+        </>
+        )}
     </>
   );
 };

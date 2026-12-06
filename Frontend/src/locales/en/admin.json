@@ -1,5 +1,6 @@
 {
   "create": {
+    "addUsaAuctionCar": "Add USA Auction Car",
     "cancel": "Cancel",
     "eyebrow": "Inventory",
     "fields": {
@@ -32,7 +33,17 @@
       "vinHint": "Optional — 5–17 letters/numbers. Used to search for this listing.",
       "whatsapp": "WhatsApp Number",
       "whatsappHint": "Leave blank to reuse the phone number above.",
-      "year": "Year"
+      "year": "Year",
+      "saleTime": "Sale Time",
+      "lotNumber": "Lot Number",
+      "directLink": "Direct Link",
+      "titleType": "Title Type",
+      "engineType": "Engine Type",
+      "interiorColor": "Interior Color",
+      "address": "Address",
+      "auctionProvider": "Auction",
+      "exteriorColor": "Exterior Color",
+      "expenseNotes": "Expense Notes"
     },
     "fixFields": "Please fix the highlighted fields.",
     "optionsError": "Couldn't load dropdown options (brand, location, engine, year).",
@@ -42,7 +53,9 @@
       "core": "Core Details",
       "location": "Location",
       "seller": "Seller Information",
-      "specs": "Specifications"
+      "specs": "Specifications",
+      "auction": "Auction Information",
+      "expenses": "Estimated Expenses"
     },
     "select": {
       "bodyType": "Body type",
@@ -60,10 +73,51 @@
       "model": "Select model",
       "provinces": "Afghan Provinces",
       "transmission": "Select transmission",
+      "titleType": "Select title type",
+      "auctionProvider": "Select auction provider",
       "year": "Select year"
     },
     "success": "“{{title}}” listed successfully. Pictures uploaded successfully.",
-    "title": "Create Listing"
+    "title": "Create Listing",
+    "expenseFields": {
+      "winningBidPrice": "Winning Bid Price",
+      "buyerFee": "Buyer Fee",
+      "virtualBidFee": "Virtual Bid Fee",
+      "gateFee": "Gate Fee",
+      "environmentalFee": "Environmental Fee",
+      "titleMailingFee": "Title Mailing Fee",
+      "inlandTransportation": "Inland Transportation",
+      "loadingFee": "Loading Fee",
+      "exportDocumentationFee": "Export Documentation Fee",
+      "portHandlingFee": "Port Handling Fee",
+      "oceanShippingFee": "Ocean Shipping Fee",
+      "marineInsurance": "Marine Insurance",
+      "destinationPortCharges": "Destination Port Charges",
+      "transitTransportation": "Transit Transportation",
+      "customsDuty": "Customs Duty",
+      "customsClearanceFee": "Customs Clearance Fee",
+      "transportationWithinAfghanistan": "Transportation Within Afghanistan",
+      "otherExpenses": "Other Expenses"
+    },
+    "expenseGroups": {
+      "copart": "Copart Fees",
+      "usaTransport": "USA Transport",
+      "afghanistan": "Afghanistan Costs",
+      "other": "Other"
+    },
+    "hints": {
+      "saleTimeHint": "Enter the sale time in Kabul time (GMT+4:30).",
+      "directLinkHint": "Link to the original Copart auction page.",
+      "expensesHint": "Defaults are starting-point estimates, not guaranteed prices. Review and adjust every amount for this vehicle.",
+      "saleTimePreview": "Sale time (Kabul time):"
+    },
+    "totals": {
+      "totalCopart": "Copart Total",
+      "totalUsaTransport": "USA Transport Total",
+      "totalAfghanistan": "Afghanistan Total",
+      "totalOther": "Other Total",
+      "totalEstimatedCost": "Total Estimated Vehicle Cost"
+    }
   },
   "dashboard": {
     "activeCars": "Active Cars",
@@ -161,6 +215,7 @@
     "filter": "Search Vehicle",
     "hiddenToast": "Listing hidden successfully.",
     "keywordPlaceholder": "Search by title, brand or model…",
+    "locationAll": "All locations",
     "markedAvailable": "Marked as available.",
     "markedFeatured": "Marked as featured.",
     "markedSold": "Marked as sold.",

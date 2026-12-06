@@ -9,6 +9,7 @@ import {
   PlusIcon,
   UserIcon,
   UsersIcon,
+  GlobeIcon,
 } from "../../shared/components/icons.jsx";
 
 // Paths are stored WITHOUT the area prefix. The prefix is picked from the
@@ -28,6 +29,12 @@ const LINKS = [
     labelKey: "admin.manageListings",
     end: true,
     icon: CarSilhouetteIcon,
+  },
+  {
+    path: "/listings/usa-auction-cars",
+    labelKey: "nav.usaAuctionCars",
+    end: true,
+    icon: GlobeIcon,
   },
   {
     path: "/listings/create",

@@ -4,7 +4,8 @@
     "oldest": "قدیمی‌ترین اول",
     "price_asc": "قیمت: کم به زیاد",
     "price_desc": "قیمت: زیاد به کم",
-    "mileage_low": "کیلومتر: کم به زیاد"
+    "mileage_low": "کیلومتر: کم به زیاد",
+    "sale_time": "زمان فروش: نزدیک‌ترین اول"
   },
   "role": {
     "superadmin": "ادمین اصلی",
@@ -52,7 +53,8 @@
     "sar_e_pol": "سرپل",
     "dubai": "دوبی",
     "from_america_to_herat": "از امریکا به هرات",
-    "from_dubai_to_herat": "از دوبی به هرات"
+    "from_dubai_to_herat": "از دوبی به هرات",
+    "usa_auction_cars": "موترهای حراج امریکا"
   },
   "featureGroup": {
     "safety": "ایمنی",
@@ -146,5 +148,17 @@
     "new": "نو",
     "used": "استعمالی",
     "certified_pre_owned": "استعمالی تایید شده"
+  },
+  "titleType": {
+    "clean": "سند مالکیت پاک",
+    "salvage": "سند مالکیت نجات‌یافته",
+    "rebuilt": "سند مالکیت بازسازی‌شده",
+    "junk": "سند مالکیت اسقاطی",
+    "parts_only": "فقط قطعات"
+  },
+  "auctionProvider": {
+    "copart": "\u06a9\u0648\u067e\u0627\u0631\u062a",
+    "iaai": "IAAI",
+    "other": "\u062f\u06cc\u06af\u0631"
   }
 }

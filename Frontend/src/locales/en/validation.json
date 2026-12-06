@@ -61,6 +61,22 @@
     },
     "description": {
       "max": "Description must not exceed {{max}} characters"
+    },
+    "saleTime": {
+      "invalid": "Sale time must be a valid date and time"
+    },
+    "directLink": {
+      "invalid": "Direct link must be a valid http(s) URL",
+      "max": "Direct link must not exceed {{max}} characters"
+    },
+    "lotNumber": {
+      "max": "Lot number must not exceed {{max}} characters"
+    },
+    "expenses": {
+      "negative": "Expense amounts cannot be negative"
+    },
+    "expenseNotes": {
+      "max": "Expense notes must not exceed {{max}} characters"
     }
   }
 }

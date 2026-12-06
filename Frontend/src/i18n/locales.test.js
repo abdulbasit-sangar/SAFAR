@@ -35,6 +35,8 @@ const LATIN_OK = new Set([
   "options.feature.abs", "options.feature.usb", "options.feature.aux",
   "options.feature.apple_carplay", "options.feature.android_auto", "options.feature.4x4",
   "options.fuelType.cng", "options.bodyType.suv", "options.transmission.cvt",
+  // IAAI is a company acronym, shown as-is in every language like ABS/CVT.
+  "options.auctionProvider.iaai",
 ]);
 
 test("language configuration: codes, labels and directions", () => {

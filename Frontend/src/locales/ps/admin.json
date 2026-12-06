@@ -1,5 +1,6 @@
 {
   "create": {
+    "addUsaAuctionCar": "\u062f \u0627\u0645\u0631\u06cc\u06a9\u0627 \u062f \u0644\u06cc\u0644\u0627\u0645 \u0645\u0648\u067c\u0631 \u0627\u0636\u0627\u0641\u0647 \u06a9\u0693\u0626",
     "cancel": "لغوه",
     "eyebrow": "موجودي",
     "fields": {
@@ -32,7 +33,17 @@
       "vinHint": "اختیاري — 5–17 توري/عددونه. د دې اعلان د لټون لپاره کارېږي.",
       "whatsapp": "د واټساپ شمېره",
       "whatsappHint": "که د پورتنۍ تلیفون شمېره بیا کارول غواړئ تش یې پرېږدئ.",
-      "year": "کال"
+      "year": "کال",
+      "saleTime": "د پلور وخت",
+      "lotNumber": "د لاټ شمېره",
+      "directLink": "مستقیم لینک",
+      "titleType": "د سرلیک ډول",
+      "engineType": "د انجن ډول",
+      "interiorColor": "د دننه رنګ",
+      "address": "پته",
+      "auctionProvider": "\u0644\u06cc\u0644\u0627\u0645",
+      "exteriorColor": "\u0628\u0647\u0631\u0646\u06cd \u0631\u0646\u06ab",
+      "expenseNotes": "د لګښتونو یادښتونه"
     },
     "fixFields": "مهرباني وکړئ په نښه شوي ډګرونه سم کړئ.",
     "optionsError": "د ډراپ ډاون اختیارونه (برانډ، موقعیت، انجن، کال) و نه بارېدل.",
@@ -42,7 +53,9 @@
       "core": "اصلي جزئیات",
       "location": "موقعیت",
       "seller": "د پلورونکي معلومات",
-      "specs": "مشخصات"
+      "specs": "مشخصات",
+      "auction": "د لیلام معلومات",
+      "expenses": "اټکل شوي لګښتونه"
     },
     "select": {
       "bodyType": "د بدنې ډول وټاکئ",
@@ -60,10 +73,51 @@
       "model": "ماډل وټاکئ",
       "provinces": "د افغانستان ولایتونه",
       "transmission": "ګیر سیستم وټاکئ",
+      "titleType": "د سرلیک ډول وټاکئ",
+      "auctionProvider": "\u062f \u0644\u06cc\u0644\u0627\u0645 \u0634\u0631\u06a9\u062a \u0648\u067c\u0627\u06a9\u0626",
       "year": "کال وټاکئ"
     },
     "success": "“{{title}}” په بریالیتوب سره لیست شو. انځورونه په بریالیتوب سره پورته شول.",
-    "title": "اعلان جوړول"
+    "title": "اعلان جوړول",
+    "expenseFields": {
+      "winningBidPrice": "ګټونکې بولۍ بیه",
+      "buyerFee": "د اخیستونکي فیس",
+      "virtualBidFee": "د مجازي بولۍ فیس",
+      "gateFee": "د دروازې فیس",
+      "environmentalFee": "د چاپېریال فیس",
+      "titleMailingFee": "د سند د لېږلو فیس",
+      "inlandTransportation": "دننه هېواد کې لېږد",
+      "loadingFee": "د بارولو فیس",
+      "exportDocumentationFee": "د صادراتو د اسنادو فیس",
+      "portHandlingFee": "د بندر د سمبالولو فیس",
+      "oceanShippingFee": "د سمندري لېږد فیس",
+      "marineInsurance": "سمندري بیمه",
+      "destinationPortCharges": "د منزل بندر لګښتونه",
+      "transitTransportation": "ترانزیټي لېږد",
+      "customsDuty": "ګمرکي محصول",
+      "customsClearanceFee": "د ګمرک د تصفیې فیس",
+      "transportationWithinAfghanistan": "په افغانستان کې لېږد",
+      "otherExpenses": "نور لګښتونه"
+    },
+    "expenseGroups": {
+      "copart": "د کوپارټ فیسونه",
+      "usaTransport": "په امریکا کې لېږد",
+      "afghanistan": "په افغانستان کې لګښتونه",
+      "other": "نور"
+    },
+    "hints": {
+      "saleTimeHint": "د کابل په وخت یې ولیکئ (GMT+4:30).",
+      "directLinkHint": "د کوپارټ د اصلي لیلام پاڼې لینک.",
+      "expensesHint": "اصلي ټاکل شوې بیې یوازې د پیل اټکلونه دي، نه تضمین شوي بیې. د دې موټر لپاره هره اندازه وګورئ او سم یې کړئ.",
+      "saleTimePreview": "د پلور وخت (د کابل وخت):"
+    },
+    "totals": {
+      "totalCopart": "د کوپارټ ټولټال",
+      "totalUsaTransport": "د امریکا د لېږد ټولټال",
+      "totalAfghanistan": "د افغانستان ټولټال",
+      "totalOther": "د نورو ټولټال",
+      "totalEstimatedCost": "د موټر ټول اټکل شوی لګښت"
+    }
   },
   "dashboard": {
     "activeCars": "فعال موټر",
@@ -161,6 +215,7 @@
     "filter": "د موټر پلټنه",
     "hiddenToast": "اعلان په بریالیتوب سره پټ شو.",
     "keywordPlaceholder": "د سرلیک، برانډ یا ماډل له مخې پلټنه…",
+    "locationAll": "ټول ځایونه",
     "markedAvailable": "موجود په نښه شو.",
     "markedFeatured": "ځانګړی په نښه شو.",
     "markedSold": "پلورل شوی په نښه شو.",

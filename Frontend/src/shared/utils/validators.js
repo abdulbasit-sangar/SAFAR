@@ -1,4 +1,6 @@
 import i18n from "../../i18n/index.js";
+import { kabulWallTimeToUtcIso } from "./saleTime.js";
+import { EXPENSE_GROUPS } from "./expenseTotals.js";
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
@@ -179,6 +181,64 @@ export const validateCarForm = (values) => {
   }
   if (values.description && values.description.length > 2000) {
     errors.description = tv("car.description.max", { max: 2000 });
+  }
+
+  // ── USA Auction Cars only ──────────────────────────────────────────────
+  // Optional fields are only checked when the admin actually filled them
+  // in, exactly like the other optional fields above.
+  if (values.province === "USA Auction Cars") {
+    if (values.saleTime && !kabulWallTimeToUtcIso(values.saleTime)) {
+      errors.saleTime = tv("car.saleTime.invalid");
+    }
+    if (
+      values.lotNumber &&
+      values.lotNumber.trim().length > 40
+    ) {
+      errors.lotNumber = tv("car.lotNumber.max", { max: 40 });
+    }
+    if (values.directLink) {
+      let validUrl = false;
+      try {
+        const url = new URL(values.directLink.trim());
+        validUrl = url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        validUrl = false;
+      }
+      if (!validUrl) errors.directLink = tv("car.directLink.invalid");
+      else if (values.directLink.trim().length > 500) {
+        errors.directLink = tv("car.directLink.max", { max: 500 });
+      }
+    }
+    if (values.expenses && typeof values.expenses === "object") {
+      const expenseErrors = {};
+      for (const [group, fields] of Object.entries(EXPENSE_GROUPS)) {
+        const groupSource = values.expenses[group];
+        if (!groupSource || typeof groupSource !== "object") continue;
+        for (const field of fields) {
+          const raw = groupSource[field];
+          if (
+            raw !== "" &&
+            raw !== undefined &&
+            raw !== null &&
+            (Number.isNaN(Number(raw)) || Number(raw) < 0)
+          ) {
+            expenseErrors[group] = {
+              ...(expenseErrors[group] ?? {}),
+              [field]: tv("car.expenses.negative"),
+            };
+          }
+        }
+      }
+      if (Object.keys(expenseErrors).length > 0) {
+        errors.expenses = expenseErrors;
+      }
+      if (
+        values.expenses.expenseNotes &&
+        values.expenses.expenseNotes.length > 500
+      ) {
+        errors.expenseNotes = tv("car.expenseNotes.max", { max: 500 });
+      }
+    }
   }
 
   return errors;

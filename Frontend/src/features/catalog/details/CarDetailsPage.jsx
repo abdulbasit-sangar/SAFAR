@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useOptionLabel } from "../../../i18n/optionLabels.js";
@@ -19,21 +19,38 @@ import { FeaturesList } from "../../../shared/components/FeaturesList.jsx";
 import { FavoriteButton } from "../../../shared/components/FavoriteButton.jsx";
 import { BackToCarsButton } from "../../../shared/components/BackToCarsButton.jsx";
 import {
-  carLocation,
   carTitle,
   formatPrice,
+  publicCarLocation,
 } from "../../../shared/utils/format.js";
+import { LOCATION_USA_AUCTION } from "../../../shared/constants/locations.js";
+import { formatSaleTime } from "../../../shared/utils/saleTime.js";
+import {
+  EXPENSE_GROUPS,
+  computeExpenseTotals,
+} from "../../../shared/utils/expenseTotals.js";
 import {
   MapPinIcon,
   ClipboardCheckIcon,
   CommentIcon,
   LayersIcon,
+  CalendarIcon,
+  BanknoteIcon,
 } from "../../../shared/components/icons.jsx";
 
 export default function CarDetailsPage() {
   const { t } = useTranslation("catalog");
   const label = useOptionLabel();
   const { id } = useParams();
+
+  const [activeInfoTab, setActiveInfoTab] = useState("specification");
+
+  // A new car (e.g. via Similar Cars) must start back on Specification —
+  // otherwise a stale tab (auction/expenses) on a non-USA car renders an
+  // empty panel, because those tabs do not exist for that car.
+  useEffect(() => {
+    setActiveInfoTab("specification");
+  }, [id]);
 
   const carFetcher = useCallback(() => fetchCarById(id), [id]);
   const {
@@ -42,12 +59,14 @@ export default function CarDetailsPage() {
     loading: carLoading,
     refetch,
   } = useAsyncData(carFetcher, [id]);
+
   const { options } = useCarOptions();
 
   const similarFetcher = useCallback(() => {
     if (!car) return Promise.resolve({ cars: [] });
     return fetchSimilarCars(id);
   }, [id, car]);
+
   const {
     data: similarData,
     error: similarError,
@@ -73,11 +92,14 @@ export default function CarDetailsPage() {
 
   if (carError) {
     const isNotFound = carError.status === 404;
+
     return (
       <div className="container-listing pb-16 pt-28 sm:pt-32">
         <ErrorState
           title={
-            isNotFound ? t("details.notFoundTitle") : t("details.loadErrorTitle")
+            isNotFound
+              ? t("details.notFoundTitle")
+              : t("details.loadErrorTitle")
           }
           description={
             isNotFound
@@ -86,6 +108,7 @@ export default function CarDetailsPage() {
           }
           onRetry={isNotFound ? undefined : refetch}
         />
+
         <div className="text-center">
           <Link
             to="/listings"
@@ -103,50 +126,310 @@ export default function CarDetailsPage() {
 
   if (!car) return null;
 
-  const location = carLocation(car);
+  const location = publicCarLocation(car);
+  const isUsa = car.province === LOCATION_USA_AUCTION;
+
+  const expenseTotals = isUsa
+    ? computeExpenseTotals(car.expenses ?? {})
+    : null;
+
+  const saleTime = isUsa ? formatSaleTime(car.saleTime) : "";
+
+  const infoTabs = [
+    {
+      id: "specification",
+      label: t("details.specification"),
+      icon: ClipboardCheckIcon,
+    },
+    ...(isUsa
+      ? [
+          {
+            id: "auction",
+            label: t("details.auctionTitle"),
+            icon: CalendarIcon,
+          },
+          {
+            id: "expenses",
+            label: t("details.expensesTitle"),
+            icon: BanknoteIcon,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div>
       <div className="container-listing pb-8 pt-28 sm:pb-10 sm:pt-32">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+
+          {/* LEFT COLUMN */}
           <div>
-            {/* Toolbar above the gallery: back button at the start,
-                favorite heart at the end — balanced on all viewports
-                and RTL-aware. */}
             <div className="flex items-center justify-between mb-4">
               <BackToCarsButton />
               <FavoriteButton carId={car._id} className="shadow-lg" />
             </div>
+
             <div className="relative">
-              <ImageGallery images={car.images} title={carTitle(car)} />
+              <ImageGallery
+                images={car.images}
+                title={carTitle(car)}
+              />
             </div>
 
-            {/* Specification section — spec requirement #15: placed
-                directly below the image gallery, not mixed into the
-                right-column narrative text. */}
-            <div className="mt-8 glass-panel rounded-premium-lg p-5 sm:p-6">
-              <div className="flex items-center gap-2.5 mb-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
-                  <ClipboardCheckIcon className="h-[18px] w-[18px]" />
-                </span>
-                <h2 className="font-display text-lg font-semibold text-bone">
-                  {t("details.specification")}
-                </h2>
+            {/* COMBINED VEHICLE INFORMATION TABS */}
+            <div className="mt-8 glass-panel rounded-premium-lg overflow-hidden">
+
+              {/* TAB BUTTONS */}
+              <div
+                className="flex border-b border-card overflow-x-auto"
+                role="tablist"
+                aria-label={t("details.specification")}
+              >
+                {infoTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeInfoTab === tab.id;
+
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`car-info-tab-${tab.id}`}
+                      aria-selected={isActive}
+                      aria-controls={`car-info-panel-${tab.id}`}
+                      onClick={() => setActiveInfoTab(tab.id)}
+                      className={`
+                        flex-1 min-w-0 flex flex-col sm:flex-row
+                        items-center justify-center gap-1.5 sm:gap-2
+                        px-3 sm:px-4 py-4 text-xs sm:text-sm
+                        font-semibold whitespace-nowrap
+                        border-b-2 transition-colors duration-200
+                        ${
+                          isActive
+                            ? "border-brass text-brass-dark bg-brass/5"
+                            : "border-transparent text-ash hover:text-bone hover:bg-white/5"
+                        }
+                      `}
+                    >
+                      <Icon className="h-[18px] w-[18px] shrink-0" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <SpecsGrid car={car} />
+
+              {/* TAB CONTENT */}
+              <div className="p-5 sm:p-6">
+
+                {/* SPECIFICATION */}
+                {activeInfoTab === "specification" && (
+                  <div
+                    id="car-info-panel-specification"
+                    role="tabpanel"
+                    aria-labelledby="car-info-tab-specification"
+                  >
+                    <div className="flex items-center gap-2.5 mb-5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                        <ClipboardCheckIcon className="h-[18px] w-[18px]" />
+                      </span>
+
+                      <h2 className="font-display text-lg font-semibold text-bone">
+                        {t("details.specification")}
+                      </h2>
+                    </div>
+
+                    <SpecsGrid car={car} />
+                  </div>
+                )}
+
+                {/* AUCTION INFORMATION */}
+                {isUsa && activeInfoTab === "auction" && (
+                  <div
+                    id="car-info-panel-auction"
+                    role="tabpanel"
+                    aria-labelledby="car-info-tab-auction"
+                  >
+                    <div className="flex items-center gap-2.5 mb-5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                        <CalendarIcon className="h-[18px] w-[18px]" />
+                      </span>
+
+                      <h2 className="font-display text-lg font-semibold text-bone">
+                        {t("details.auctionTitle")}
+                      </h2>
+                    </div>
+
+                    <dl className="space-y-4 text-sm">
+                      {saleTime && (
+                        <div className="flex items-baseline justify-between gap-3">
+                          <dt className="text-ash">
+                            {t("details.auctionSaleTime")}
+                          </dt>
+                          <dd className="font-medium text-bone" dir="ltr">
+                            {saleTime}
+                          </dd>
+                        </div>
+                      )}
+
+                      {car.lotNumber && (
+                        <div className="flex items-baseline justify-between gap-3">
+                          <dt className="text-ash">
+                            {t("details.auctionLotNumber")}
+                          </dt>
+                          <dd className="font-medium text-bone">
+                            {car.lotNumber}
+                          </dd>
+                        </div>
+                      )}
+
+                      {car.address && (
+                        <div className="flex items-baseline justify-between gap-3">
+                          <dt className="text-ash">
+                            {t("details.address")}
+                          </dt>
+                          <dd className="font-medium text-bone text-right">
+                            {car.address}
+                          </dd>
+                        </div>
+                      )}
+
+                      {car.titleType && (
+                        <div className="flex items-baseline justify-between gap-3">
+                          <dt className="text-ash">
+                            {t("details.titleType")}
+                          </dt>
+                          <dd className="font-medium text-bone">
+                            {label("titleType", car.titleType)}
+                          </dd>
+                        </div>
+                      )}
+
+                      {car.directLink && (
+                        <div className="pt-2">
+                          <a
+                            href={car.directLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-brass-dark hover:underline"
+                          >
+                            {t("details.viewOriginalAuction")}
+                          </a>
+                        </div>
+                      )}
+                    </dl>
+                  </div>
+                )}
+
+                {/* ESTIMATED EXPENSES */}
+                {isUsa && activeInfoTab === "expenses" && (
+                  <div
+                    id="car-info-panel-expenses"
+                    role="tabpanel"
+                    aria-labelledby="car-info-tab-expenses"
+                  >
+                    <div className="flex items-center gap-2.5 mb-5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                        <BanknoteIcon className="h-[18px] w-[18px]" />
+                      </span>
+
+                      <h2 className="font-display text-lg font-semibold text-bone">
+                        {t("details.expensesTitle")}
+                      </h2>
+                    </div>
+
+                    <div className="space-y-5">
+                      {Object.entries(EXPENSE_GROUPS).map(
+                        ([group, fields]) => {
+                          const lines = fields
+                            .map((field) => ({
+                              field,
+                              amount:
+                                Number(car.expenses?.[group]?.[field]) || 0,
+                            }))
+                            .filter((line) => line.amount > 0);
+
+                          if (lines.length === 0) return null;
+
+                          const groupTotal = lines.reduce(
+                            (sum, line) => sum + line.amount,
+                            0,
+                          );
+
+                          return (
+                            <div key={group} className="space-y-2">
+                              <div className="flex items-baseline justify-between gap-3 border-b border-card pb-2">
+                                <h3 className="text-sm font-semibold text-bone">
+                                  {t(
+                                    `create.expenseGroups.${group}`,
+                                    { ns: "admin" },
+                                  )}
+                                </h3>
+
+                                <span className="font-mono text-sm font-semibold text-brass-dark">
+                                  {formatPrice(groupTotal, "USD")}
+                                </span>
+                              </div>
+
+                              {lines.map(({ field, amount }) => (
+                                <div
+                                  key={field}
+                                  className="flex items-baseline justify-between gap-3 text-sm"
+                                >
+                                  <span className="text-ash">
+                                    {t(
+                                      `create.expenseFields.${field}`,
+                                      { ns: "admin" },
+                                    )}
+                                  </span>
+
+                                  <span className="font-mono font-medium text-bone">
+                                    {formatPrice(amount, "USD")}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          );
+                        },
+                      )}
+
+                      {car.expenses?.expenseNotes && (
+                        <p className="text-sm leading-relaxed text-ash whitespace-pre-line">
+                          {car.expenses.expenseNotes}
+                        </p>
+                      )}
+
+                      <div className="flex items-baseline justify-between gap-3 border-t border-card pt-3">
+                        <span className="font-display text-base font-semibold text-bone">
+                          {t("details.expensesTotal")}
+                        </span>
+
+                        <span className="font-mono text-base font-semibold text-brass-dark">
+                          {formatPrice(
+                            expenseTotals.totalEstimatedCost,
+                            "USD",
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Mobile order: name → price → primary info → description →
-              features → seller. Price panel is intentionally placed right after the title on all
-              breakpoints since it's the first thing a buyer looks for. */}
+          {/* RIGHT COLUMN */}
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-3">
               {car.isSold && (
-                <Badge variant="danger">{t("sold.label", { ns: "common" })}</Badge>
+                <Badge variant="danger">
+                  {t("sold.label", { ns: "common" })}
+                </Badge>
               )}
+
               {car.featured && (
-                <Badge variant="brass">{t("details.featured")}</Badge>
+                <Badge variant="brass">
+                  {t("details.featured")}
+                </Badge>
               )}
             </div>
 
@@ -163,8 +446,16 @@ export default function CarDetailsPage() {
 
             <div className="mt-6 glass-panel rounded-premium-lg px-6 py-5">
               <p className="font-mono text-4xl text-brass-dark font-semibold">
-                {formatPrice(car.price, car.currency)}
+                {isUsa
+                  ? formatPrice(expenseTotals.totalEstimatedCost, "USD")
+                  : formatPrice(car.price, car.currency)}
               </p>
+
+              {isUsa && (
+                <p className="mt-1 text-sm text-ash">
+                  {t("details.estimatedTotal")}
+                </p>
+              )}
             </div>
 
             {car.description && (
@@ -173,10 +464,12 @@ export default function CarDetailsPage() {
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
                     <CommentIcon className="h-[18px] w-[18px]" />
                   </span>
+
                   <h2 className="font-display text-lg font-semibold text-bone">
                     {t("details.description")}
                   </h2>
                 </div>
+
                 <p className="text-ash text-sm leading-relaxed whitespace-pre-line">
                   {car.description}
                 </p>
@@ -188,11 +481,12 @@ export default function CarDetailsPage() {
               selectedFeatures={car.features}
             />
 
-            <SellerCard car={car} />
+            {!isUsa && <SellerCard car={car} />}
           </div>
         </div>
       </div>
 
+      {/* SIMILAR CARS */}
       {similarData?.cars?.length > 0 && (
         <div className="border-t border-card bg-white">
           <CarSection

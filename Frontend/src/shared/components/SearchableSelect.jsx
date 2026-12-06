@@ -150,7 +150,7 @@ export const SearchableSelect = ({
             <label htmlFor={id} className={labelClassName}>
               {label}
               {required && (
-                <span className="text-brass ms-1">*</span>
+                <span className="text-danger ms-1">*</span>
               )}
             </label>
           )}

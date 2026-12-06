@@ -21,6 +21,8 @@ import {
   deleteCar,
   getCarOptions,
   getCreationStatus,
+  getExpenseConfig,
+  updateExpenseConfig,
 } from "../controllers/car.controller.js";
 import { verifyJWT, requireRole } from "../middlewares/auth.middleware.js";
 import {
@@ -41,6 +43,7 @@ import {
   uploadLimiter,
   searchLimiter,
 } from "../middlewares/rateLimiter.middleware.js";
+import { normalizeVinField } from "../utils/vin.js";
 
 const router = Router();
 
@@ -53,6 +56,10 @@ router.get("/", getAllCars);
 router.get("/similar/:id", getSimilarCars);
 
 router.get("/admin", verifyJWT, requireRole("superadmin", "manager"), getAdminCars);
+// Expense-config routes MUST be registered before /admin/:id — otherwise
+// "expense-config" would be read as a car ID.
+router.get("/admin/expense-config", verifyJWT, requireRole("superadmin", "manager"), getExpenseConfig);
+router.put("/admin/expense-config", verifyJWT, requireRole("superadmin"), updateExpenseConfig);
 router.get("/admin/:id", verifyJWT, requireRole("superadmin", "manager"), getAdminCarById);
 router.get("/creation-status/:key", verifyJWT, requireRole("superadmin", "manager"), getCreationStatus);
 router.get("/:id", getCarById);
@@ -69,6 +76,7 @@ router.post(
   handleUploadErrors,
   validateImageBuffers,
   parseFeaturesField,
+  normalizeVinField,
   validateCreateCar,
   validateMinImagesToPublish,
   createCar,
@@ -102,7 +110,7 @@ router.put(
   replaceCarImages,
 );
 router.delete("/images/:id", verifyJWT, requireRole("superadmin"), validateRemoveImage, removeCarImage);
-router.patch("/:id", verifyJWT, requireRole("superadmin", "manager"), validateUpdateCar, updateCar);
+router.patch("/:id", verifyJWT, requireRole("superadmin", "manager"), normalizeVinField, validateUpdateCar, updateCar);
 
 // DELETE was verified in the audit to already carry auth + role —
 // it is kept exactly as in the original, not a new fix.

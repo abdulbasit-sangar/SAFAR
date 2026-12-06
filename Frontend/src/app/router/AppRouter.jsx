@@ -17,6 +17,7 @@ import NotFoundPage from "./NotFoundPage.jsx";
 import {
   LOCATION_DUBAI,
   LOCATION_ON_THE_WAY,
+  LOCATION_USA_AUCTION,
 } from "../../shared/constants/locations.js";
 
 import HomePage from "../../features/catalog/home/HomePage.jsx";
@@ -70,6 +71,12 @@ const ManagersPage = lazy(
   () => import("../../features/admin/managers/ManagersPage.jsx"),
 );
 
+const AuctionListPage = lazy(
+  () => import("../../features/auctions/pages/AuctionListPage.jsx"),
+);
+const AuctionDetailPage = lazy(
+  () => import("../../features/auctions/pages/AuctionDetailPage.jsx"),
+);
 const withSuspense = (Element) => (
   <Suspense fallback={<RouteLoadingFallback />}>{Element}</Suspense>
 );
@@ -107,6 +114,16 @@ export const AppRouter = () => (
           }
         />
         <Route
+          path="/usa-auction-cars"
+          element={
+            <FilterResultsPage
+              fixedProvince={LOCATION_USA_AUCTION}
+              fixedTitle="USA Auction Cars"
+              defaultSort="sale_time"
+            />
+          }
+        />
+        <Route
           path="/on-the-way/from-america-to-herat"
           element={
             <FilterResultsPage
@@ -128,6 +145,14 @@ export const AppRouter = () => (
         <Route path="/filter" element={<RedirectToListings />} />
         <Route path="/cars/:id" element={withSuspense(<CarDetailsPage />)} />
         <Route path="/favorites" element={withSuspense(<FavoritesPage />)} />
+        <Route
+          path="/usa-auction-cars"
+          element={withSuspense(<AuctionListPage />)}
+        />
+        <Route
+          path="/usa-auction-cars/:slugOrId"
+          element={withSuspense(<AuctionDetailPage />)}
+        />
       </Route>
 
       {/* ── Auth screens — footer, no navbar ────────────────────────── */}
@@ -206,6 +231,15 @@ export const AppRouter = () => (
         <Route path="dashboard" element={withSuspense(<DashboardPage />)} />
         <Route path="listings" element={withSuspense(<ManageListingsPage />)} />
         <Route
+          path="listings/usa-auction-cars"
+          element={withSuspense(
+            <ManageListingsPage
+              fixedProvince={LOCATION_USA_AUCTION}
+              fixedTitle="USA Auction Cars"
+            />,
+          )}
+        />
+        <Route
           path="listings/create"
           element={withSuspense(<CreateListingPage />)}
         />
@@ -235,6 +269,15 @@ export const AppRouter = () => (
       >
         <Route path="dashboard" element={withSuspense(<DashboardPage />)} />
         <Route path="listings" element={withSuspense(<ManageListingsPage />)} />
+        <Route
+          path="listings/usa-auction-cars"
+          element={withSuspense(
+            <ManageListingsPage
+              fixedProvince={LOCATION_USA_AUCTION}
+              fixedTitle="USA Auction Cars"
+            />,
+          )}
+        />
         <Route
           path="listings/create"
           element={withSuspense(<CreateListingPage />)}

@@ -18,7 +18,7 @@ export const Input = forwardRef(
         {label && (
           <label htmlFor={inputId} className="field-label">
             {label}
-            {required && <span className="text-brass ms-1">*</span>}
+            {required && <span className="text-danger ms-1">*</span>}
           </label>
         )}
         <input
@@ -65,7 +65,7 @@ export const Select = forwardRef(
         {label && (
           <label htmlFor={selectId} className="field-label">
             {label}
-            {required && <span className="text-brass ms-1">*</span>}
+            {required && <span className="text-danger ms-1">*</span>}
           </label>
         )}
         <select
@@ -108,7 +108,7 @@ export const Textarea = forwardRef(
         {label && (
           <label htmlFor={areaId} className="field-label">
             {label}
-            {required && <span className="text-brass ms-1">*</span>}
+            {required && <span className="text-danger ms-1">*</span>}
           </label>
         )}
         <textarea

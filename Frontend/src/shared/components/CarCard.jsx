@@ -22,16 +22,20 @@ import {
   CameraIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  HashIcon,
 } from "./icons.jsx";
+import { LOCATION_USA_AUCTION } from "../constants/locations.js";
+import { formatSaleTime } from "../utils/saleTime.js";
+import { usaEstimatedTotal } from "../utils/expenseTotals.js";
 
 import {
-  carLocation,
   carTitle,
   formatMileage,
   formatNumber,
   formatPrice,
   isolateLtr,
   getPrimaryImage,
+  publicCarLocation,
 } from "../utils/format.js";
 
 import { optimizedImageUrl, buildSrcSet } from "../utils/imagekit.js";
@@ -69,10 +73,63 @@ export const CarCard = ({
 
   const mileage = formatMileage(car.mileage, car.mileageUnit);
 
-  const location = carLocation(car);
+  // USA cards show the entered address (or "USA"), never the province
+  // label — see publicCarLocation.
+  const location = publicCarLocation(car);
   const fuelTypeLabel = label("fuelType", car.fuelType);
   const imageTotal = imageUrls.length;
   const showImageNavigation = imageTotal > 1;
+
+  // USA Auction Cars listings show the sale time, lot number and a link
+  // to the original auction instead of the VIN chip.
+  const isUsa = car.province === LOCATION_USA_AUCTION;
+  const saleTime = isUsa ? formatSaleTime(car.saleTime) : "";
+  // USA cards show the estimated total cost in the price area, never the
+  // static price (see the price blocks below).
+  const usaTotal = isUsa ? usaEstimatedTotal(car) : null;
+
+  // The card itself is a link to the detail page; the auction link must
+  // open the Copart URL in a new tab instead. stopPropagation keeps the
+  // outer link from navigating, and the URL is opened explicitly because
+  // the default navigation is prevented.
+  const handleAuctionLinkClick = (event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    if (car.directLink) {
+      window.open(car.directLink, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  // Shared by both variants: sale time, lot number and the link to the
+  // original auction. Rendered below the spec chips.
+  const usaInfo =
+    isUsa && (saleTime || car.lotNumber || car.directLink) ? (
+      <div className="mt-2.5 space-y-2">
+        {saleTime && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-bone">
+            <CalendarIcon className="h-3.5 w-3.5 text-icon-secondary" />
+            <span dir="ltr">{saleTime}</span>
+          </p>
+        )}
+        {car.lotNumber && (
+          <span className="chip-glass">
+            <HashIcon className="h-3.5 w-3.5 text-icon-secondary" />
+            {t("details.auctionLotNumber", { ns: "catalog" })}: {car.lotNumber}
+          </span>
+        )}
+        {car.directLink && (
+          <a
+            href={car.directLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleAuctionLinkClick}
+            className="block text-xs font-semibold text-brass-dark hover:underline"
+          >
+            {t("details.viewOriginalAuction", { ns: "catalog" })}
+          </a>
+        )}
+      </div>
+    ) : null;
 
   useEffect(() => {
     setActiveImageIndex(0);
@@ -197,14 +254,21 @@ export const CarCard = ({
       {compact ? (
         <div className="flex flex-1 flex-col p-3.5 sm:p-4">
           <p className="font-display text-xl font-bold leading-tight text-brass-dark">
-            {compactPrice(car.price, car.currency)}
+            {isUsa
+              ? compactPrice(usaTotal, "USD")
+              : compactPrice(car.price, car.currency)}
           </p>
+          {isUsa && (
+            <p className="mt-0.5 text-xs text-ash">
+              {t("details.estimatedTotal", { ns: "catalog" })}
+            </p>
+          )}
 
           <h3 className="mt-1.5 truncate font-display text-base font-bold leading-snug text-card">
             {carTitle(car)}
           </h3>
 
-          {(car.year || mileage || fuelTypeLabel || location || car.vin) && (
+          {(car.year || mileage || fuelTypeLabel || location || (car.vin && !isUsa)) && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {car.year && (
                 <span className="chip-glass">
@@ -234,7 +298,7 @@ export const CarCard = ({
                 </span>
               )}
 
-              {car.vin && (
+              {car.vin && !isUsa && (
                 <span className="chip-glass font-mono" title={car.vin}>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">VIN</span>
                   {car.vin}
@@ -242,6 +306,7 @@ export const CarCard = ({
               )}
             </div>
           )}
+          {usaInfo}
         </div>
       ) : (
         <div className={clsx("flex flex-1 flex-col p-4 sm:p-5")}>
@@ -251,11 +316,18 @@ export const CarCard = ({
             </h3>
 
             <p className="mt-1.5 font-mono text-base font-semibold text-brass-dark">
-              {formatPrice(car.price, car.currency)}
+              {isUsa
+                ? formatPrice(usaTotal, "USD")
+                : formatPrice(car.price, car.currency)}
             </p>
+            {isUsa && (
+              <p className="mt-0.5 text-xs text-ash">
+                {t("details.estimatedTotal", { ns: "catalog" })}
+              </p>
+            )}
           </div>
 
-          {(car.year || mileage || fuelTypeLabel || location || car.vin) && (
+          {(car.year || mileage || fuelTypeLabel || location || (car.vin && !isUsa)) && (
             <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
               {car.year && (
                 <span className="chip-glass">
@@ -285,7 +357,7 @@ export const CarCard = ({
                 </span>
               )}
 
-              {car.vin && (
+              {car.vin && !isUsa && (
                 <span className="chip-glass font-mono" title={car.vin}>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">VIN</span>
                   {car.vin}
@@ -293,6 +365,7 @@ export const CarCard = ({
               )}
             </div>
           )}
+          {usaInfo}
         </div>
       )}
     </Link>

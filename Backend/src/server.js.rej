@@ -1,0 +1,17 @@
+diff a/Backend/src/server.js b/Backend/src/server.js	(rejected hunks)
+@@ -11,6 +11,7 @@ import {
+ } from "./services/imageCleanup.service.js";
+ import ListingCreation from "./models/listingCreation.model.js";
+ import ImageCleanupTask from "./models/imageCleanupTask.model.js";
++import ExpenseConfig from "./models/expenseConfig.model.js";
+ 
+ const PORT = process.env.PORT || 5000;
+ 
+@@ -131,6 +132,7 @@ const startServer = async () => {
+     await migrateLegacyAdminRole();
+     await ListingCreation.createIndexes();
+     await ImageCleanupTask.createIndexes();
++    await ExpenseConfig.createIndexes();
+     await Car.createIndexes();
+     // Builds the Admin indexes, including the partial unique index that
+     // makes initial Super Admin setup atomic (initial_superadmin_singleton).

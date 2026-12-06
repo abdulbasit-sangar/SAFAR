@@ -16,6 +16,7 @@ import {
   LOCATIONS,
   SPECIAL_LOCATIONS,
   LOCATION_DUBAI,
+  LOCATION_USA_AUCTION,
   LOCATION_ON_THE_WAY,
   ENGINE_CC_OPTIONS,
   getCarYears,
@@ -30,6 +31,10 @@ import {
 import { deleteFromImageKit } from "../middlewares/upload.middleware.js";
 import { createImageCleanupTask } from "./imageCleanup.service.js";
 import { minImagesError, maxImagesError } from "../utils/imageRules.js";
+import {
+  computeExpenseTotals,
+  normalizeExpenses,
+} from "../utils/expenseTotals.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED HELPERS
@@ -71,6 +76,22 @@ const buildProvinceFilter = (province) => {
 };
 
 
+// USA Auction Cars listings (province === "USA Auction Cars") are a
+// location type inside this same model, but they must NOT appear in the
+// ordinary public surfaces (All Cars, search, featured, similar) — they
+// live only on the dedicated /usa-auction-cars page, reached through
+// filterCarsService with province=USA Auction Cars. The admin path
+// (includeHidden=true) intentionally does NOT apply this exclusion —
+// admins/managers must see and manage every listing.
+const NOT_USA_AUCTION = { province: { $ne: LOCATION_USA_AUCTION } };
+
+// Public card projections — the USA auction fields are included so the
+// USA page cards can show sale time / lot number / link without a second
+// fetch. The public detail endpoint (getCarByIdService) returns the full
+// document, so it needs no change.
+const PUBLIC_AUCTION_FIELDS =
+  "saleTime lotNumber directLink titleType auctionProvider engineType interiorColor address expenses expenseTotals";
+
 // Every sort ends with a unique `_id` tie-breaker so cars with equal values
 // keep a deterministic order. Without it MongoDB may order ties differently
 // per query, so skip/limit batches could repeat or skip cars while scrolling.
@@ -80,6 +101,11 @@ const SORT_MAP = {
   price_asc: { price: 1, _id: 1 },
   price_desc: { price: -1, _id: -1 },
   mileage_low: { mileage: 1, _id: 1 },
+  // Earliest sale first. Plain find() sorts put null/missing saleTime
+  // FIRST in ascending order, so filterCarsService handles this sort with
+  // an aggregation ($ifNull → far-future date) to keep dateless listings
+  // last; this entry is the fallback for the other list endpoints.
+  sale_time: { saleTime: 1, _id: 1 },
 };
 
 const buildPagination = (page, limit, total, hasNextPage) => ({
@@ -99,6 +125,63 @@ const runPagedQuery = async (query, limit) => {
   const docs = await query.limit(limit + 1).lean();
   const hasNextPage = docs.length > limit;
   return { cars: hasNextPage ? docs.slice(0, limit) : docs, hasNextPage };
+};
+
+// sale_time sort for the USA Auction Cars page: earliest sale first,
+// listings WITHOUT a sale time last. A plain find() sort cannot do
+// nulls-last (ascending puts nulls first), so this sort goes through an
+// aggregation that substitutes a far-future date for a missing saleTime.
+// Same public projection as the find() path in filterCarsService (image
+// URLs only, plus the USA auction fields) and the same limit+1 pagination
+// contract as runPagedQuery.
+const runSaleTimePagedQuery = async (filter, skip, limit) => {
+  const docs = await Car.aggregate([
+    { $match: filter },
+    {
+      $addFields: {
+        _saleSort: {
+          $ifNull: ["$saleTime", new Date("9999-12-31T00:00:00.000Z")],
+        },
+      },
+    },
+    { $sort: { _saleSort: 1, _id: 1 } },
+    {
+      $project: {
+        title: 1,
+        brand: 1,
+        model: 1,
+        year: 1,
+        price: 1,
+        currency: 1,
+        mileage: 1,
+        mileageUnit: 1,
+        province: 1,
+        city: 1,
+        fuelType: 1,
+        bodyType: 1,
+        vin: 1,
+        "images.url": 1,
+        featured: 1,
+        isSold: 1,
+        slug: 1,
+        createdAt: 1,
+        saleTime: 1,
+        lotNumber: 1,
+        directLink: 1,
+        expenses: 1,
+        expenseTotals: 1,
+      },
+    },
+    { $skip: skip },
+    { $limit: limit + 1 },
+  ]);
+  const hasNextPage = docs.length > limit;
+  const page = hasNextPage ? docs.slice(0, limit) : docs;
+  // _saleSort is a sort helper only — strip it before returning.
+  return {
+    cars: page.map(({ _saleSort, ...car }) => car),
+    hasNextPage,
+  };
 };
 
 // The exact total is only computed where the UI genuinely needs it:
@@ -155,8 +238,16 @@ export const createCarService = async (
 
     // createdBy always comes from the authenticated JWT user (req.admin._id)
     // — it is never read from carData/client input. See car.controller.js.
+    // Expense totals are ALWAYS recomputed server-side from the (normalized)
+    // expenses and written after the carData spread, so a client-sent
+    // expenseTotals object can never persist (see utils/expenseTotals.js
+    // for the totals rule — winning bid counted exactly once).
     const car = await Car.create({
       ...carData,
+      ...(carData.expenses
+        ? { expenses: normalizeExpenses(carData.expenses) }
+        : {}),
+      expenseTotals: computeExpenseTotals(carData.expenses),
       images,
       createdBy,
       ...(creationOperationId && { creationOperationId }),
@@ -214,7 +305,7 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
   const sortOption = SORT_MAP[query.sort] || SORT_MAP.newest;
   const filter = includeHidden
     ? {}
-    : { isHidden: false, featured: { $ne: true } };
+    : { isHidden: false, featured: { $ne: true }, ...NOT_USA_AUCTION };
 
   // Managers see ONLY their own listings — a new manager account starts
   // empty until the manager creates their first listing.
@@ -224,7 +315,8 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
 
   // Manage-listings filters (admin/… and manager/… list pages ONLY —
   // never applied to the public list):
-  //  - keyword: substring match on title / brand / model (case-insensitive)
+  //  - keyword: substring match on title / brand / model / province / VIN
+  //    (case-insensitive); a 4-digit keyword is also tried as a model year
   //  - status: available | sold | hidden | featured
   if (includeHidden) {
     const keyword =
@@ -232,7 +324,18 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
     if (keyword) {
       const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const regex = new RegExp(escaped, "i");
-      filter.$or = [{ title: regex }, { brand: regex }, { model: regex }];
+      filter.$or = [
+        { title: regex },
+        { brand: regex },
+        { model: regex },
+        { province: regex },
+        { vin: regex },
+      ];
+      // A 4-digit keyword is also tried as a model year (year is a Number
+      // in the schema, so it needs an equality match, not the regex).
+      if (/^\d{4}$/.test(keyword)) {
+        filter.$or.push({ year: Number(keyword) });
+      }
     }
 
     const status = typeof query.status === "string" ? query.status : "";
@@ -246,6 +349,26 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
     } else if (status === "featured") {
       filter.featured = true;
     }
+
+    // Location filter for the Manage Listings pages (admin/… and
+    // manager/…): e.g. province=USA Auction Cars returns only USA
+    // auction listings. Same exact, case-insensitive matcher as the
+    // public filter. Manager ownership (filter.createdBy above) still
+    // applies on top, so managers only ever see their own listings.
+    const province =
+      typeof query.province === "string" ? query.province.trim() : "";
+    if (province) {
+      filter.province = buildProvinceFilter(province);
+    }
+
+    // Default Manage Listings view (no location selected) shows ordinary
+    // listings only — USA Auction Cars live in their own admin view. This
+    // is OPT-IN via excludeUsa so the dashboard (which fetches with no
+    // params to compute totals over every listing) is unaffected, and a
+    // province filter always wins over it (USA view included).
+    if (!province && query.excludeUsa === "true") {
+      Object.assign(filter, NOT_USA_AUCTION);
+    }
   }
 
   // Public cards only need image URLs (carousel + photo-count badge);
@@ -257,7 +380,7 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
     runPagedQuery(
       Car.find(filter)
         .select(
-          `title brand model year price currency mileage mileageUnit province city fuelType vin ${imageField} featured isSold features slug createdAt isHidden`,
+          `title brand model year price currency mileage mileageUnit province city fuelType vin ${imageField} featured isSold features slug createdAt isHidden ${PUBLIC_AUCTION_FIELDS}`,
         )
         .sort(sortOption)
         .skip(skip),
@@ -310,23 +433,30 @@ export const searchCarsService = async (query = {}) => {
   // fuzzy text fields — a VIN is looked up as a whole/partial code, not a
   // free-text phrase, but reuses the same regex so partial VIN fragments
   // still match.
+  const $or = [
+    { brand: regex },
+    { model: regex },
+    { province: regex },
+    { title: regex },
+    { vin: regex },
+  ];
+  // A 4-digit keyword is also tried as a model year (year is a Number in
+  // the schema, so it needs an equality match, not the regex).
+  if (/^\d{4}$/.test(keyword.trim())) {
+    $or.push({ year: Number(keyword.trim()) });
+  }
   const filter = {
     isHidden: false,
     featured: { $ne: true }, // keep search results consistent with the "exactly one category" rule
-    $or: [
-      { brand: regex },
-      { model: regex },
-      { province: regex },
-      { title: regex },
-      { vin: regex },
-    ],
+    ...NOT_USA_AUCTION,
+    $or,
   };
 
   const [pageResult, totalCars] = await Promise.all([
     runPagedQuery(
       Car.find(filter)
         .select(
-          "title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug createdAt",
+          `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
         )
         .sort({ createdAt: -1 })
         .skip(skip),
@@ -387,6 +517,11 @@ export const filterCarsService = async (query = {}) => {
       "i",
     );
   if (province) filter.province = buildProvinceFilter(province);
+  // No province filter given → ordinary surfaces only: USA Auction Cars
+  // listings are excluded (they live on /usa-auction-cars, reached by
+  // passing province=USA Auction Cars explicitly). Do NOT change
+  // Dubai/On-The-Way behaviour — those values still match exactly as today.
+  else Object.assign(filter, NOT_USA_AUCTION);
   if (fuelType) filter.fuelType = fuelType;
   if (bodyType) filter.bodyType = bodyType;
   if (transmission) filter.transmission = transmission;
@@ -426,15 +561,17 @@ export const filterCarsService = async (query = {}) => {
   }
 
   const [pageResult, totalCars] = await Promise.all([
-    runPagedQuery(
-      Car.find(filter)
-        .select(
-          "title brand model year price currency mileage mileageUnit province city fuelType bodyType vin images.url featured isSold slug createdAt",
-        )
-        .sort(sortOption)
-        .skip(skip),
-      limit,
-    ),
+    query.sort === "sale_time"
+      ? runSaleTimePagedQuery(filter, skip, limit)
+      : runPagedQuery(
+          Car.find(filter)
+            .select(
+              `title brand model year price currency mileage mileageUnit province city fuelType bodyType vin images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
+            )
+            .sort(sortOption)
+            .skip(skip),
+          limit,
+        ),
     needsExactTotal(false, page)
       ? Car.countDocuments(filter)
       : Promise.resolve(null),
@@ -455,22 +592,27 @@ export const getSimilarCarsService = async (id) => {
   validateObjectId(id, "car ID");
 
   const source = await Car.findOne({ _id: id, isHidden: false })
-    .select("model")
+    .select("model province")
     .lean();
 
   if (!source) throw new ApiError(404, "Car not found");
 
   // Similar = same model only. No brand, price band, or other attributes.
+  // USA Auction Cars listings are only similar to other USA auction
+  // listings; ordinary listings never recommend a USA auction car.
   const filter = {
     isHidden: false,
     featured: { $ne: true }, // don't recommend a sponsored car as a "similar" one — keeps categories separate
     _id: { $ne: source._id },
     model: source.model,
+    ...(source.province === LOCATION_USA_AUCTION
+      ? { province: LOCATION_USA_AUCTION }
+      : NOT_USA_AUCTION),
   };
 
   const cars = await Car.find(filter)
     .select(
-      "title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug",
+      `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
     )
     .limit(6)
     .lean();
@@ -624,6 +766,16 @@ const EDITABLE_CAR_FIELDS = [
   "sellerLocation",
   "description",
   "importedDate",
+  // USA Auction Cars — edited like any other listing field. `expenses` is
+  // handled separately below (whole-object replace, like `features`).
+  "saleTime",
+  "lotNumber",
+  "directLink",
+  "titleType",
+  "auctionProvider",
+  "engineType",
+  "interiorColor",
+  "address",
 ];
 
 // An empty string means "clear this optional value".
@@ -640,6 +792,14 @@ const CLEARABLE_CAR_FIELDS = new Set([
   "sellerLocation",
   "description",
   "importedDate",
+  "lotNumber",
+  "directLink",
+  "saleTime",
+  "titleType",
+  "auctionProvider",
+  "engineType",
+  "interiorColor",
+  "address",
 ]);
 
 export const updateCarService = async (id, data = {}, admin = null) => {
@@ -669,6 +829,21 @@ export const updateCarService = async (id, data = {}, admin = null) => {
   if (Array.isArray(data.features)) {
     car.features = [...new Set(data.features)];
   }
+
+  // USA Auction Cars expenses: whole-object replace when sent (same pattern
+  // as `features` above). The totals are then recomputed from whatever the
+  // listing now stores — including when expenses were NOT sent, so a
+  // listing whose stored expenses predate the totals field still gets
+  // correct totals on its next edit. Edit mode never applies the global
+  // defaults: only the values the admin actually saved are used.
+  if (data.expenses && typeof data.expenses === "object") {
+    car.expenses = normalizeExpenses(data.expenses);
+  }
+  const storedExpenses =
+    car.expenses && typeof car.expenses.toObject === "function"
+      ? car.expenses.toObject()
+      : car.expenses;
+  car.expenseTotals = computeExpenseTotals(storedExpenses);
 
   await car.save();
 
@@ -857,9 +1032,13 @@ export const reorderCarImagesService = async (id, orderedPublicIds = [], admin =
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const getFeaturedCarsService = async (limitNum = 8) => {
-  const cars = await Car.find({ isHidden: false, featured: true })
+  const cars = await Car.find({
+    isHidden: false,
+    featured: true,
+    ...NOT_USA_AUCTION,
+  })
     .select(
-      "title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug",
+      `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
     )
     .sort({ createdAt: -1 })
     .limit(limitNum)

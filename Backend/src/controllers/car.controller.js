@@ -324,6 +324,31 @@ export const getFeaturedCars = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, result, "Featured cars fetched"));
 });
 
+import {
+  getEffectiveExpenseDefaults,
+  upsertExpenseConfig,
+} from "../services/expenseConfig.service.js";
+
+// GET /api/cars/admin/expense-config — effective USA Auction Cars expense
+// defaults (DB config merged over code defaults) + buyer-fee rule. Read by
+// the Create Listing form when the admin picks USA Auction Cars.
+export const getExpenseConfig = asyncHandler(async (req, res) => {
+  const config = await getEffectiveExpenseDefaults();
+  return res
+    .status(200)
+    .json(new ApiResponse(200, config, "Expense config fetched successfully"));
+});
+
+// PUT /api/cars/admin/expense-config — superadmin only. Upserts the single
+// "default" config document (partial groups allowed). No admin UI edits
+// this yet — see the feature README for the request shape.
+export const updateExpenseConfig = asyncHandler(async (req, res) => {
+  const config = await upsertExpenseConfig(req.body);
+  return res
+    .status(200)
+    .json(new ApiResponse(200, config, "Expense config updated successfully"));
+});
+
 // GET /api/cars/options — centralized dropdown options (brands, provinces,
 // years, engineCC, plus the existing enum-backed fields). Public, no auth.
 // NOTE: registered before GET /api/cars/:id in car.routes.js so "options"

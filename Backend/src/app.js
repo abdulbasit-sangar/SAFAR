@@ -9,6 +9,7 @@ import authRoutes from "./routes/auth.routes.js";
 import carRoutes from "./routes/car.routes.js";
 import managerRoutes from "./routes/manager.routes.js";
 import favoriteRoutes from "./routes/favorite.routes.js";
+import auctionRoutes from "./routes/auction.routes.js";
 import errorHandler from "./middlewares/error.middleware.js";
 import { globalLimiter } from "./middlewares/rateLimiter.middleware.js";
 import { csrfProtection } from "./middlewares/csrf.middleware.js";
@@ -116,6 +117,7 @@ app.use("/api/admin", authRoutes);
 app.use("/api/cars", carRoutes);
 app.use("/api/managers", managerRoutes);
 app.use("/api/favorites", favoriteRoutes);
+app.use("/api/auctions", auctionRoutes);
 
 // 404 handler
 app.use((req, res, next) => {

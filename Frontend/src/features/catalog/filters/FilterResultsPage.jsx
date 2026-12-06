@@ -15,6 +15,8 @@ import {
   CarCardGrid,
   CarCardRow,
 } from "../../../shared/components/CarCard.jsx";
+import { UsaAuctionRow } from "../../../shared/components/UsaAuctionRow.jsx";
+import { LOCATION_USA_AUCTION } from "../../../shared/constants/locations.js";
 import { Skeleton } from "../../../shared/components/Skeleton.jsx";
 import { EmptyState } from "../../../shared/components/EmptyState.jsx";
 import { ErrorState } from "../../../shared/components/ErrorState.jsx";
@@ -124,13 +126,14 @@ const buildActiveChips = (filters, t, label) => {
 export default function FilterResultsPage({
   fixedProvince = "",
   fixedTitle = "",
+  defaultSort = "newest",
 }) {
   const { t } = useTranslation("catalog");
   const label = useOptionLabel();
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
 
-  const sort = searchParams.get("sort") || "newest";
+  const sort = searchParams.get("sort") || defaultSort;
 
   const filters = useMemo(
     () =>
@@ -158,6 +161,10 @@ export default function FilterResultsPage({
     : "";
 
   const showSponsored = activeCount === 0;
+
+  // The USA page lists big rows instead of the card grid; every other
+  // page keeps the grid exactly as today.
+  const isUsaPage = fixedProvince === LOCATION_USA_AUCTION;
 
   // Query identity: any change of filters, sort or category starts a fresh
   // list. Legacy ?page= links are ignored — the list is one continuous scroll.
@@ -396,15 +403,23 @@ export default function FilterResultsPage({
                   {t("results.discoverTitle")}
                 </h2>
 
-                <CarCardGrid dense>
-                  {gridCars.map((car) => (
-                    <CarCard
-                      key={car._id}
-                      car={car}
-                      variant="compact"
-                    />
-                  ))}
-                </CarCardGrid>
+                {isUsaPage ? (
+                  <div className="space-y-4 sm:space-y-5">
+                    {gridCars.map((car) => (
+                      <UsaAuctionRow key={car._id} car={car} />
+                    ))}
+                  </div>
+                ) : (
+                  <CarCardGrid dense>
+                    {gridCars.map((car) => (
+                      <CarCard
+                        key={car._id}
+                        car={car}
+                        variant="compact"
+                      />
+                    ))}
+                  </CarCardGrid>
+                )}
               </>
             )}
 

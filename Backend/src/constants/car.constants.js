@@ -462,6 +462,14 @@ export const PROVINCES = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const LOCATION_DUBAI = "Dubai";
 
+// USA Auction Cars — a location type inside the existing Car listing model
+// (NOT a separate service/model). A listing whose `province` is this value
+// is a USA auction listing: it carries saleTime / lotNumber / directLink /
+// expenses (see car.model.js) and is shown ONLY on the /usa-auction-cars
+// page — the public catalog queries exclude it by default (see
+// car.service.js). Added to SPECIAL_LOCATIONS, NOT to PROVINCES.
+export const LOCATION_USA_AUCTION = "USA Auction Cars";
+
 export const LOCATION_ON_THE_WAY = {
   AMERICA_TO_HERAT: "From America to Herat",
   DUBAI_TO_HERAT: "From Dubai to Herat",
@@ -474,6 +482,7 @@ export const LOCATION_ON_THE_WAY = {
 // Dubai to Herat").
 export const SPECIAL_LOCATIONS = [
   LOCATION_DUBAI,
+  LOCATION_USA_AUCTION,
   LOCATION_ON_THE_WAY.AMERICA_TO_HERAT,
   LOCATION_ON_THE_WAY.DUBAI_TO_HERAT,
 ];

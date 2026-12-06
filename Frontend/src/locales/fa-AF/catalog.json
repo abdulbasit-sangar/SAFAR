@@ -14,7 +14,9 @@
     "engineCc": "{{value}} سی‌سی",
     "location": "موقعیت",
     "vin": "VIN",
-    "imported": "تاریخ واردات"
+    "imported": "تاریخ واردات",
+    "exterior": "بیرونی",
+    "interior": "داخلی"
   },
   "gallery": {
     "viewFullScreen": "دیدن تصویر در تمام صفحه",
@@ -37,7 +39,20 @@
     "description": "توضیحات",
     "similarEyebrow": "ممکن است شما را هم خوش آید",
     "similarTitle": "اعلان‌های مشابه",
-    "similarEmpty": "هنوز برای این موتر اعلان مشابهی پیدا نشد."
+    "similarEmpty": "هنوز برای این موتر اعلان مشابهی پیدا نشد.",
+    "auctionTitle": "معلومات حراج",
+    "auctionSaleTime": "زمان فروش",
+    "auctionLotNumber": "نمبر لات",
+    "viewOriginalAuction": "مشاهده حراج اصلی",
+    "expensesTitle": "هزینه‌های برآوردی",
+    "expensesTotal": "مجموع هزینه برآوردی موتر",
+    "estimatedTotal": "مجموع تخمینی",
+    "remainingPrice": "قیمت باقی‌مانده",
+    "callForBidding": "برای داوطلبی تماس بگیرید",
+    "titleType": "نوع سند",
+    "address": "آدرس",
+    "auctionProvider": "\u0628\u0631\u06af\u0632\u0627\u0631\u06a9\u0646\u0646\u062f\u0647 \u062d\u0631\u0627\u062c",
+    "biddingMessage": "سلام! می‌خواهم روی {{title}}{{lot}} پیشنهاد بدهم."
   },
   "favorites": {
     "eyebrow": "ذخیره شده",
@@ -83,7 +98,8 @@
   "categories": {
     "dubai": "موترهای دوبی",
     "from_america_to_herat": "از امریکا به هرات",
-    "from_dubai_to_herat": "از دوبی به هرات"
+    "from_dubai_to_herat": "از دوبی به هرات",
+    "usa_auction_cars": "موترهای حراج امریکا"
   },
   "results": {
     "filters": "فلترها",

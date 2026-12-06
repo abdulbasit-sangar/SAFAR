@@ -16,11 +16,13 @@ import {
   CompassIcon,
   AnchorIcon,
   ChevronDownIcon,
+  GlobeIcon,
 } from "../../shared/components/icons.jsx";
 import {
   LOCATION_ON_THE_WAY,
   dubaiCarsPath,
   onTheWayPath,
+  usaAuctionCarsPath,
 } from "../../shared/constants/locations.js";
 import { LanguageSwitcher } from "../../shared/components/LanguageSwitcher.jsx";
 import { ThemeToggle } from "../../shared/components/ThemeToggle.jsx";
@@ -32,6 +34,7 @@ const FAVORITES_PATH = "/favorites";
 const NAV_LINKS = [
   { to: "/", labelKey: "nav.home", end: true, icon: HomeIcon },
   { to: "/listings", labelKey: "nav.allCars", icon: LayoutGridIcon },
+  { to: "/usa-auction-cars", labelKey: "nav.usaAuctionCars", icon: ShipIcon },
   { to: dubaiCarsPath(), labelKey: "nav.dubaiCars", icon: BuildingIcon },
 ];
 

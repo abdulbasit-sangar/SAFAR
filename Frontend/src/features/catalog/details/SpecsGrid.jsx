@@ -4,8 +4,10 @@ import {
   formatDate,
   formatMileage,
   formatPrice,
-  carLocation,
+  publicCarLocation,
 } from "../../../shared/utils/format.js";
+import { LOCATION_USA_AUCTION } from "../../../shared/constants/locations.js";
+import { usaEstimatedTotal } from "../../../shared/utils/expenseTotals.js";
 import {
   CalendarIcon,
   GaugeIcon,
@@ -47,13 +49,25 @@ const SpecCell = ({ icon: Icon, label, value }) => {
 export const SpecsGrid = ({ car }) => {
   const { t } = useTranslation("catalog");
   const label = useOptionLabel();
+  // USA Auction Cars: the specification table shows the estimated total
+  // cost, never the static price (the "Estimated total" hint sits in the
+  // price panel directly above this table).
+  const isUsa = car.province === LOCATION_USA_AUCTION;
   return (
   <div className="grid sm:grid-cols-2 gap-x-10">
     <div>
       <SpecCell icon={AwardIcon} label={t("specs.brand")} value={car.brand} />
       <SpecCell icon={CarSilhouetteIcon} label={t("specs.model")} value={car.model} />
       <SpecCell icon={CalendarIcon} label={t("specs.year")} value={car.year} />
-      <SpecCell icon={BanknoteIcon} label={t("specs.price")} value={formatPrice(car.price, car.currency)} />
+      <SpecCell
+        icon={BanknoteIcon}
+        label={t("specs.price")}
+        value={
+          isUsa
+            ? formatPrice(usaEstimatedTotal(car), "USD")
+            : formatPrice(car.price, car.currency)
+        }
+      />
       <SpecCell
         icon={GaugeIcon}
         label={t("specs.mileage")}
@@ -65,6 +79,7 @@ export const SpecsGrid = ({ car }) => {
         value={label("condition", car.condition)}
       />
       <SpecCell icon={PaletteIcon} label={t("specs.color")} value={car.color} />
+      <SpecCell icon={PaletteIcon} label={t("specs.interior")} value={car.interiorColor} />
     </div>
     <div>
       <SpecCell icon={FuelIcon} label={t("specs.fuelType")}
@@ -79,9 +94,17 @@ export const SpecsGrid = ({ car }) => {
       <SpecCell
         icon={EngineIcon}
         label={t("specs.engine")}
-        value={car.engineCC ? t("specs.engineCc", { value: car.engineCC }) : null}
+        value={
+          isUsa && car.engineType
+            ? car.engineType
+            : car.engineCC
+              ? t("specs.engineCc", { value: car.engineCC })
+              : null
+        }
       />
-      <SpecCell icon={MapPinIcon} label={t("specs.location")} value={carLocation(car)} />
+      {/* USA listings show the entered address (or "USA"), never the
+          province label — see publicCarLocation. */}
+      <SpecCell icon={MapPinIcon} label={t("specs.location")} value={publicCarLocation(car)} />
       <SpecCell
         icon={HashIcon}
         label={t("specs.vin")}
