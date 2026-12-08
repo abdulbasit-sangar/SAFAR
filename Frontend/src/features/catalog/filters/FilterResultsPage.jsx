@@ -23,7 +23,7 @@ import { ErrorState } from "../../../shared/components/ErrorState.jsx";
 import { InfiniteScrollFooter } from "../../../shared/components/InfiniteScrollFooter.jsx";
 import { useInfiniteCars } from "../../../shared/hooks/useInfiniteCars.js";
 import {
-  CarSilhouetteIcon,
+  CarFrontIcon,
   FilterIcon,
   ChevronDownIcon,
   CloseIcon,
@@ -274,9 +274,11 @@ export default function FilterResultsPage({
     <div className="container-listing py-10 sm:py-14">
       <div className="relative z-10 mb-8 pt-16 sm:pt-20">
         {fixedProvince && (
-          <h1 className="mb-6 font-display text-3xl font-semibold text-bone">
-            {categoryTitle}
-          </h1>
+          <div className="mb-6 rounded-lg border border-card bg-white px-4 py-3 shadow-sm sm:px-5">
+            <h1 className="font-display text-2xl font-semibold text-[#0f172a] sm:text-3xl">
+              {categoryTitle}
+            </h1>
+          </div>
         )}
 
         <div className="flex w-full items-center justify-end gap-2.5 sm:gap-3">
@@ -433,15 +435,8 @@ export default function FilterResultsPage({
           </>
         ) : (
           <EmptyState
-            icon={<CarSilhouetteIcon className="h-9 w-14" />}
-            title={t("results.noMatchesTitle")}
-            description={
-              fixedProvince
-                ? t("results.noMatchesCategory", { title: categoryTitle })
-                : t("results.noMatchesFilters")
-            }
-            actionLabel={activeCount > 0 ? t("results.clearFilters") : undefined}
-            onAction={activeCount > 0 ? resetFilters : undefined}
+            icon={<CarFrontIcon className="h-8 w-8" />}
+            title={t("results.noVehiclesAvailable")}
           />
         )}
     </div>

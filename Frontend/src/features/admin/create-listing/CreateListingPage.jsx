@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "../../../shared/components/Button.jsx";
-import { GlobeIcon } from "../../../shared/components/icons.jsx";
 
 import { ImageUploader } from "../../../shared/components/ImageUploader.jsx";
 import { ImageCountStatus } from "../../../shared/components/ImageCountStatus.jsx";
@@ -276,13 +275,6 @@ export default function CreateListingPage() {
     }
   };
 
-  const handleAddUsaAuctionCar = () => {
-    // The identical state transition the Location dropdown performs when
-    // USA Auction Cars is picked: set the province and clear its error.
-    setForm((prev) => ({ ...prev, province: LOCATION_USA_AUCTION }));
-    setFieldErrors((prev) => ({ ...prev, province: undefined }));
-  };
-
   const handleCancel = () => {
     // Cancel means "discard this listing", so the draft goes with it.
     clearDraft();
@@ -302,15 +294,6 @@ export default function CreateListingPage() {
       </h1>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-8">
-        {form.province !== LOCATION_USA_AUCTION && (
-          <div className="flex">
-            <Button type="button" variant="secondary" size="sm" onClick={handleAddUsaAuctionCar}>
-              <GlobeIcon className="h-4 w-4" />
-              {t("create.addUsaAuctionCar")}
-            </Button>
-          </div>
-        )}
-
         {formError && (
           <div
             role="alert"

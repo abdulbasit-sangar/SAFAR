@@ -340,7 +340,7 @@ export const Navbar = () => {
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Full-width navbar — edge to edge, no floating pill. */}
       <div className="glass-nav">
-        <div className="flex h-[62px] items-center justify-between gap-2 px-4 sm:h-[66px] sm:gap-3 sm:px-6 lg:h-[60px] lg:gap-3 lg:px-8">
+        <div className="container-listing flex h-[62px] items-center justify-between gap-2 sm:h-[66px] sm:gap-3 lg:h-[60px] lg:gap-3">
             {/* Logo */}
             <NavLink
               to="/"

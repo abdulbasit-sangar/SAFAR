@@ -46,22 +46,22 @@ export const AdminLayout = () => {
 
       {/* Desktop sidebar — sticky so it stays fixed while the content scrolls */}
       <aside
-        className="sticky top-0 z-20 hidden h-screen h-dvh w-64 shrink-0 flex-col border-e border-[#E9E6DF] bg-white md:flex lg:w-[272px]"
+        className="sticky top-0 z-20 hidden h-screen h-dvh w-64 shrink-0 flex-col rounded-sm border-e border-[#E9E6DF] bg-white md:flex lg:w-[272px]"
         aria-label={t("admin.navigation")}
       >
         <Link
           to="/"
-          className="flex h-[76px] shrink-0 items-center border-b border-[#EEECE6] px-6 transition-colors hover:bg-graphite-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
+          className="admin-sidebar-logo flex h-[76px] shrink-0 items-center justify-end border-b border-[#EEECE6] px-6 transition-colors hover:bg-graphite-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
         >
           <img
             src={logoLight}
             alt={t("nav.logoAlt")}
-            className="logo-light h-10 w-auto max-w-full object-contain object-left"
+            className="logo-light h-10 w-auto max-w-full object-contain object-right"
           />
           <img
             src={logoDark}
             alt={t("nav.logoAlt")}
-            className="logo-dark h-10 w-auto max-w-full object-contain object-left"
+            className="logo-dark h-10 w-auto max-w-full object-contain object-right"
           />
         </Link>
 
@@ -137,7 +137,7 @@ export const AdminLayout = () => {
           role="dialog"
           aria-modal={drawerOpen ? "true" : undefined}
           aria-label={t("admin.navigation")}
-          className={`absolute inset-y-0 start-0 flex w-[min(19rem,88vw)] flex-col border-e border-[#E9E3D7] bg-[#FDFCFA] shadow-[20px_0_60px_rgba(28,27,22,0.13)] transition-transform duration-200 ease-out motion-reduce:transition-none ${
+          className={`absolute inset-y-0 start-0 flex w-[min(19rem,88vw)] flex-col rounded-e-sm border-e border-[#E9E3D7] bg-[#FDFCFA] shadow-[20px_0_60px_rgba(28,27,22,0.13)] transition-transform duration-200 ease-out motion-reduce:transition-none ${
             drawerOpen
               ? "translate-x-0"
               : "ltr:-translate-x-full rtl:translate-x-full"
@@ -226,7 +226,7 @@ export const AdminLayout = () => {
 
       {/* Main content column */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between border-b border-[#E9E6DF] bg-white/90 px-4 backdrop-blur-xl sm:px-6 md:h-[76px] md:px-8">
+        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between rounded-b-lg border-b border-[#E9E6DF] bg-white/90 px-4 shadow-[0_2px_12px_rgba(15,23,42,0.08)] backdrop-blur-xl sm:px-6 md:h-[76px] md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -239,30 +239,10 @@ export const AdminLayout = () => {
               <MenuIcon className="h-5 w-5" />
             </button>
 
-            <Link
-              to="/"
-              className="flex min-w-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass md:hidden"
-            >
-              <img
-                src={logoLight}
-                alt={t("nav.logoAlt")}
-                className="logo-light h-8 w-auto max-w-[150px] object-contain object-left"
-              />
-              <img
-                src={logoDark}
-                alt={t("nav.logoAlt")}
-                className="logo-dark h-8 w-auto max-w-[150px] object-contain object-left"
-              />
-            </Link>
-
-            <div className="hidden min-w-0 md:block">
-              <p className="truncate text-[10px] font-bold uppercase tracking-[0.2em] text-[#A18A60]">
-                {admin?.username || "Admin"}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-[#33332D]">
-                {t("admin.navigation")}
-              </p>
-            </div>
+            {/* Spacer: the admin navbar carries no logo, username or
+                navigation label any more — the theme/language controls
+                stay at the end, and the sidebar logo is the only logo. */}
+            <div className="min-w-0 flex-1" aria-hidden="true" />
           </div>
 
           <div className="ms-3 flex min-w-0 items-center">

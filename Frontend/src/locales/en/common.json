@@ -57,7 +57,8 @@
   },
   "sections": {
     "noListingsMessage": "No listings match this section yet.",
-    "noListingsTitle": "No listings yet"
+    "noListingsTitle": "No listings yet",
+    "noVehiclesAvailable": "No vehicles available"
   },
   "select": {
     "any": "Any",

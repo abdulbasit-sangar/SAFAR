@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { CarCard, CarCardGrid } from "./CarCard.jsx";
 import { CarCardSkeleton } from "./Skeleton.jsx";
 import { EmptyState } from "./EmptyState.jsx";
+import { CarFrontIcon } from "./icons.jsx";
 import { ErrorState } from "./ErrorState.jsx";
-import { CarSilhouetteIcon } from "./icons.jsx";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 
@@ -16,7 +16,6 @@ export const CarSection = ({
   error,
   onRetry,
   skeletonCount = 4,
-  emptyMessage,
   dark = false,
   sponsored = false,
   containerClassName = "container-page",
@@ -86,9 +85,8 @@ export const CarSection = ({
         </CarCardGrid>
       ) : (
         <EmptyState
-          icon={<CarSilhouetteIcon className="w-14 h-9" />}
-          title={t("sections.noListingsTitle")}
-          description={emptyMessage ?? t("sections.noListingsMessage")}
+          icon={<CarFrontIcon className="h-8 w-8" />}
+          title={t("sections.noVehiclesAvailable")}
         />
       )}
     </div>

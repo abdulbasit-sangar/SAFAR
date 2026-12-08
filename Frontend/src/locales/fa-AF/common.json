@@ -57,7 +57,8 @@
   },
   "sections": {
     "noListingsMessage": "هنوز هیچ اعلانی با این بخش مطابقت ندارد.",
-    "noListingsTitle": "هنوز اعلانی وجود ندارد"
+    "noListingsTitle": "هنوز اعلانی وجود ندارد",
+    "noVehiclesAvailable": "هیچ موتری موجود نیست"
   },
   "select": {
     "any": "همه",

@@ -238,7 +238,7 @@ test("USA rows show address location, remaining price and a WhatsApp bidding but
   // with the options.json fallback) rather than by this harness.
 });
 
-test("USA form hides Price/Currency/Condition/Imported Date, moves Title Type + Engine Type + colours into Specifications, and offers the Add USA Auction Car button", () => {
+test("USA form hides Price/Currency/Condition/Imported Date, moves Title Type + Engine Type + colours into Specifications, and no longer offers an Add USA Auction Car button", () => {
   const out = run("usaForm");
   // Labels are asserted as exact <label> fragments on the raw markup:
   // the bare words collide elsewhere (e.g. "Price" inside "Winning Bid
@@ -284,14 +284,10 @@ test("USA form hides Price/Currency/Condition/Imported Date, moves Title Type + 
     }
     assert.ok(!f.normal.includes(l.selAuction), `${code}/normal: no auction provider placeholder`);
     assert.ok(!text(f.normal).includes(l.auctionSection), `${code}/normal: no auction section`);
-    // Create Listing page renders (default Herat location) with the
-    // "Add USA Auction Car" button as the first form control, before the
-    // Price label of the Core Details section.
-    assert.ok(text(f.create).includes(l.button), `${code}/create: add-USA button present`);
-    assert.ok(
-      f.create.indexOf(l.button) < f.create.indexOf(`>${l.price}<span`),
-      `${code}/create: button sits before the form sections`,
-    );
+    // Create Listing page renders (default Herat location) with no
+    // "Add USA Auction Car" button: USA cars are created by picking
+    // USA Auction Cars in the Location field instead.
+    assert.ok(!text(f.create).includes(l.button), `${code}/create: add-USA button removed`);
   }
 });
 

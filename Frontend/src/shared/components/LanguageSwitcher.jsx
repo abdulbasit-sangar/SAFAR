@@ -24,6 +24,18 @@ export const LanguageSwitcher = ({
   tone = "dark",
   onChanged,
   className,
+  // menuAlign="end" (default): the dropdown's inline-end edge lines up
+  // with the button — right for a button at the inline-end edge of the
+  // screen (navbar, admin header). menuAlign="start": the dropdown opens
+  // toward the page interior — right for a button at the inline-start
+  // edge, e.g. the footer selector, whose "end" dropdown used to run
+  // off the screen edge on mobile and get cropped.
+  // showLabelOnMobile: keep the language name + chevron on phones too,
+  // so the footer selector is a properly sized pill on mobile instead
+  // of a bare globe icon. The navbar keeps the compact globe-only
+  // button on mobile (default false).
+  menuAlign = "end",
+  showLabelOnMobile = false,
 }) => {
   const { t } = useTranslation("common");
   const { language, languages, setLanguage } = useLanguage();
@@ -170,12 +182,17 @@ export const LanguageSwitcher = ({
         )}
       >
         <GlobeIcon className="h-[18px] w-[18px]" />
-        <span lang={current.htmlLang} dir={current.dir} className="hidden sm:inline">
+        <span
+          lang={current.htmlLang}
+          dir={current.dir}
+          className={showLabelOnMobile ? "inline" : "hidden sm:inline"}
+        >
           {current.label}
         </span>
         <ChevronDownIcon
           className={clsx(
-            "hidden h-3.5 w-3.5 transition-transform duration-200 sm:block",
+            "h-3.5 w-3.5 transition-transform duration-200",
+            showLabelOnMobile ? "block" : "hidden sm:block",
             open && "rotate-180",
           )}
         />
@@ -186,7 +203,10 @@ export const LanguageSwitcher = ({
           id={listId}
           role="listbox"
           aria-label={t("language.label")}
-          className="absolute end-0 top-full z-[70] mt-2 w-40 rounded-2xl glass-panel-strong p-1.5 shadow-2xl"
+          className={clsx(
+            "absolute top-full z-[70] mt-2 w-40 max-w-[calc(100vw-2rem)] rounded-2xl glass-panel-strong p-1.5 shadow-2xl",
+            menuAlign === "start" ? "start-0" : "end-0",
+          )}
         >
           {languages.map((l, index) => {
             const selected = l.code === language;

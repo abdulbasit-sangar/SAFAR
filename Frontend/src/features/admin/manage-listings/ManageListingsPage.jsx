@@ -29,6 +29,7 @@ import { ErrorState } from "../../../shared/components/ErrorState.jsx";
 import { EmptyState } from "../../../shared/components/EmptyState.jsx";
 import { Skeleton } from "../../../shared/components/Skeleton.jsx";
 import {
+  CarFrontIcon,
   CarSilhouetteIcon,
   FilterIcon,
   SlidersIcon,
@@ -315,13 +316,13 @@ export default function ManageListingsPage({
       <header className="mb-6 border-b border-card pb-5 sm:mb-8 sm:pb-6">
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <h1 className="font-display text-3xl font-semibold leading-tight text-bone sm:text-4xl">
+            <h1 className="font-display text-2xl font-semibold leading-tight text-bone sm:text-3xl">
               {pageTitle}
             </h1>
           </div>
 
           <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3 lg:flex lg:shrink-0 lg:items-center">
-            <div className="relative min-w-0 lg:w-56 [&_select]:h-10 [&_select]:cursor-pointer [&_select]:!text-transparent [&_select]:hover:border-brass [&_option]:text-[#252722] sm:[&_select]:h-11">
+            <div className="relative h-11 min-w-0 lg:w-56 [&_select]:h-11 [&_select]:cursor-pointer [&_select]:!text-transparent [&_select]:hover:border-brass [&_option]:text-[#252722]">
               <SortSelect
                 value={sort}
                 onChange={(value) =>
@@ -344,7 +345,7 @@ export default function ManageListingsPage({
               onClick={() => setFiltersOpen((open) => !open)}
               variant="secondary"
               size="md"
-              className="w-full min-w-0 lg:w-56 max-[639px]:!h-10 max-[639px]:!px-4 max-[639px]:!text-[13px]"
+              className="h-11 w-full min-w-0 lg:w-56"
               aria-expanded={filtersOpen}
             >
               <FilterIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -504,7 +505,12 @@ export default function ManageListingsPage({
         </>
       ) : (
         <div className="rounded-2xl border border-card bg-card px-4 py-10 sm:px-6 sm:py-14">
-          {filtersActive ? (
+          {fixedProvince ? (
+            <EmptyState
+              icon={<CarFrontIcon className="h-8 w-8" />}
+              title={t("listings.noCarsListedYet")}
+            />
+          ) : filtersActive ? (
             <EmptyState
               icon={<FilterIcon className="h-14 w-14" />}
               title={t("listings.noResultsTitle")}

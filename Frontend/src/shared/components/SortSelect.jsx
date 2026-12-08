@@ -7,7 +7,7 @@ export const SortSelect = ({ value, onChange }) => {
   const { t } = useTranslation();
   const label = useOptionLabel();
   return (
-    <div className="w-full sm:w-56">
+    <div className="w-full">
       <Select
         aria-label={t("sort.aria")}
         value={value}

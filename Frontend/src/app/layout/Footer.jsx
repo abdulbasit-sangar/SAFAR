@@ -90,45 +90,45 @@ const QUICK_LINKS = [
 // Facebook and WhatsApp keep the exact official links; Instagram keeps
 // its existing link; YouTube, TikTok and Telegram link to each
 // platform's home page until Safar handles exist for them — no profile
-// URLs are invented here. Icon sizes step with the screen (28px on
-// phones, 32px on tablets and desktops) so the single row always fits
+// URLs are invented here. Icon sizes step with the screen (24px on
+// phones, 28px on tablets and desktops) so the single row always fits
 // the brand column on every device.
 const SOCIAL_LINKS = [
   {
     href: "https://www.facebook.com/share/18yrLpJSkU/",
     label: "Facebook",
     icon: FacebookIcon,
-    iconClass: "h-7 w-7 text-[#1877F2] sm:h-8 sm:w-8",
+    iconClass: "h-6 w-6 text-[#1877F2] sm:h-7 sm:w-7",
   },
   {
     href: "https://wa.me/93770957493",
     label: "WhatsApp",
     icon: WhatsappBrandIcon,
-    iconClass: "h-7 w-7 sm:h-8 sm:w-8",
+    iconClass: "h-6 w-6 sm:h-7 sm:w-7",
   },
   {
     href: "https://instagram.com",
     label: "Instagram",
     icon: InstagramIcon,
-    iconClass: "h-7 w-7 text-[#E1306C] sm:h-8 sm:w-8",
+    iconClass: "h-6 w-6 text-[#E1306C] sm:h-7 sm:w-7",
   },
   {
     href: "https://www.youtube.com/",
     label: "YouTube",
     icon: YoutubeBrandIcon,
-    iconClass: "h-7 w-7 sm:h-8 sm:w-8",
+    iconClass: "h-6 w-6 sm:h-7 sm:w-7",
   },
   {
     href: "https://www.tiktok.com/",
     label: "TikTok",
     icon: TikTokBrandIcon,
-    iconClass: "h-7 w-7 text-card sm:h-8 sm:w-8",
+    iconClass: "h-6 w-6 text-card sm:h-7 sm:w-7",
   },
   {
     href: "https://telegram.org/",
     label: "Telegram",
     icon: TelegramBrandIcon,
-    iconClass: "h-7 w-7 sm:h-8 sm:w-8",
+    iconClass: "h-6 w-6 sm:h-7 sm:w-7",
   },
 ];
 
@@ -193,7 +193,11 @@ export const Footer = () => {
               text and would vanish on the dark-mode footer). w-fit
               keeps the pill sized to its content instead of stretching
               across the column. */}
-          <LanguageSwitcher className="w-fit" />
+          <LanguageSwitcher
+            className="w-fit"
+            menuAlign="start"
+            showLabelOnMobile
+          />
         </div>
 
         {/* Quick Navigation Links (Col 6-8) — plain text rows: no

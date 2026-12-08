@@ -57,7 +57,8 @@
   },
   "sections": {
     "noListingsMessage": "تر اوسه په دې برخه کې هیڅ اعلان نه سمون خوري.",
-    "noListingsTitle": "تر اوسه اعلانونه نشته"
+    "noListingsTitle": "تر اوسه اعلانونه نشته",
+    "noVehiclesAvailable": "هیڅ موټر نشته"
   },
   "select": {
     "any": "هر",

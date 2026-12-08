@@ -115,7 +115,8 @@
     "noMatchesTitle": "موردی پیدا نشد",
     "noMatchesCategory": "در حال حاضر هیچ موتری برای {{title}} ثبت نشده است.",
     "noMatchesFilters": "هنوز چیزی با این فلترها مطابقت ندارد. یک فیلد را تغییر دهید یا فلتری را پاک کنید.",
-    "clearFilters": "پاک کردن فلترها"
+    "clearFilters": "پاک کردن فلترها",
+    "noVehiclesAvailable": "هیچ موتری موجود نیست"
   },
   "chips": {
     "year": "سال: {{year}}",

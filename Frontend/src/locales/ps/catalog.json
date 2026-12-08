@@ -115,7 +115,8 @@
     "noMatchesTitle": "هیڅ سمون نشته",
     "noMatchesCategory": "اوس مهال د {{title}} لپاره هیڅ موټر نه دی لیست شوی.",
     "noMatchesFilters": "تر اوسه هیڅ شی له دې فلټرونو سره نه سمون خوري. یو ډګر بدل کړئ یا یو فلټر پاک کړئ.",
-    "clearFilters": "فلټرونه پاک کړئ"
+    "clearFilters": "فلټرونه پاک کړئ",
+    "noVehiclesAvailable": "هیڅ موټر نشته"
   },
   "chips": {
     "year": "کال: {{year}}",

@@ -928,6 +928,10 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
     align-items: center;
     justify-items: start;
   }
+  /* Admin sidebar logo: aligned to the upper-right end of the sidebar. */
+  a.admin-sidebar-logo:has(> .logo-light):has(> .logo-dark) {
+    justify-items: end;
+  }
   .logo-light,
   .logo-dark {
     grid-area: 1 / 1;
@@ -956,7 +960,10 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   /* ── Theme toggle icons ───────────────────────────────────────────────
      Both icons are stacked in one grid cell and cross-fade with the theme,
      so the button changes at the same speed as everything else. */
-  .theme-toggle-btn {
+  /* The toggle itself is a flex track (see ThemeToggle.jsx); only the
+     round knob is a grid cell, so its sun/moon glyphs stack on top of
+     each other and cross-fade with the theme. */
+  .theme-toggle-knob {
     display: grid;
     place-items: center;
   }
@@ -982,6 +989,16 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
     opacity: 0;
     visibility: hidden;
     transition: opacity 200ms ease, visibility 0s linear 200ms;
+  }
+
+  /* Why Choose SAFAR highlighted words (AboutSafarSection.jsx):
+     black in light mode; white in dark mode, where pure black would
+     vanish on the dark section background. */
+  .why-highlight {
+    color: #000000;
+  }
+  html[data-theme="dark"] .why-highlight {
+    color: #ffffff;
   }
 
   /* ── Home hero slider (theme colors) ──────────────────────────────────

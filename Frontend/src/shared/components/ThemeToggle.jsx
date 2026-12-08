@@ -5,10 +5,13 @@ import { SunIcon, MoonIcon } from "./icons.jsx";
 import { getTheme, toggleTheme, THEME_EVENT, THEMES } from "../theme/theme.js";
 
 /**
- * ThemeToggle — light/dark mode button. Rendered in the navbar (and the
- * admin header). Shows a moon in light mode and a sun in dark mode; the
- * choice persists in localStorage and follows the OS preference until the
- * user picks explicitly.
+ * ThemeToggle — light/dark mode switch. Rendered in the navbar (and the
+ * admin header). A slider-style toggle: a track with a round knob that
+ * slides to the end in dark mode and back in light mode, carrying the
+ * sun/moon glyph inside the knob. The choice persists in localStorage
+ * and follows the OS preference until the user picks explicitly.
+ * Only the presentation changed — the theme-switching behaviour
+ * (toggleTheme / THEME_EVENT) is exactly as before.
  */
 export const ThemeToggle = ({ className = "" }) => {
   const { t } = useTranslation("layout");
@@ -28,18 +31,30 @@ export const ThemeToggle = ({ className = "" }) => {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={dark}
       onClick={toggleTheme}
       aria-label={t(dark ? "nav.themeLight" : "nav.themeDark")}
       title={t(dark ? "nav.themeLight" : "nav.themeDark")}
       className={clsx(
-        "theme-toggle-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone",
-        "transition-all duration-200 hover:bg-brass/10 hover:text-brass-dark",
+        "theme-toggle-btn relative flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200",
+        dark
+          ? "bg-brass"
+          : "bg-graphite-100 hover:bg-graphite-800",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass",
         className,
       )}
     >
-      <SunIcon className="theme-icon theme-icon-sun h-[18px] w-[18px]" />
-      <MoonIcon className="theme-icon theme-icon-moon h-[18px] w-[18px]" />
+      <span
+        aria-hidden="true"
+        className={clsx(
+          "theme-toggle-knob grid h-5 w-5 place-items-center rounded-full bg-white text-brass-dark shadow transition-transform duration-200",
+          dark ? "translate-x-[20px]" : "translate-x-[2px]",
+        )}
+      >
+        <SunIcon className="theme-icon theme-icon-sun h-3.5 w-3.5" />
+        <MoonIcon className="theme-icon theme-icon-moon h-3.5 w-3.5" />
+      </span>
     </button>
   );
 };

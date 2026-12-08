@@ -114,7 +114,8 @@
     "noMatchesTitle": "No matches",
     "noMatchesCategory": "No vehicles are currently listed for {{title}}.",
     "noMatchesFilters": "Nothing fits these filters yet. Try changing a field or clearing a filter.",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "noVehiclesAvailable": "No vehicles available"
   },
   "chips": {
     "year": "Year: {{year}}",

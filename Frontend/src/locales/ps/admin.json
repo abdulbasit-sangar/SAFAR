@@ -1,6 +1,5 @@
 {
   "create": {
-    "addUsaAuctionCar": "\u062f \u0627\u0645\u0631\u06cc\u06a9\u0627 \u062f \u0644\u06cc\u0644\u0627\u0645 \u0645\u0648\u067c\u0631 \u0627\u0636\u0627\u0641\u0647 \u06a9\u0693\u0626",
     "cancel": "لغوه",
     "eyebrow": "موجودي",
     "fields": {
@@ -204,6 +203,7 @@
   },
   "listings": {
     "clearFilters": "چاڼونه پاک کړئ",
+    "noCarsListedYet": "تر اوسه هیڅ موټر نه دی لیست شوی",
     "confirmDelete": "“{{title}}” ړنګ کړئ؟ دا کار بیرته نه شي کېدای.",
     "create": "+ اعلان جوړول",
     "deleted": "اعلان په بریالیتوب سره ړنګ شو.",

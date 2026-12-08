@@ -229,7 +229,7 @@ export default function DashboardPage() {
   return (
     <div className="container-page min-h-full py-7 sm:py-10">
       <header className="mb-8 border-b border-card pb-7 sm:mb-10">
-        <h1 className="break-words font-display text-3xl font-semibold tracking-tight text-bone sm:text-4xl lg:text-[42px]">
+        <h1 className="break-words font-display text-2xl font-semibold tracking-tight text-bone sm:text-3xl lg:text-4xl">
           {t("dashboard.title")}
         </h1>
       </header>

@@ -49,17 +49,19 @@ const WHY_CHOOSE = [
 const BANNER_FADE = (isRtl) =>
   `linear-gradient(to ${isRtl ? "left" : "right"}, rgba(96, 165, 250, 0.75) 0%, rgba(96, 165, 250, 0.45) 30%, rgba(96, 165, 250, 0.15) 55%, rgba(96, 165, 250, 0) 100%)`;
 
-// Words wrapped in **double asterisks** in the locale text render in the
-// brand blue, semibold, so the important words stand out. Each language
+// Words wrapped in **double asterisks** in the locale text render in
+// black, semibold, so the important words stand out. Each language
 // marks its own words, so the highlight always lands on the right phrase
 // in English, Pashto and Dari. Text without markers renders plain.
+// (.why-highlight in index.css keeps the highlight readable in dark
+// mode, where pure black would vanish on the dark section background.)
 const renderHighlighted = (text) =>
   String(text)
     .split(/(\*\*[^*]+\*\*)/g)
     .filter(Boolean)
     .map((part, index) =>
       part.startsWith("**") && part.endsWith("**") ? (
-        <span key={index} className="font-semibold text-brass">
+        <span key={index} className="why-highlight font-semibold">
           {part.slice(2, -2)}
         </span>
       ) : (
@@ -91,7 +93,7 @@ const PictureCard = ({ item }) => {
   const Icon = item.icon;
   const isRtl = i18n.dir() === "rtl";
   return (
-    <article className="card-light overflow-hidden rounded-premium-lg shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+    <article className="card-light overflow-hidden rounded-premium shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
       <div className="relative h-28 overflow-hidden bg-[#60A5FA] sm:h-32">
         <img
           src={item.image}

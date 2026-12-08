@@ -1,6 +1,5 @@
 {
   "create": {
-    "addUsaAuctionCar": "Add USA Auction Car",
     "cancel": "Cancel",
     "eyebrow": "Inventory",
     "fields": {
@@ -204,6 +203,7 @@
   },
   "listings": {
     "clearFilters": "Clear filters",
+    "noCarsListedYet": "No cars listed yet",
     "confirmDelete": "Delete “{{title}}”? This cannot be undone.",
     "create": "+ Create Listing",
     "deleted": "Listing deleted successfully.",

@@ -29,7 +29,7 @@ export const ImageGallery = ({ images = [], title }) => {
 
   if (!images.length) {
     return (
-      <div className="aspect-[4/3] sm:aspect-[16/10] bg-graphite-100 border border-card rounded-premium-lg flex items-center justify-center text-steel">
+      <div className="aspect-[4/3] sm:aspect-[16/10] bg-graphite-100 border border-card rounded-premium flex items-center justify-center text-steel">
         <CarSilhouetteIcon className="w-24 h-14 text-icon-secondary" />
       </div>
     );
@@ -43,7 +43,7 @@ export const ImageGallery = ({ images = [], title }) => {
           type="button"
           onClick={() => openLightboxAt(0)}
           aria-label={t("gallery.viewFullScreen")}
-          className="relative block w-full bg-graphite-100 border border-card rounded-premium-lg overflow-hidden aspect-[4/3] sm:aspect-[16/10] shadow-card cursor-zoom-in"
+          className="relative block w-full bg-graphite-100 border border-card rounded-premium overflow-hidden aspect-[4/3] sm:aspect-[16/10] shadow-card cursor-zoom-in"
         >
           <img
             src={optimizedImageUrl(images[0]?.url, { width: 900 })}
@@ -88,7 +88,7 @@ export const ImageGallery = ({ images = [], title }) => {
                   ? t("gallery.viewAll", { count: images.length })
                   : t("gallery.viewImage", { index: i + 1, total: images.length })
               }
-              className="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-graphite-100 border border-card shadow-card cursor-zoom-in group"
+              className="relative aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden bg-graphite-100 border border-card shadow-card cursor-zoom-in group"
             >
               <img
                 src={optimizedImageUrl(img.url, { width: 480 })}

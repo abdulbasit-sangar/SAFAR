@@ -107,8 +107,8 @@ export const MembershipSection = () => {
                 key={plan.key}
                 className={
                   popular
-                    ? "relative flex flex-col rounded-premium-lg bg-[#2563EB] p-5 shadow-premium ring-1 ring-white/25 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6"
-                    : "card-light relative flex flex-col rounded-premium-lg p-5 shadow-premium transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6"
+                    ? "relative flex flex-col rounded-premium bg-[#2563EB] p-5 shadow-premium ring-1 ring-white/25 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6"
+                    : "card-light relative flex flex-col rounded-premium p-5 shadow-premium transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6"
                 }
               >
                 {plan.limitedOffer && (
