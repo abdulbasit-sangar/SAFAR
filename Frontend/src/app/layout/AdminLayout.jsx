@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useNavigate } from "react-router-dom";
@@ -23,9 +24,6 @@ export const AdminLayout = () => {
   useEscapeKey(() => setDrawerOpen(false), drawerOpen);
 
   const handleLogout = async () => {
-    // Capture the role BEFORE logout() clears the session: each role
-    // returns to its own login page, so a manager is never sent to
-    // /admin/login (where their credentials would be rejected).
     const role = admin?.role;
     await logout();
     toast.success(t("admin.loggedOut"));
@@ -44,27 +42,28 @@ export const AdminLayout = () => {
     <div className="flex min-h-screen min-h-dvh bg-[#F7F6F3] text-[#252722]">
       <SkipToContent />
 
-      {/* Desktop sidebar — sticky so it stays fixed while the content scrolls */}
+      {/* Desktop sidebar */}
       <aside
-        className="sticky top-0 z-20 hidden h-screen h-dvh w-64 shrink-0 flex-col rounded-sm border-e border-[#E9E6DF] bg-white md:flex lg:w-[272px]"
+        className="sticky top-0 z-20 hidden h-screen h-dvh w-64 shrink-0 flex-col rounded-sm rounded-tl-lg border-e border-[#E9E6DF] bg-white md:flex lg:w-[272px]"
         aria-label={t("admin.navigation")}
       >
-        <Link
-          to="/"
-          className="admin-sidebar-logo flex h-[76px] shrink-0 items-center justify-end border-b border-[#EEECE6] px-6 transition-colors hover:bg-graphite-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
-        >
-          <img
-            src={logoLight}
-            alt={t("nav.logoAlt")}
-            className="logo-light h-10 w-auto max-w-full object-contain object-right"
-          />
-          <img
-            src={logoDark}
-            alt={t("nav.logoAlt")}
-            className="logo-dark h-10 w-auto max-w-full object-contain object-right"
-          />
-        </Link>
-
+ <div className="flex h-[76px] shrink-0 items-center justify-center px-6">
+  <Link
+    to="/"
+    className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+  >
+    <img
+      src={logoLight}
+      alt={t("nav.logoAlt")}
+      className="logo-light h-10 w-auto max-w-full object-contain object-center"
+    />
+    <img
+      src={logoDark}
+      alt={t("nav.logoAlt")}
+      className="logo-dark h-10 w-auto max-w-full object-contain object-center"
+    />
+  </Link>
+</div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-2 py-5">
           <AdminSidebar />
         </div>
@@ -239,9 +238,6 @@ export const AdminLayout = () => {
               <MenuIcon className="h-5 w-5" />
             </button>
 
-            {/* Spacer: the admin navbar carries no logo, username or
-                navigation label any more — the theme/language controls
-                stay at the end, and the sidebar logo is the only logo. */}
             <div className="min-w-0 flex-1" aria-hidden="true" />
           </div>
 

@@ -9,7 +9,7 @@ import { getTheme, THEME_EVENT, THEMES } from "../../../shared/theme/theme.js";
 
 const HERO_IMAGE = "/Images/Slide1.jpg";
 const SLIDE_COUNT = 3;
-const AUTOPLAY_MS = 10000;
+const AUTOPLAY_MS = 7000;
 
 const SLIDES = [
   {
@@ -88,7 +88,7 @@ const VARIANTS = {
 };
 
 // Site dark mode: the light slide's near-white band would glare against the
-// dark site, so in dark mode it uses this deep-blue version instead — same
+// dark site, so in dark mode it uses this deep-blue version instead  same
 // design, dark background, light text. Dark slides keep their own band and
 // text; only their button changes (see DARK_SITE_CTA). In light mode every
 // slide renders exactly as before.
@@ -168,13 +168,12 @@ export const HomeHeroSlider = () => {
   // derived from it, so the dots, arrows and autoplay always agree.
   const [pos, setPos] = useState(1);
   const [instant, setInstant] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [theme, setThemeState] = useState(getTheme);
   const touchStartX = useRef(null);
 
   const isRtl = i18n.dir() === "rtl";
   const isDarkSite = theme === THEMES.DARK;
-  const active = ((pos - 1) % SLIDE_COUNT + SLIDE_COUNT) % SLIDE_COUNT;
+  const active = (((pos - 1) % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT;
   const activeVariant = resolveVariant(SLIDES[active].variant, isDarkSite);
   // Bare arrows need a color that reads on the slide behind them: white on
   // dark backgrounds, navy on the light slide (light mode only — in dark
@@ -228,8 +227,6 @@ export const HomeHeroSlider = () => {
   }, []);
 
   useEffect(() => {
-    if (paused) return undefined;
-
     if (
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -244,7 +241,7 @@ export const HomeHeroSlider = () => {
     }, AUTOPLAY_MS);
 
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, []);
 
   const handleTouchStart = (event) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -273,10 +270,6 @@ export const HomeHeroSlider = () => {
       className="relative isolate h-[78svh] max-h-[620px] min-h-[560px] overflow-hidden bg-white md:h-[56svh] md:max-h-[520px] md:min-h-[440px]"
       style={{ backgroundColor: isDarkSite ? "#080F1E" : "#FFFFFF" }}
       aria-label={t("hero.eyebrow")}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -291,7 +284,7 @@ export const HomeHeroSlider = () => {
         className={`flex h-full will-change-transform motion-reduce:transition-none ${
           instant
             ? "transition-none"
-            : "transition-transform duration-1200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "transition-transform duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         }`}
         style={{
           transform: `translateX(${-pos * 100}%)`,

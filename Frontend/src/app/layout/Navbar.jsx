@@ -9,14 +9,7 @@ import {
   MenuIcon,
   CloseIcon,
   HeartIcon,
-  HomeIcon,
-  LayoutGridIcon,
-  BuildingIcon,
-  ShipIcon,
-  CompassIcon,
-  AnchorIcon,
   ChevronDownIcon,
-  GlobeIcon,
 } from "../../shared/components/icons.jsx";
 import {
   LOCATION_ON_THE_WAY,
@@ -32,22 +25,20 @@ import logoDark from "../../assets/safarLogo-Dark.svg";
 const FAVORITES_PATH = "/favorites";
 
 const NAV_LINKS = [
-  { to: "/", labelKey: "nav.home", end: true, icon: HomeIcon },
-  { to: "/listings", labelKey: "nav.allCars", icon: LayoutGridIcon },
-  { to: "/usa-auction-cars", labelKey: "nav.usaAuctionCars", icon: ShipIcon },
-  { to: dubaiCarsPath(), labelKey: "nav.dubaiCars", icon: BuildingIcon },
+  { to: "/", labelKey: "nav.home", end: true },
+  { to: "/listings", labelKey: "nav.allCars" },
+  { to: "/usa-auction-cars", labelKey: "nav.usaAuctionCars" },
+  { to: dubaiCarsPath(), labelKey: "nav.dubaiCars" },
 ];
 
 const ON_THE_WAY_LINKS = [
   {
     to: onTheWayPath(LOCATION_ON_THE_WAY.AMERICA_TO_HERAT),
     labelKey: "nav.fromAmericaToHerat",
-    icon: ShipIcon,
   },
   {
     to: onTheWayPath(LOCATION_ON_THE_WAY.DUBAI_TO_HERAT),
     labelKey: "nav.fromDubaiToHerat",
-    icon: AnchorIcon,
   },
 ];
 
@@ -88,18 +79,12 @@ const isCategoryActive = (location, to) => {
   );
 };
 
-const CategoryNavLink = ({ to, label, icon: Icon, className, onClick }) => {
+const CategoryNavLink = ({ to, label, className, onClick }) => {
   const location = useLocation();
   const isActive = isCategoryActive(location, to);
 
   return (
     <Link to={to} className={className({ isActive })} onClick={onClick}>
-      {Icon && (
-        <Icon
-          className="h-4 w-4 shrink-0 lg:h-[15px] lg:w-[15px]"
-          aria-hidden="true"
-        />
-      )}
       <span>{label}</span>
     </Link>
   );
@@ -189,10 +174,6 @@ const OnTheWayDropdown = () => {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <CompassIcon
-          className="h-4 w-4 shrink-0 lg:h-[15px] lg:w-[15px]"
-          aria-hidden="true"
-        />
         <span>{t("nav.onTheWay")}</span>
         <ChevronDownIcon
           className={clsx(
@@ -216,11 +197,10 @@ const OnTheWayDropdown = () => {
             key={link.to}
             to={link.to}
             label={t(link.labelKey)}
-            icon={link.icon}
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
               clsx(
-                "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
                 isActive
                   ? "bg-brass/12 text-brass-dark"
                   : "text-bone hover:bg-graphite-100",
@@ -250,10 +230,7 @@ const MobileOnTheWaySection = ({ onNavigate }) => {
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
       >
-        <span className="flex items-center gap-2.5">
-          <CompassIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {t("nav.onTheWay")}
-        </span>
+        <span>{t("nav.onTheWay")}</span>
 
         <ChevronDownIcon
           className={clsx(
@@ -275,11 +252,10 @@ const MobileOnTheWaySection = ({ onNavigate }) => {
               key={link.to}
               to={link.to}
               label={t(link.labelKey)}
-              icon={link.icon}
               onClick={onNavigate}
               className={({ isActive }) =>
                 clsx(
-                  "flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
+                  "flex items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
                   isActive
                     ? "bg-brass/10 text-brass-dark"
                     : "text-ash hover:bg-graphite-100 hover:text-bone",
@@ -369,10 +345,6 @@ export const Navbar = () => {
                     end={link.end}
                     className={navLinkClass}
                   >
-                    <link.icon
-                      className="h-4 w-4 shrink-0 lg:h-[15px] lg:w-[15px]"
-                      aria-hidden="true"
-                    />
                     <span>{t(link.labelKey)}</span>
                   </NavLink>
                 ) : (
@@ -380,7 +352,6 @@ export const Navbar = () => {
                     key={link.to}
                     to={link.to}
                     label={t(link.labelKey)}
-                    icon={link.icon}
                     className={navLinkClass}
                   />
                 ),
@@ -490,13 +461,7 @@ export const Navbar = () => {
                   onClick={() => setOpen(false)}
                   tabIndex={open ? 0 : -1}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <link.icon
-                      className="h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    {t(link.labelKey)}
-                  </span>
+                  <span>{t(link.labelKey)}</span>
 
                   <span
                     className="ms-auto inline-block text-ash rtl:-scale-x-100"
@@ -510,7 +475,6 @@ export const Navbar = () => {
                   key={link.to}
                   to={link.to}
                   label={t(link.labelKey)}
-                  icon={link.icon}
                   onClick={() => setOpen(false)}
                   className={mobileNavLinkClass}
                 />
