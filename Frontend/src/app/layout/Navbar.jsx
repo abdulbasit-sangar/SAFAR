@@ -539,21 +539,21 @@ export const Navbar = () => {
       >
         <div
           className={clsx(
-            "w-full max-w-md rounded-3xl glass-panel-strong p-3 shadow-2xl transition-transform duration-200 sm:p-4",
+            "w-full max-w-md rounded-xl glass-panel-strong p-3 shadow-2xl transition-transform duration-200",
             searchOpen
               ? "translate-y-0 scale-100"
               : "translate-y-4 scale-[0.98]",
           )}
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-[0.3em] text-ash">
               {t("nav.search")}
             </span>
 
             <button
               type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100"
               aria-label={t("nav.closeSearch")}
               onClick={() => setSearchOpen(false)}
             >
@@ -561,7 +561,7 @@ export const Navbar = () => {
             </button>
           </div>
 
-          <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3">
+          <form onSubmit={handleSearchSubmit} className="flex flex-col gap-2.5">
             <label htmlFor="global-search-input" className="sr-only">
               {t("nav.searchCars")}
             </label>
@@ -573,12 +573,12 @@ export const Navbar = () => {
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
               placeholder={t("nav.searchPlaceholder")}
-              className="h-12 w-full rounded-2xl border border-card bg-white/80 px-4 text-sm text-bone outline-none transition focus:border-brass focus:ring-2 focus:ring-brass/20"
+              className="h-10 w-full rounded-lg border border-card bg-white/80 px-4 text-sm text-bone outline-none transition focus:border-brass focus:ring-2 focus:ring-brass/20"
             />
 
             <button
               type="submit"
-              className="h-12 w-full rounded-2xl bg-brass text-sm font-semibold text-graphite-950 transition hover:bg-brass-dark"
+              className="h-10 w-full rounded-lg bg-brass text-sm font-semibold text-graphite-950 transition hover:bg-brass-dark"
             >
               {t("nav.search")}
             </button>

@@ -9,7 +9,7 @@ import { getTheme, THEME_EVENT, THEMES } from "../../../shared/theme/theme.js";
 
 const HERO_IMAGE = "/Images/Slide1.jpg";
 const SLIDE_COUNT = 3;
-const AUTOPLAY_MS = 8000;
+const AUTOPLAY_MS = 10000;
 
 const SLIDES = [
   {
@@ -291,7 +291,7 @@ export const HomeHeroSlider = () => {
         className={`flex h-full will-change-transform motion-reduce:transition-none ${
           instant
             ? "transition-none"
-            : "transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "transition-transform duration-1200 ease-[cubic-bezier(0.22,1,0.36,1)]"
         }`}
         style={{
           transform: `translateX(${-pos * 100}%)`,
@@ -391,7 +391,7 @@ export const HomeHeroSlider = () => {
                   <Link
                     to="/listings"
                     tabIndex={isActive ? undefined : -1}
-                    className={`flex h-11 items-center rounded-xl px-6 text-[13px] font-semibold shadow-lg transition-colors sm:h-12 sm:px-7 ${variant.cta}`}
+                    className={`flex h-9 items-center rounded-lg px-5 text-xs font-semibold shadow-lg transition-colors sm:h-10 sm:px-6 ${variant.cta}`}
                   >
                     {t("slider.browseCta")}
                   </Link>
@@ -442,7 +442,7 @@ export const HomeHeroSlider = () => {
                       event.currentTarget.onerror = null;
                       event.currentTarget.src = HERO_IMAGE;
                     }}
-                    className={`h-full w-full object-cover ${slide.positionClass} transition-transform duration-1000 ease-out md:scale-[1.02]`}
+                    className={`h-full w-full object-cover ${slide.positionClass} transition-transform duration-1200 ease-out md:scale-[1.02]`}
                   />
                 )}
               </div>
