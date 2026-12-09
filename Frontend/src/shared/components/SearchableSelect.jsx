@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { SearchIcon, ChevronDownIcon, CheckIcon } from "./icons.jsx";
+import { SearchIcon, ChevronDownIcon, CheckIcon, CloseIcon } from "./icons.jsx";
 
 const VISIBLE_ITEM_COUNT = 5;
 const ITEM_ROW_HEIGHT = 40;
@@ -22,6 +22,14 @@ export const SearchableSelect = ({
   allowClear = true,
   required = false,
   error,
+  // Inline-row use (category filter row): `compact` uses the minimal
+  // rounded-md trigger instead of rounded-xl; `showClearButton` renders a
+  // small × inside the field when a value is selected, calling `onClear`
+  // when given (otherwise it clears via onChange("")). Both are opt-in —
+  // every existing use renders exactly as before.
+  compact = false,
+  showClearButton = false,
+  onClear,
 }) => {
   const { t } = useTranslation();
   const shownPlaceholder = placeholder ?? t("select.any");
@@ -155,39 +163,60 @@ export const SearchableSelect = ({
             </label>
           )}
 
-          <button
-            {...triggerCommonProps}
-            className={clsx(
-              "w-full h-12 px-3.5 flex items-center justify-between gap-2 bg-white/70 border border-card",
-              "rounded-xl text-sm transition-colors backdrop-blur-sm",
-              "focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20 focus:bg-white",
-              disabled
-                ? "cursor-not-allowed opacity-70"
-                : "hover:border-brass/50",
-              error &&
-                "border-danger focus:border-danger focus:ring-danger/20",
-            )}
-          >
-            <span
+          <div className="relative">
+            <button
+              {...triggerCommonProps}
               className={clsx(
-                "truncate text-start",
-                selectedOption ? "text-bone" : "text-ash",
+                "w-full h-12 px-3.5 flex items-center justify-between gap-2 bg-white/70 border border-card",
+                compact
+                  ? "rounded-md text-sm transition-colors backdrop-blur-sm"
+                  : "rounded-xl text-sm transition-colors backdrop-blur-sm",
+                "focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20 focus:bg-white",
+                disabled
+                  ? "cursor-not-allowed opacity-70"
+                  : "hover:border-brass/50",
+                error &&
+                  "border-danger focus:border-danger focus:ring-danger/20",
               )}
             >
-              {disabled
-                ? shownDisabledLabel
-                : selectedOption
-                  ? selectedOption.label
-                  : shownPlaceholder}
-            </span>
+              <span
+                className={clsx(
+                  "truncate text-start",
+                  selectedOption ? "text-bone" : "text-ash",
+                  showClearButton &&
+                    selectedOption &&
+                    !disabled &&
+                    "pe-9",
+                )}
+              >
+                {disabled
+                  ? shownDisabledLabel
+                  : selectedOption
+                    ? selectedOption.label
+                    : shownPlaceholder}
+              </span>
 
-            <ChevronDownIcon
-              className={clsx(
-                "h-4 w-4 text-ash shrink-0 transition-transform duration-200",
-                open && "rotate-180",
-              )}
-            />
-          </button>
+              <ChevronDownIcon
+                className={clsx(
+                  "h-4 w-4 text-ash shrink-0 transition-transform duration-200",
+                  open && "rotate-180",
+                )}
+              />
+            </button>
+
+            {showClearButton && selectedOption && !disabled && (
+              <button
+                type="button"
+                onClick={() =>
+                  onClear ? onClear() : onChange("")
+                }
+                aria-label={t("select.clear")}
+                className="absolute end-9 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ash transition-colors hover:bg-graphite-950/5 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40"
+              >
+                <CloseIcon className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </>
       )}
 

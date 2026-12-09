@@ -62,6 +62,7 @@
   },
   "select": {
     "any": "Any",
+    "clear": "Clear",
     "loading": "Loading…",
     "noMatches": "No matches",
     "search": "Search"

@@ -62,6 +62,7 @@
   },
   "select": {
     "any": "هر",
+    "clear": "پاکول",
     "loading": "بارېږي…",
     "noMatches": "هیڅ سمون نشته",
     "search": "لټون"
