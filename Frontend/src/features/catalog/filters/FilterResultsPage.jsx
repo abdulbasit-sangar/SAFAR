@@ -165,6 +165,23 @@ export default function FilterResultsPage({
     ? t(`categories.${optionKey(fixedProvince)}`, { defaultValue: fixedTitle })
     : "";
 
+  // One banner per category page: same size, layout and overlay everywhere,
+  // only the photo and the subtitle change. The photos are the site's own
+  // Frontend/public/Images files, so this patch stays text-only and the
+  // images load exactly like the hero and About photos already do.
+  const CATEGORY_BANNERS = {
+    afghanistan: "/Images/Pic4.jpg",
+    dubai: "/Images/Slide2.jpg",
+    from_america_to_herat: "/Images/Pic5.jpg",
+    from_dubai_to_herat: "/Images/Pic6.jpg",
+    usa_auction_cars: "/Images/Slide3.jpg",
+  };
+  const categoryKey = fixedProvince ? optionKey(fixedProvince) : "";
+  const categoryBanner = CATEGORY_BANNERS[categoryKey] || "/Images/Pic4.jpg";
+  const categorySubtitle = fixedProvince
+    ? t(`categoryDescriptions.${categoryKey}`, { defaultValue: "" })
+    : "";
+
   const showSponsored = activeCount === 0;
 
   // The USA page lists big rows instead of the card grid; every other
@@ -289,14 +306,47 @@ export default function FilterResultsPage({
     <div className="container-listing py-10 sm:py-14">
       <div className="relative z-10 mb-8 pt-16 sm:pt-20">
         {fixedProvince && (
-          <div className="mb-6 rounded-lg border border-card bg-card px-4 py-2 shadow-sm sm:px-5">
-            <h1 className="font-display text-xl font-semibold text-bone sm:text-2xl">
-              {categoryTitle}
-            </h1>
-          </div>
+          <section
+            aria-labelledby="category-title"
+            className="relative h-60 overflow-hidden rounded-2xl shadow-card sm:h-72 lg:h-80"
+          >
+            <img
+              src={categoryBanner}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/20"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
+            />
+            <div className="relative flex h-full flex-col justify-center px-5 pb-10 sm:px-8 sm:pb-12 lg:px-10">
+              <h1
+                id="category-title"
+                className="font-display text-3xl font-bold leading-tight text-white drop-shadow-md sm:text-4xl lg:text-5xl"
+              >
+                {categoryTitle}
+              </h1>
+              {categorySubtitle && (
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-base">
+                  {categorySubtitle}
+                </p>
+              )}
+            </div>
+          </section>
         )}
 
-        <div className="flex w-full items-center justify-end gap-2.5 rounded-lg border border-card bg-card px-3 py-2 shadow-sm sm:gap-3 sm:px-4">
+        <div
+          className={
+            fixedProvince
+              ? "relative z-10 -mt-7 mx-3 flex items-center justify-end gap-2.5 rounded-lg border border-card bg-card px-3 py-2 shadow-lg sm:-mt-8 sm:mx-6 sm:gap-3 sm:px-4"
+              : "flex w-full items-center justify-end gap-2.5 rounded-lg border border-card bg-card px-3 py-2 shadow-sm sm:gap-3 sm:px-4"
+          }
+        >
           {!fixedProvince && (
             <button
               type="button"
