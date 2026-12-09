@@ -25,8 +25,8 @@ import logoDark from "../../assets/safarLogo-Dark.svg";
 const FAVORITES_PATH = "/favorites";
 
 const NAV_LINKS = [
-  { to: "/", labelKey: "nav.home", end: true },
   { to: "/listings", labelKey: "nav.allCars" },
+  { to: "/imported-cars", labelKey: "nav.importedCars" },
   { to: "/usa-auction-cars", labelKey: "nav.usaAuctionCars" },
   { to: dubaiCarsPath(), labelKey: "nav.dubaiCars" },
 ];

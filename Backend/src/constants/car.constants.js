@@ -470,6 +470,10 @@ export const LOCATION_DUBAI = "Dubai";
 // car.service.js). Added to SPECIAL_LOCATIONS, NOT to PROVINCES.
 export const LOCATION_USA_AUCTION = "USA Auction Cars";
 
+// Public catalog filter sentinel for the Imported Cars category. It is not a
+// selectable listing location and matches the Afghan PROVINCES list instead.
+export const LOCATION_AFGHANISTAN = "Afghanistan";
+
 export const LOCATION_ON_THE_WAY = {
   AMERICA_TO_HERAT: "From America to Herat",
   DUBAI_TO_HERAT: "From Dubai to Herat",

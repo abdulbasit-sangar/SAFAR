@@ -16,7 +16,12 @@ import {
   CarCardRow,
 } from "../../../shared/components/CarCard.jsx";
 import { UsaAuctionRow } from "../../../shared/components/UsaAuctionRow.jsx";
-import { LOCATION_USA_AUCTION } from "../../../shared/constants/locations.js";
+import {
+  LOCATION_AFGHANISTAN,
+  LOCATION_DUBAI,
+  LOCATION_ON_THE_WAY,
+  LOCATION_USA_AUCTION,
+} from "../../../shared/constants/locations.js";
 import { Skeleton } from "../../../shared/components/Skeleton.jsx";
 import { EmptyState } from "../../../shared/components/EmptyState.jsx";
 import { ErrorState } from "../../../shared/components/ErrorState.jsx";
@@ -201,9 +206,9 @@ export default function FilterResultsPage({
   const fetchSponsored = useCallback(
     () =>
       showSponsored
-        ? fetchFeaturedCars(SPONSORED_LIMIT)
+        ? fetchFeaturedCars(SPONSORED_LIMIT, fixedProvince)
         : Promise.resolve({ cars: [] }),
-    [showSponsored],
+    [showSponsored, fixedProvince],
   );
   const { data: sponsoredData } = useAsyncData(fetchSponsored, [showSponsored]);
 
@@ -254,9 +259,19 @@ export default function FilterResultsPage({
   const sponsoredCars = useMemo(() => {
     if (!showSponsored) return [];
     const cars = sponsoredData?.cars || [];
-    return fixedProvince
-      ? cars.filter((car) => sameLocation(car.province, fixedProvince))
-      : cars;
+    if (!fixedProvince) return cars;
+    if (fixedProvince === LOCATION_AFGHANISTAN) {
+      return cars.filter((car) => {
+        const province = String(car.province || "").trim();
+        return province && ![
+          LOCATION_DUBAI,
+          LOCATION_USA_AUCTION,
+          LOCATION_ON_THE_WAY.AMERICA_TO_HERAT,
+          LOCATION_ON_THE_WAY.DUBAI_TO_HERAT,
+        ].some((specialLocation) => sameLocation(province, specialLocation));
+      });
+    }
+    return cars.filter((car) => sameLocation(car.province, fixedProvince));
   }, [showSponsored, sponsoredData, fixedProvince]);
 
   const gridCars = useMemo(() => {

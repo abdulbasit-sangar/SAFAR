@@ -16,6 +16,7 @@ import {
   LOCATIONS,
   SPECIAL_LOCATIONS,
   LOCATION_DUBAI,
+  LOCATION_AFGHANISTAN,
   LOCATION_USA_AUCTION,
   LOCATION_ON_THE_WAY,
   ENGINE_CC_OPTIONS,
@@ -516,7 +517,11 @@ export const filterCarsService = async (query = {}) => {
       model.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
       "i",
     );
-  if (province) filter.province = buildProvinceFilter(province);
+  if (province === LOCATION_AFGHANISTAN) {
+    filter.province = { $in: PROVINCES };
+  } else if (province) {
+    filter.province = buildProvinceFilter(province);
+  }
   // No province filter given → ordinary surfaces only: USA Auction Cars
   // listings are excluded (they live on /usa-auction-cars, reached by
   // passing province=USA Auction Cars explicitly). Do NOT change
@@ -1031,12 +1036,20 @@ export const reorderCarImagesService = async (id, orderedPublicIds = [], admin =
 // STEP 20 — Featured cars (optimized homepage query)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const getFeaturedCarsService = async (limitNum = 8) => {
-  const cars = await Car.find({
+export const getFeaturedCarsService = async (limitNum = 8, province = "") => {
+  const filter = {
     isHidden: false,
     featured: true,
     ...NOT_USA_AUCTION,
-  })
+  };
+
+  if (province === LOCATION_AFGHANISTAN) {
+    filter.province = { $in: PROVINCES };
+  } else if (province) {
+    filter.province = buildProvinceFilter(province);
+  }
+
+  const cars = await Car.find(filter)
     .select(
       `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
     )

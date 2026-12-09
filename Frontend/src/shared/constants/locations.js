@@ -13,6 +13,8 @@ export const LOCATION_DUBAI = "Dubai";
 
 export const LOCATION_USA_AUCTION = "USA Auction Cars";
 
+export const LOCATION_AFGHANISTAN = "Afghanistan";
+
 export const LOCATION_ON_THE_WAY = {
   AMERICA_TO_HERAT: "From America to Herat",
   DUBAI_TO_HERAT: "From Dubai to Herat",

@@ -9,7 +9,7 @@ import { getTheme, THEME_EVENT, THEMES } from "../../../shared/theme/theme.js";
 
 const HERO_IMAGE = "/Images/Slide1.jpg";
 const SLIDE_COUNT = 3;
-const AUTOPLAY_MS = 7000;
+const AUTOPLAY_MS = 10000;
 
 const SLIDES = [
   {

@@ -318,7 +318,9 @@ export const reorderCarImages = asyncHandler(async (req, res) => {
 // Step 20: GET /api/cars/featured  (optimized homepage query)
 export const getFeaturedCars = asyncHandler(async (req, res) => {
   const limit = Math.min(20, parseInt(req.query.limit) || 8);
-  const result = await getFeaturedCarsService(limit);
+  const province =
+    typeof req.query.province === "string" ? req.query.province.trim() : "";
+  const result = await getFeaturedCarsService(limit, province);
   return res
     .status(200)
     .json(new ApiResponse(200, result, "Featured cars fetched"));

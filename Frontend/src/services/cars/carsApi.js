@@ -6,10 +6,10 @@ const CREATION_STATUS_POLL_INTERVAL_MS = 2000;
 const CREATION_STATUS_POLL_ATTEMPTS = 75;
 
 // GET /api/cars/featured?limit=
-export const fetchFeaturedCars = async (limit = 8) => {
-  return cached(cacheKey("featured", { limit }), async () => {
+export const fetchFeaturedCars = async (limit = 8, province = "") => {
+  return cached(cacheKey("featured", { limit, province }), async () => {
     const { data } = await apiClient.get("/cars/featured", {
-      params: { limit },
+      params: { limit, ...(province ? { province } : {}) },
     });
     return data.data; // { cars }
   });

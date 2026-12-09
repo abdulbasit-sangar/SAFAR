@@ -16,6 +16,7 @@ import { RouteLoadingFallback } from "./RouteLoadingFallback.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
 import {
   LOCATION_DUBAI,
+  LOCATION_AFGHANISTAN,
   LOCATION_ON_THE_WAY,
   LOCATION_USA_AUCTION,
 } from "../../shared/constants/locations.js";
@@ -104,6 +105,15 @@ export const AppRouter = () => (
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/listings" element={<FilterResultsPage />} />
+        <Route
+          path="/imported-cars"
+          element={
+            <FilterResultsPage
+              fixedProvince={LOCATION_AFGHANISTAN}
+              fixedTitle="Imported Cars"
+            />
+          }
+        />
         <Route
           path="/dubai-cars"
           element={
