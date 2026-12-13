@@ -52,8 +52,12 @@ const CompactCardSkeleton = () => (
 );
 
 const sameLocation = (a, b) =>
-  String(a || "").trim().toLowerCase() ===
-  String(b || "").trim().toLowerCase();
+  String(a || "")
+    .trim()
+    .toLowerCase() ===
+  String(b || "")
+    .trim()
+    .toLowerCase();
 
 // Only the requested filter fields are applied through the filter panel.
 const FILTER_KEYS = [
@@ -77,16 +81,13 @@ const paramsToFilters = (searchParams) => {
   return result;
 };
 
-const DIRECT_LABEL_KEYS = [
-  "brand",
-  "model",
-  "province",
-  "color",
-];
+const DIRECT_LABEL_KEYS = ["brand", "model", "province", "color"];
 
 // Whole sentences per case (not "prefix + fragment") so each language can
 // order the words naturally. Keys live in catalog.json under chips.*
-const RANGE_KEY_GROUPS = [{ minKey: "minYear", maxKey: "maxYear", chip: "year" }];
+const RANGE_KEY_GROUPS = [
+  { minKey: "minYear", maxKey: "maxYear", chip: "year" },
+];
 
 const rangeChipLabel = (t, chip, min, max) => {
   if (min && max) {
@@ -109,7 +110,8 @@ const buildActiveChips = (filters, t, label) => {
         id: key,
         // Only the province is a fixed backend value with a translation;
         // brand/model/color stay as selected or typed.
-        label: key === "province" ? label("province", filters[key]) : filters[key],
+        label:
+          key === "province" ? label("province", filters[key]) : filters[key],
         keys: [key],
       });
     }
@@ -252,9 +254,7 @@ export default function FilterResultsPage({
 
   const activeCount = fixedProvince
     ? 0
-    : FILTER_KEYS.filter(
-        (key) => key !== "sort" && filters[key],
-      ).length;
+    : FILTER_KEYS.filter((key) => key !== "sort" && filters[key]).length;
 
   const activeChips = useMemo(
     () => (fixedProvince ? [] : buildActiveChips(filters, t, label)),
@@ -273,7 +273,7 @@ export default function FilterResultsPage({
   // images load exactly like the hero and About photos already do.
   const CATEGORY_BANNERS = {
     afghanistan: "/Images/Pic4.jpg",
-    dubai: "/Images/Slide2.jpg",
+    dubai: "/Images/Banner Dubai.jpg",
     from_america_to_herat: "/Images/Pic5.jpg",
     from_dubai_to_herat: "/Images/Pic6.jpg",
     usa_auction_cars: "/Images/Slide3.jpg",
@@ -382,12 +382,15 @@ export default function FilterResultsPage({
     if (fixedProvince === LOCATION_AFGHANISTAN) {
       return cars.filter((car) => {
         const province = String(car.province || "").trim();
-        return province && ![
-          LOCATION_DUBAI,
-          LOCATION_USA_AUCTION,
-          LOCATION_ON_THE_WAY.AMERICA_TO_HERAT,
-          LOCATION_ON_THE_WAY.DUBAI_TO_HERAT,
-        ].some((specialLocation) => sameLocation(province, specialLocation));
+        return (
+          province &&
+          ![
+            LOCATION_DUBAI,
+            LOCATION_USA_AUCTION,
+            LOCATION_ON_THE_WAY.AMERICA_TO_HERAT,
+            LOCATION_ON_THE_WAY.DUBAI_TO_HERAT,
+          ].some((specialLocation) => sameLocation(province, specialLocation))
+        );
       });
     }
     return cars.filter((car) => sameLocation(car.province, fixedProvince));
@@ -410,7 +413,7 @@ export default function FilterResultsPage({
         {fixedProvince && (
           <section
             aria-labelledby="category-title"
-            className="relative h-60 overflow-hidden rounded-2xl shadow-card sm:h-72 lg:h-80"
+            className="relative h-44 overflow-hidden rounded-2xl shadow-card sm:h-52 lg:h-60"
           >
             <img
               src={categoryBanner}
@@ -656,54 +659,50 @@ export default function FilterResultsPage({
 
       {error ? (
         <ErrorState onRetry={refetch} />
-        ) : loading ? (
-          <CarCardGrid dense>
-            {Array.from({ length: LIMIT }).map((_, index) => (
-              <CompactCardSkeleton key={index} />
-            ))}
-          </CarCardGrid>
-        ) : gridCars.length || sponsoredCars.length ? (
-          <>
-            {gridCars.length > 0 && (
-              <>
-                <h2 className="font-display text-base sm:text-lg font-medium text-bone mb-6">
-                  {t("results.discoverTitle")}
-                </h2>
+      ) : loading ? (
+        <CarCardGrid dense>
+          {Array.from({ length: LIMIT }).map((_, index) => (
+            <CompactCardSkeleton key={index} />
+          ))}
+        </CarCardGrid>
+      ) : gridCars.length || sponsoredCars.length ? (
+        <>
+          {gridCars.length > 0 && (
+            <>
+              <h2 className="font-display text-base sm:text-lg font-medium text-bone mb-6">
+                {t("results.discoverTitle")}
+              </h2>
 
-                {isUsaPage ? (
-                  <div className="space-y-4 sm:space-y-5">
-                    {gridCars.map((car) => (
-                      <UsaAuctionRow key={car._id} car={car} />
-                    ))}
-                  </div>
-                ) : (
-                  <CarCardGrid dense>
-                    {gridCars.map((car) => (
-                      <CarCard
-                        key={car._id}
-                        car={car}
-                        variant="compact"
-                      />
-                    ))}
-                  </CarCardGrid>
-                )}
-              </>
-            )}
+              {isUsaPage ? (
+                <div className="space-y-4 sm:space-y-5">
+                  {gridCars.map((car) => (
+                    <UsaAuctionRow key={car._id} car={car} />
+                  ))}
+                </div>
+              ) : (
+                <CarCardGrid dense>
+                  {gridCars.map((car) => (
+                    <CarCard key={car._id} car={car} variant="compact" />
+                  ))}
+                </CarCardGrid>
+              )}
+            </>
+          )}
 
-            <InfiniteScrollFooter
-              hasMore={hasMore}
-              loadingMore={loadingMore}
-              loadMoreError={loadMoreError}
-              onRetry={retryLoadMore}
-              sentinelRef={sentinelRef}
-            />
-          </>
-        ) : (
-          <EmptyState
-            icon={<CarFrontIcon className="h-8 w-8" />}
-            title={t("results.noVehiclesAvailable")}
+          <InfiniteScrollFooter
+            hasMore={hasMore}
+            loadingMore={loadingMore}
+            loadMoreError={loadMoreError}
+            onRetry={retryLoadMore}
+            sentinelRef={sentinelRef}
           />
-        )}
+        </>
+      ) : (
+        <EmptyState
+          icon={<CarFrontIcon className="h-8 w-8" />}
+          title={t("results.noVehiclesAvailable")}
+        />
+      )}
     </div>
   );
 }
