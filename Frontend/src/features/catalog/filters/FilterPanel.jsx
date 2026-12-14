@@ -175,6 +175,58 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
         onChange={(event) => update("color", event.target.value)}
       />
 
+      <SearchableSelect
+        label={t("specs.fuelType")}
+        value={values.fuelType}
+        onChange={(fuelType) => update("fuelType", fuelType)}
+        options={(options?.fuelTypes ?? []).map((fuelType) => ({
+          value: fuelType,
+          label: label("fuelType", fuelType),
+        }))}
+        placeholder={optionsLoading ? loadingText : t("filters.anyFuelType")}
+        disabled={optionsLoading}
+      />
+
+      <SearchableSelect
+        label={t("specs.transmission")}
+        value={values.transmission}
+        onChange={(transmission) => update("transmission", transmission)}
+        options={(options?.transmissions ?? []).map((transmission) => ({
+          value: transmission,
+          label: label("transmission", transmission),
+        }))}
+        placeholder={
+          optionsLoading ? loadingText : t("filters.anyTransmission")
+        }
+        disabled={optionsLoading}
+      />
+
+      <SearchableSelect
+        label={t("specs.bodyType")}
+        value={values.bodyType}
+        onChange={(bodyType) => update("bodyType", bodyType)}
+        options={(options?.bodyTypes ?? []).map((bodyType) => ({
+          value: bodyType,
+          label: label("bodyType", bodyType),
+        }))}
+        placeholder={optionsLoading ? loadingText : t("filters.anyBodyType")}
+        disabled={optionsLoading}
+      />
+
+      <SearchableSelect
+        label={t("filters.engineType")}
+        value={values.engineCC}
+        onChange={(engineCC) => update("engineCC", engineCC)}
+        options={(options?.engineCC ?? []).map((engineCC) => ({
+          value: String(engineCC),
+          label: t("specs.engineCc", { value: engineCC }),
+        }))}
+        placeholder={
+          optionsLoading ? loadingText : t("filters.anyEngineType")
+        }
+        disabled={optionsLoading}
+      />
+
       <div className="grid w-full grid-cols-2 gap-3">
         <SearchableSelect
           label={t("filters.minYear")}

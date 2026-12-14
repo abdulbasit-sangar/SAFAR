@@ -67,6 +67,10 @@ const FILTER_KEYS = [
   "color",
   "minYear",
   "maxYear",
+  "fuelType",
+  "transmission",
+  "bodyType",
+  "engineCC",
   "sort",
 ];
 
@@ -81,7 +85,15 @@ const paramsToFilters = (searchParams) => {
   return result;
 };
 
-const DIRECT_LABEL_KEYS = ["brand", "model", "province", "color"];
+const DIRECT_LABEL_KEYS = ["brand", "model", "color"];
+
+// Fixed backend values with a translated label in options.json.
+const OPTION_LABEL_KEYS = [
+  { key: "province", group: "province" },
+  { key: "fuelType", group: "fuelType" },
+  { key: "transmission", group: "transmission" },
+  { key: "bodyType", group: "bodyType" },
+];
 
 // Whole sentences per case (not "prefix + fragment") so each language can
 // order the words naturally. Keys live in catalog.json under chips.*
@@ -108,14 +120,30 @@ const buildActiveChips = (filters, t, label) => {
     if (filters[key]) {
       chips.push({
         id: key,
-        // Only the province is a fixed backend value with a translation;
-        // brand/model/color stay as selected or typed.
-        label:
-          key === "province" ? label("province", filters[key]) : filters[key],
+        // Brand/model/color stay as selected or typed.
+        label: filters[key],
         keys: [key],
       });
     }
   });
+
+  OPTION_LABEL_KEYS.forEach(({ key, group }) => {
+    if (filters[key]) {
+      chips.push({
+        id: key,
+        label: label(group, filters[key]),
+        keys: [key],
+      });
+    }
+  });
+
+  if (filters.engineCC) {
+    chips.push({
+      id: "engineCC",
+      label: t("chips.engineCc", { value: filters.engineCC }),
+      keys: ["engineCC"],
+    });
+  }
 
   RANGE_KEY_GROUPS.forEach(({ minKey, maxKey, chip }) => {
     const min = filters[minKey];
@@ -145,38 +173,55 @@ export default function FilterResultsPage({
 
   const sort = searchParams.get("sort") || defaultSort;
 
-  // Inline category filters (Brand / Model / Year, category pages only).
+  // Inline filters (Brand / Model / Year / Fuel Type / Transmission /
+  // Body Type / Engine Type, on All Cars and every category page).
   // Picked values wait in `pendingFilters` until Search is clicked, so the
   // fields keep showing what the user chose. The applied values live in the
-  // URL (?brand=&model=&minYear=&maxYear=), exactly like the All Cars
-  // filters, so sort changes, refreshes and shared links keep them. The
-  // single Year is stored as minYear == maxYear, which the backend reads
-  // as one exact year ($gte and $lte the same value).
-  const [pendingFilters, setPendingFilters] = useState(() => ({
-    brand: searchParams.get("brand") || "",
-    model: searchParams.get("model") || "",
-    year: searchParams.get("minYear") || "",
-  }));
+  // URL (?brand=&model=&minYear=&maxYear=&fuelType=&transmission=
+  // &bodyType=&engineCC=), so sort changes, refreshes and shared links
+  // keep them. The single Year is stored as minYear == maxYear, which the
+  // backend reads as one exact year ($gte and $lte the same value). A
+  // min/max year range applied from the All Cars filter panel is left
+  // untouched by an inline Search that did not edit the Year field.
+  // "Engine Type" filters on engineCC: that is the engine value every
+  // ordinary listing carries (engineType is USA-Auction-only free text).
+  const pendingFromParams = () => {
+    const minYear = searchParams.get("minYear") || "";
+    const maxYear = searchParams.get("maxYear") || "";
+    return {
+      brand: searchParams.get("brand") || "",
+      model: searchParams.get("model") || "",
+      year: minYear && minYear === maxYear ? minYear : "",
+      fuelType: searchParams.get("fuelType") || "",
+      transmission: searchParams.get("transmission") || "",
+      bodyType: searchParams.get("bodyType") || "",
+      engineCC: searchParams.get("engineCC") || "",
+    };
+  };
+  const [pendingFilters, setPendingFilters] = useState(pendingFromParams);
   const justAppliedRef = useRef(false);
+  const yearEditedRef = useRef(false);
 
-  // A back/forward navigation that changes the applied brand/model/year
-  // re-syncs the fields. A sort change does not touch this key, so
-  // unsearched picks survive changing the sort.
+  // A back/forward navigation (or a panel apply / chip removal) that
+  // changes the applied inline values re-syncs the fields. A sort change
+  // does not touch this key, so unsearched picks survive changing the sort.
   const appliedKey = JSON.stringify([
     searchParams.get("brand") || "",
     searchParams.get("model") || "",
     searchParams.get("minYear") || "",
+    searchParams.get("maxYear") || "",
+    searchParams.get("fuelType") || "",
+    searchParams.get("transmission") || "",
+    searchParams.get("bodyType") || "",
+    searchParams.get("engineCC") || "",
   ]);
   useEffect(() => {
     if (justAppliedRef.current) {
       justAppliedRef.current = false;
       return;
     }
-    setPendingFilters({
-      brand: searchParams.get("brand") || "",
-      model: searchParams.get("model") || "",
-      year: searchParams.get("minYear") || "",
-    });
+    yearEditedRef.current = false;
+    setPendingFilters(pendingFromParams());
     // `appliedKey` is the only dependency that matters here; a searchParams
     // change for sort alone must not reset the fields.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -200,11 +245,41 @@ export default function FilterResultsPage({
     value: String(year),
     label: String(year),
   }));
+  const fuelTypeOptions = (carOptions?.fuelTypes ?? []).map((fuelType) => ({
+    value: fuelType,
+    label: label("fuelType", fuelType),
+  }));
+  const transmissionOptions = (carOptions?.transmissions ?? []).map(
+    (transmission) => ({
+      value: transmission,
+      label: label("transmission", transmission),
+    }),
+  );
+  const bodyTypeOptions = (carOptions?.bodyTypes ?? []).map((bodyType) => ({
+    value: bodyType,
+    label: label("bodyType", bodyType),
+  }));
+  const engineTypeOptions = (carOptions?.engineCC ?? []).map((engineCC) => ({
+    value: String(engineCC),
+    label: t("specs.engineCc", { value: engineCC }),
+  }));
+
+  const inlinePlaceholder = (anyKey) =>
+    carOptionsLoading
+      ? t("select.loading", { ns: "common" })
+      : carOptionsError
+        ? t("filters.optionsUnavailable")
+        : t(anyKey);
 
   const updatePendingBrand = (brand) =>
     setPendingFilters((previous) => ({ ...previous, brand, model: "" }));
 
-  const applyCategoryFilters = (values) => {
+  const updatePending = (key, value) => {
+    if (key === "year") yearEditedRef.current = true;
+    setPendingFilters((previous) => ({ ...previous, [key]: value }));
+  };
+
+  const applyInlineFilters = (values) => {
     const params = new URLSearchParams(searchParams);
     if (values.brand) params.set("brand", values.brand);
     else params.delete("brand");
@@ -213,27 +288,35 @@ export default function FilterResultsPage({
     if (values.year) {
       params.set("minYear", values.year);
       params.set("maxYear", values.year);
-    } else {
+    } else if (yearEditedRef.current) {
       params.delete("minYear");
       params.delete("maxYear");
     }
+    // Year untouched and empty: keep any min/max range already in the URL
+    // (applied from the All Cars filter panel) exactly as it is.
+    ["fuelType", "transmission", "bodyType", "engineCC"].forEach((key) => {
+      if (values[key]) params.set(key, values[key]);
+      else params.delete(key);
+    });
     params.delete("page");
+    yearEditedRef.current = false;
     justAppliedRef.current = true;
     setSearchParams(params);
     window.scrollTo({ top: 0 });
   };
 
-  const handleCategorySearch = () => applyCategoryFilters(pendingFilters);
+  const handleInlineSearch = () => applyInlineFilters(pendingFilters);
 
   // The × in a field removes that filter at once: clear the field (and the
   // model when the brand goes — a model belongs to its brand), then search
   // with the rest, so the fields always show exactly what the list is
   // filtered by afterwards.
-  const clearCategoryField = (key) => {
+  const clearInlineField = (key) => {
+    if (key === "year") yearEditedRef.current = true;
     const cleared = { ...pendingFilters, [key]: "" };
     if (key === "brand") cleared.model = "";
     setPendingFilters(cleared);
-    applyCategoryFilters(cleared);
+    applyInlineFilters(cleared);
   };
 
   const filters = useMemo(
@@ -246,6 +329,10 @@ export default function FilterResultsPage({
             model: searchParams.get("model") || "",
             minYear: searchParams.get("minYear") || "",
             maxYear: searchParams.get("maxYear") || "",
+            fuelType: searchParams.get("fuelType") || "",
+            transmission: searchParams.get("transmission") || "",
+            bodyType: searchParams.get("bodyType") || "",
+            engineCC: searchParams.get("engineCC") || "",
             sort,
           }
         : paramsToFilters(searchParams),
@@ -263,26 +350,30 @@ export default function FilterResultsPage({
 
   // The router still passes an English fixedTitle; the shown title is looked
   // up by the category value and falls back to that English title.
-  const categoryTitle = fixedProvince
-    ? t(`categories.${optionKey(fixedProvince)}`, { defaultValue: fixedTitle })
-    : "";
+const categoryTitle = fixedProvince
+  ? t(`categories.${optionKey(fixedProvince)}`, { defaultValue: fixedTitle })
+  : t("categories.allCars", { defaultValue: "All Cars" });
 
-  // One banner per category page: same size, layout and overlay everywhere,
-  // only the photo and the subtitle change. The photos are the site's own
-  // Frontend/public/Images files, so this patch stays text-only and the
-  // images load exactly like the hero and About photos already do.
-  const CATEGORY_BANNERS = {
-    afghanistan: "/Images/Banner AFG Imported.jpg",
-    dubai: "/Images/Banner Dubai.jpg",
-    from_america_to_herat: "/Images/Banner From America to herat.jpg",
-    from_dubai_to_herat: "/Images/Banner From Dubai to herat.jpg",
-    usa_auction_cars: "/Images/Banner USA auction car.jpg",
-  };
-  const categoryKey = fixedProvince ? optionKey(fixedProvince) : "";
-  const categoryBanner = CATEGORY_BANNERS[categoryKey] || "/Images/Pic4.jpg";
-  const categorySubtitle = fixedProvince
-    ? t(`categoryDescriptions.${categoryKey}`, { defaultValue: "" })
-    : "";
+// One banner per category page: same size, layout and overlay everywhere,
+// only the photo and the subtitle change. The photos are the site's own
+// Frontend/public/Images files, so this patch stays text-only and the
+// images load exactly like the hero and About photos already do.
+const CATEGORY_BANNERS = {
+  all_cars: "/Images/Banner All Cars.jpg",
+  afghanistan: "/Images/Banner AFG Imported.jpg",
+  dubai: "/Images/Banner Dubai.jpg",
+  from_america_to_herat: "/Images/Banner From America to herat.jpg",
+  from_dubai_to_herat: "/Images/Banner From Dubai to herat.jpg",
+  usa_auction_cars: "/Images/Banner USA auction car.jpg",
+};
+const categoryKey = fixedProvince ? optionKey(fixedProvince) : "all_cars";
+const categoryBanner = CATEGORY_BANNERS[categoryKey] || "/Images/Pic4.jpg";
+const categorySubtitle = fixedProvince
+  ? t(`categoryDescriptions.${categoryKey}`, { defaultValue: "" })
+  : t("categoryDescriptions.allCars", {
+      defaultValue:
+        "Browse every vehicle listed on Safar — all makes, all provinces, in one place.",
+    });
 
   const showSponsored = activeCount === 0;
 
@@ -410,7 +501,7 @@ export default function FilterResultsPage({
   return (
     <div className="container-listing py-10 sm:py-14">
       <div className="relative z-10 mb-8 pt-16 sm:pt-20">
-        {fixedProvince && (
+        {categoryTitle && (
           <section
             aria-labelledby="category-title"
             className="relative h-44 overflow-hidden rounded-2xl shadow-card sm:h-52 lg:h-60"
@@ -448,109 +539,151 @@ export default function FilterResultsPage({
         <div
           className={
             fixedProvince
-              ? "relative z-10 -mt-7 mx-3 flex flex-wrap items-center gap-2 rounded-lg border border-card bg-card px-3 py-2 shadow-lg sm:-mt-8 sm:mx-6 sm:gap-2.5 sm:px-4"
-              : "flex w-full items-center justify-end gap-2.5 rounded-lg border border-card bg-card px-3 py-2 shadow-sm sm:gap-3 sm:px-4"
+              ? "relative z-10 -mt-7 mx-3 flex flex-wrap items-center gap-2 rounded-lg border border-card bg-card px-3 py-2 shadow-lg sm:-mt-8 sm:mx-6 sm:gap-2.5 sm:px-4 lg:flex-nowrap"
+              : "flex w-full flex-wrap items-center gap-2 rounded-lg border border-card bg-card px-3 py-2 shadow-sm sm:gap-2.5 sm:px-4 lg:flex-nowrap"
           }
         >
-          {fixedProvince && (
-            <>
-              <div className="w-full sm:min-w-36 sm:flex-1">
-                <SearchableSelect
-                  id="category-brand"
-                  label={t("filters.brand")}
-                  labelClassName="sr-only"
-                  value={pendingFilters.brand}
-                  onChange={updatePendingBrand}
-                  onClear={() => clearCategoryField("brand")}
-                  showClearButton
-                  compact
-                  options={brandOptions}
-                  placeholder={
-                    carOptionsLoading
-                      ? t("select.loading", { ns: "common" })
-                      : carOptionsError
-                        ? t("filters.optionsUnavailable")
-                        : t("filters.anyBrand")
-                  }
-                  disabled={carOptionsLoading || !!carOptionsError}
-                />
-              </div>
+          {/* One row, left to right, equal-width fields (lg and up; the
+              fields wrap below that so they stay usable on small screens):
+              Brand → Model → Year → Fuel Type → Transmission → Body Type
+              → Engine Type → Search, then Filters (All Cars) and Sort. */}
+          <div className="w-full sm:min-w-36 sm:flex-1 lg:min-w-0">
+            <SearchableSelect
+              id="inline-brand"
+              label={t("filters.brand")}
+              labelClassName="sr-only"
+              value={pendingFilters.brand}
+              onChange={updatePendingBrand}
+              onClear={() => clearInlineField("brand")}
+              showClearButton
+              compact
+              options={brandOptions}
+              placeholder={inlinePlaceholder("filters.anyBrand")}
+              disabled={carOptionsLoading || !!carOptionsError}
+            />
+          </div>
 
-              <div className="w-full sm:min-w-36 sm:flex-1">
-                <SearchableSelect
-                  id="category-model"
-                  label={t("filters.model")}
-                  labelClassName="sr-only"
-                  value={pendingFilters.model}
-                  onChange={(model) =>
-                    setPendingFilters((previous) => ({ ...previous, model }))
-                  }
-                  onClear={() => clearCategoryField("model")}
-                  showClearButton
-                  compact
-                  options={modelOptions}
-                  placeholder={
-                    carOptionsLoading
-                      ? t("select.loading", { ns: "common" })
-                      : carOptionsError
-                        ? t("filters.optionsUnavailable")
-                        : t("filters.anyModel")
-                  }
-                  disabled={
-                    !pendingFilters.brand ||
-                    carOptionsLoading ||
-                    !!carOptionsError
-                  }
-                  disabledLabel={
-                    carOptionsError
-                      ? t("filters.optionsUnavailable")
-                      : pendingFilters.brand
-                        ? undefined
-                        : t("filters.selectBrandFirst")
-                  }
-                />
-              </div>
+          <div className="w-full sm:min-w-36 sm:flex-1 lg:min-w-0">
+            <SearchableSelect
+              id="inline-model"
+              label={t("filters.model")}
+              labelClassName="sr-only"
+              value={pendingFilters.model}
+              onChange={(model) => updatePending("model", model)}
+              onClear={() => clearInlineField("model")}
+              showClearButton
+              compact
+              options={modelOptions}
+              placeholder={inlinePlaceholder("filters.anyModel")}
+              disabled={
+                !pendingFilters.brand ||
+                carOptionsLoading ||
+                !!carOptionsError
+              }
+              disabledLabel={
+                carOptionsError
+                  ? t("filters.optionsUnavailable")
+                  : pendingFilters.brand
+                    ? undefined
+                    : t("filters.selectBrandFirst")
+              }
+            />
+          </div>
 
-              <div className="w-full sm:min-w-36 sm:flex-1">
-                <SearchableSelect
-                  id="category-year"
-                  label={t("specs.year")}
-                  labelClassName="sr-only"
-                  value={pendingFilters.year}
-                  onChange={(year) =>
-                    setPendingFilters((previous) => ({ ...previous, year }))
-                  }
-                  onClear={() => clearCategoryField("year")}
-                  showClearButton
-                  compact
-                  options={yearOptions}
-                  placeholder={
-                    carOptionsLoading
-                      ? t("select.loading", { ns: "common" })
-                      : carOptionsError
-                        ? t("filters.optionsUnavailable")
-                        : t("filters.anyYear")
-                  }
-                  disabled={carOptionsLoading || !!carOptionsError}
-                />
-              </div>
+          <div className="w-full sm:min-w-36 sm:flex-1 lg:min-w-0">
+            <SearchableSelect
+              id="inline-year"
+              label={t("specs.year")}
+              labelClassName="sr-only"
+              value={pendingFilters.year}
+              onChange={(value) => updatePending("year", value)}
+              onClear={() => clearInlineField("year")}
+              showClearButton
+              compact
+              options={yearOptions}
+              placeholder={inlinePlaceholder("filters.anyYear")}
+              disabled={carOptionsLoading || !!carOptionsError}
+            />
+          </div>
 
-              <button
-                type="button"
-                onClick={handleCategorySearch}
-                className="ms-auto inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-5 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:gap-2 sm:text-sm"
-              >
-                <SearchIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
-                <span>{t("select.search", { ns: "common" })}</span>
-              </button>
-            </>
-          )}
+          <div className="w-full sm:min-w-36 sm:flex-1 lg:min-w-0">
+            <SearchableSelect
+              id="inline-fuel-type"
+              label={t("specs.fuelType")}
+              labelClassName="sr-only"
+              value={pendingFilters.fuelType}
+              onChange={(value) => updatePending("fuelType", value)}
+              onClear={() => clearInlineField("fuelType")}
+              showClearButton
+              compact
+              options={fuelTypeOptions}
+              placeholder={inlinePlaceholder("filters.anyFuelType")}
+              disabled={carOptionsLoading || !!carOptionsError}
+            />
+          </div>
+
+          <div className="w-full sm:min-w-36 sm:flex-1 lg:min-w-0">
+            <SearchableSelect
+              id="inline-transmission"
+              label={t("specs.transmission")}
+              labelClassName="sr-only"
+              value={pendingFilters.transmission}
+              onChange={(value) => updatePending("transmission", value)}
+              onClear={() => clearInlineField("transmission")}
+              showClearButton
+              compact
+              options={transmissionOptions}
+              placeholder={inlinePlaceholder("filters.anyTransmission")}
+              disabled={carOptionsLoading || !!carOptionsError}
+            />
+          </div>
+
+          <div className="w-full sm:min-w-36 sm:flex-1 lg:min-w-0">
+            <SearchableSelect
+              id="inline-body-type"
+              label={t("specs.bodyType")}
+              labelClassName="sr-only"
+              value={pendingFilters.bodyType}
+              onChange={(value) => updatePending("bodyType", value)}
+              onClear={() => clearInlineField("bodyType")}
+              showClearButton
+              compact
+              options={bodyTypeOptions}
+              placeholder={inlinePlaceholder("filters.anyBodyType")}
+              disabled={carOptionsLoading || !!carOptionsError}
+            />
+          </div>
+
+          <div className="w-full sm:min-w-36 sm:flex-1 lg:min-w-0">
+            <SearchableSelect
+              id="inline-engine-type"
+              label={t("filters.engineType")}
+              labelClassName="sr-only"
+              value={pendingFilters.engineCC}
+              onChange={(value) => updatePending("engineCC", value)}
+              onClear={() => clearInlineField("engineCC")}
+              showClearButton
+              compact
+              options={engineTypeOptions}
+              placeholder={inlinePlaceholder("filters.anyEngineType")}
+              disabled={carOptionsLoading || !!carOptionsError}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleInlineSearch}
+            className="ms-auto inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-5 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:gap-2 sm:text-sm"
+          >
+            <SearchIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
+            <span>{t("select.search", { ns: "common" })}</span>
+          </button>
 
           {!fixedProvince && (
             <button
               type="button"
               onClick={() => setMobilePanelOpen(true)}
-              className="inline-flex h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:h-12 sm:min-w-[120px] sm:gap-2 sm:px-5 sm:text-sm"
+              className="inline-flex h-12 min-w-[104px] shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-4 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[120px] sm:gap-2 sm:px-5 sm:text-sm"
             >
               <FilterIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
               <span>
@@ -581,11 +714,7 @@ export default function FilterResultsPage({
 
             <button
               type="button"
-              className={
-                fixedProvince
-                  ? "inline-flex h-12 min-w-[104px] items-center justify-center gap-1.5 rounded-md border border-card bg-white/70 px-4 text-xs font-semibold text-bone shadow-sm backdrop-blur-md transition-all duration-200 hover:border-brass hover:text-brass-dark peer-focus-visible:ring-2 peer-focus-visible:ring-brass/40 sm:min-w-[120px] sm:gap-2 sm:px-5 sm:text-sm"
-                  : "inline-flex h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-lg border border-card bg-white/70 px-4 text-xs font-semibold text-bone shadow-sm backdrop-blur-md transition-all duration-200 hover:border-brass hover:text-brass-dark peer-focus-visible:ring-2 peer-focus-visible:ring-brass/40 sm:h-12 sm:min-w-[120px] sm:gap-2 sm:px-5 sm:text-sm"
-              }
+              className="inline-flex h-12 min-w-[104px] items-center justify-center gap-1.5 rounded-md border border-card bg-white/70 px-4 text-xs font-semibold text-bone shadow-sm backdrop-blur-md transition-all duration-200 hover:border-brass hover:text-brass-dark peer-focus-visible:ring-2 peer-focus-visible:ring-brass/40 sm:min-w-[120px] sm:gap-2 sm:px-5 sm:text-sm"
             >
               <span>{t("results.sortButton")}</span>
               <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-icon-accent sm:h-4 sm:w-4" />
