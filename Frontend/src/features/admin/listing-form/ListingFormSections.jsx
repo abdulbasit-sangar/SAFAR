@@ -25,6 +25,73 @@ const TITLE_TYPE_OPTIONS = ["clean", "salvage", "rebuilt", "junk", "parts_only"]
 // labels translated (options: auctionProvider.* via useOptionLabel).
 const AUCTION_PROVIDER_OPTIONS = ["copart", "iaai", "other"];
 
+// Car colours for the Create Listing dropdown — the standardized English
+// value is stored on the listing exactly as listed, whatever language the
+// admin is using; only the label is translated (options: color.* via
+// useOptionLabel, same pattern as TITLE_TYPE_OPTIONS above).
+const CAR_COLOR_OPTIONS = [
+  "White",
+  "Black",
+  "Silver",
+  "Gray",
+  "Red",
+  "Blue",
+  "Green",
+  "Yellow",
+  "Orange",
+  "Brown",
+  "Gold",
+  "Beige",
+  "Bronze",
+  "Purple",
+  "Pink",
+  "Maroon",
+  "Champagne",
+  "Cream",
+  "Turquoise",
+  "Teal",
+  "Pearl White",
+  "Metallic White",
+  "Ivory",
+  "Off-White",
+  "Matte Black",
+  "Metallic Black",
+  "Midnight Blue",
+  "Navy Blue",
+  "Sky Blue",
+  "Light Blue",
+  "Dark Blue",
+  "Royal Blue",
+  "Metallic Blue",
+  "Pearl Blue",
+  "Charcoal Gray",
+  "Gunmetal Gray",
+  "Graphite Gray",
+  "Dark Gray",
+  "Light Gray",
+  "Metallic Gray",
+  "Pearl Gray",
+  "Ash Gray",
+  "Burgundy",
+  "Wine Red",
+  "Dark Red",
+  "Metallic Red",
+  "Pearl Red",
+  "Olive Green",
+  "Dark Green",
+  "Forest Green",
+  "Metallic Green",
+  "Lime Green",
+  "Sand",
+  "Tan",
+  "Copper",
+  "Rose Gold",
+  "Silver Metallic",
+  "Titanium",
+  "Pewter",
+  "Multicolor",
+];
+
 /**
  * ListingFormSections — every vehicle-detail field of a listing (location
  * first, then core, specs, features, seller). Shared by Create Listing and
@@ -46,6 +113,10 @@ export const ListingFormSections = ({
   options,
   optionsLoading,
   onPriceManualEdit,
+  // Create Listing only: render Color as a dropdown of the 60 standard
+  // colours. Edit Listing does not pass this, so its Color field stays
+  // the free-text input it has always been.
+  colorAsDropdown = false,
 }) => {
   const { t } = useTranslation("admin");
   const label = useOptionLabel();
@@ -479,6 +550,25 @@ export const ListingFormSections = ({
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
+            {colorAsDropdown ? (
+            <Select
+              label={
+                isUsa
+                  ? t("create.fields.exteriorColor")
+                  : t("create.fields.color")
+              }
+              value={form.color}
+              onChange={updateField("color")}
+            >
+              <option value="">{t("create.select.color")}</option>
+
+              {CAR_COLOR_OPTIONS.map((v) => (
+                <option key={v} value={v}>
+                  {label("color", v)}
+                </option>
+              ))}
+            </Select>
+            ) : (
             <Input
               label={
                 isUsa
@@ -489,6 +579,7 @@ export const ListingFormSections = ({
               value={form.color}
               onChange={updateField("color")}
             />
+            )}
 
             {/* Imported Date is hidden for USA Auction Cars. */}
             {!isUsa && (

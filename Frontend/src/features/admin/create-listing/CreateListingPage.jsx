@@ -333,6 +333,7 @@ export default function CreateListingPage() {
           options={options}
           optionsLoading={optionsLoading}
           onPriceManualEdit={() => setPriceTouched(true)}
+          colorAsDropdown
         />
 
         {/* ==================== IMAGES ==================== */}
