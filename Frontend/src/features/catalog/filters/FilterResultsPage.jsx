@@ -272,11 +272,11 @@ export default function FilterResultsPage({
   // Frontend/public/Images files, so this patch stays text-only and the
   // images load exactly like the hero and About photos already do.
   const CATEGORY_BANNERS = {
-    afghanistan: "/Images/Pic4.jpg",
+    afghanistan: "/Images/Banner AFG Imported.jpg",
     dubai: "/Images/Banner Dubai.jpg",
-    from_america_to_herat: "/Images/Pic5.jpg",
-    from_dubai_to_herat: "/Images/Pic6.jpg",
-    usa_auction_cars: "/Images/Slide3.jpg",
+    from_america_to_herat: "/Images/Banner From America to herat.jpg",
+    from_dubai_to_herat: "/Images/Banner From Dubai to herat.jpg",
+    usa_auction_cars: "/Images/Banner USA auction car.jpg",
   };
   const categoryKey = fixedProvince ? optionKey(fixedProvince) : "";
   const categoryBanner = CATEGORY_BANNERS[categoryKey] || "/Images/Pic4.jpg";
