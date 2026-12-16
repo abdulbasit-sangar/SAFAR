@@ -7,15 +7,15 @@
   },
 
   "search": {
-    "brand": "Brand",
+    "brand": "Make",
     "year": "Year",
     "location": "Location",
     "model": "Model",
-    "anyBrand": "Any brand",
+    "anyBrand": "Any make",
     "anyYear": "Any year",
     "anyProvince": "Any province",
     "anyModel": "Any model",
-    "selectBrandFirst": "Select brand first",
+    "selectBrandFirst": "Select make first",
     "submit": "Search Cars",
     "title": "Find Your Dream Car",
     "sectionLabel": "Find your vehicle"

@@ -24,6 +24,7 @@ export const FORM_KEYS = [
   "transmission",
   "condition",
   "engineCC",
+  "cylinders",
   "color",
   "vin",
   "sellerPhone",

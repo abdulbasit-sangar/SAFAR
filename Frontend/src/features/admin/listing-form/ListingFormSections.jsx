@@ -3,7 +3,11 @@ import { useOptionLabel } from "../../../i18n/optionLabels.js";
 import { Input, Select, Textarea } from "../../../shared/components/Input.jsx";
 import { FeaturesSelector } from "../../../shared/components/FeaturesSelector.jsx";
 import { SearchableSelect } from "../../../shared/components/SearchableSelect.jsx";
-import { LOCATION_USA_AUCTION } from "../../../shared/constants/locations.js";
+import {
+  LOCATION_DUBAI,
+  LOCATION_USA_AUCTION,
+} from "../../../shared/constants/locations.js";
+import { CAR_COLOR_OPTIONS } from "../../../shared/constants/carColors.js";
 import {
   formatSaleTime,
   kabulWallTimeToUtcIso,
@@ -25,71 +29,23 @@ const TITLE_TYPE_OPTIONS = ["clean", "salvage", "rebuilt", "junk", "parts_only"]
 // labels translated (options: auctionProvider.* via useOptionLabel).
 const AUCTION_PROVIDER_OPTIONS = ["copart", "iaai", "other"];
 
-// Car colours for the Create Listing dropdown — the standardized English
-// value is stored on the listing exactly as listed, whatever language the
-// admin is using; only the label is translated (options: color.* via
-// useOptionLabel, same pattern as TITLE_TYPE_OPTIONS above).
-const CAR_COLOR_OPTIONS = [
-  "White",
-  "Black",
-  "Silver",
-  "Gray",
-  "Red",
-  "Blue",
-  "Green",
-  "Yellow",
-  "Orange",
-  "Brown",
-  "Gold",
-  "Beige",
-  "Bronze",
-  "Purple",
-  "Pink",
-  "Maroon",
-  "Champagne",
-  "Cream",
-  "Turquoise",
-  "Teal",
-  "Pearl White",
-  "Metallic White",
-  "Ivory",
-  "Off-White",
-  "Matte Black",
-  "Metallic Black",
-  "Midnight Blue",
-  "Navy Blue",
-  "Sky Blue",
-  "Light Blue",
-  "Dark Blue",
-  "Royal Blue",
-  "Metallic Blue",
-  "Pearl Blue",
-  "Charcoal Gray",
-  "Gunmetal Gray",
-  "Graphite Gray",
-  "Dark Gray",
-  "Light Gray",
-  "Metallic Gray",
-  "Pearl Gray",
-  "Ash Gray",
-  "Burgundy",
-  "Wine Red",
-  "Dark Red",
-  "Metallic Red",
-  "Pearl Red",
-  "Olive Green",
-  "Dark Green",
-  "Forest Green",
-  "Metallic Green",
-  "Lime Green",
-  "Sand",
-  "Tan",
-  "Copper",
-  "Rose Gold",
-  "Silver Metallic",
-  "Titanium",
-  "Pewter",
-  "Multicolor",
+// Engine cylinder counts offered in Specifications. Stored as a number
+// (Backend/src/models/car.model.js `cylinders`); the dropdown shows the
+// count itself, so no translated labels are needed.
+const CYLINDER_OPTIONS = ["2", "3", "4", "5", "6", "8", "10", "12"];
+
+// City choices when the Location is Dubai (the seven emirates). The English
+// value is stored in `city` exactly as listed; only the label is translated
+// (options: city.* via useOptionLabel). Every other location keeps the
+// free-text City input.
+const UAE_CITY_OPTIONS = [
+  "Dubai",
+  "Abu Dhabi",
+  "Sharjah",
+  "Ajman",
+  "Umm Al Quwain",
+  "Ras Al Khaimah",
+  "Fujairah",
 ];
 
 /**
@@ -134,6 +90,25 @@ export const ListingFormSections = ({
       ...prev,
       [key]: undefined,
     }));
+  };
+
+  // Changing Location to or from Dubai swaps the City field between the
+  // emirate dropdown and the free-text input, so a city picked/typed for
+  // the other kind of location is cleared instead of being saved as-is.
+  const updateLocation = (e) => {
+    const province = e.target.value;
+    setForm((prev) => ({
+      ...prev,
+      province,
+      city:
+        province === LOCATION_DUBAI || prev.province === LOCATION_DUBAI
+          ? UAE_CITY_OPTIONS.includes(prev.city) &&
+            province === LOCATION_DUBAI
+            ? prev.city
+            : ""
+          : prev.city,
+    }));
+    setFieldErrors((prev) => ({ ...prev, province: undefined }));
   };
 
   const updatePrice = (e) => {
@@ -224,7 +199,7 @@ export const ListingFormSections = ({
               label={t("create.fields.location")}
               required
               value={form.province}
-              onChange={updateField("province")}
+              onChange={updateLocation}
               error={fieldErrors.province}
               disabled={optionsLoading}
             >
@@ -255,12 +230,27 @@ export const ListingFormSections = ({
               </optgroup>
             </Select>
 
+            {form.province === LOCATION_DUBAI ? (
+            <Select
+              label={t("create.fields.city")}
+              value={form.city}
+              onChange={updateField("city")}
+            >
+              <option value="">{t("create.select.city")}</option>
+              {UAE_CITY_OPTIONS.map((v) => (
+                <option key={v} value={v}>
+                  {label("city", v)}
+                </option>
+              ))}
+            </Select>
+            ) : (
             <Input
               label={t("create.fields.city")}
               placeholder={t("create.fields.cityPlaceholder")}
               value={form.city}
               onChange={updateField("city")}
             />
+            )}
           </div>
         </section>
 
@@ -283,7 +273,7 @@ export const ListingFormSections = ({
           />
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {/* BRAND DROPDOWN */}
+            {/* MAKE DROPDOWN (stored in the `brand` field) */}
             <Select
               label={t("create.fields.brand")}
               required
@@ -423,8 +413,10 @@ export const ListingFormSections = ({
             </Select>
           </div>
 
-          {/* ENGINE — USA cars use a free-text engine type (e.g. "2.5L 4");
-              normal cars keep the engine-size dropdown. */}
+          {/* ENGINE + CYLINDERS — USA cars use a free-text engine type
+              (e.g. "2.5L 4"); normal cars keep the engine-size dropdown.
+              Cylinders is the same dropdown for every location. */}
+          <div className="grid sm:grid-cols-2 gap-4">
           {isUsa ? (
             <Input
               label={t("create.fields.engineType")}
@@ -454,6 +446,21 @@ export const ListingFormSections = ({
             ))}
           </Select>
           )}
+
+          <Select
+            label={t("create.fields.cylinders")}
+            value={form.cylinders ?? ""}
+            onChange={updateField("cylinders")}
+            error={fieldErrors.cylinders}
+          >
+            <option value="">{t("create.select.cylinders")}</option>
+            {CYLINDER_OPTIONS.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </Select>
+          </div>
 
           {/* TITLE TYPE + INTERIOR COLOR (USA only) — moved here from
               Auction Information so the Specifications section holds every

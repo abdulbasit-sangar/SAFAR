@@ -533,7 +533,7 @@ export const filterCarsService = async (query = {}) => {
   if (condition) filter.condition = condition;
   if (color)
     filter.color = new RegExp(
-      color.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      `^${color.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
       "i",
     );
 
@@ -764,6 +764,7 @@ const EDITABLE_CAR_FIELDS = [
   "transmission",
   "condition",
   "engineCC",
+  "cylinders",
   "color",
   "vin",
   "sellerPhone",
@@ -790,6 +791,7 @@ const CLEARABLE_CAR_FIELDS = new Set([
   "bodyType",
   "transmission",
   "engineCC",
+  "cylinders",
   "color",
   "vin",
   "sellerPhone",

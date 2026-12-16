@@ -222,5 +222,14 @@
     "titanium": "تیتانیومی",
     "pewter": "خاکستری قلع‌اندود",
     "multicolor": "چندرنگ"
+  },
+  "city": {
+    "dubai": "دبی",
+    "abu_dhabi": "ابوظبی",
+    "sharjah": "شارجه",
+    "ajman": "عجمان",
+    "umm_al_quwain": "ام‌القوین",
+    "ras_al_khaimah": "راس‌الخیمه",
+    "fujairah": "فجیره"
   }
 }

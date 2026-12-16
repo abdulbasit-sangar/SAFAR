@@ -63,6 +63,7 @@ const fields = {
   transmission: Joi.string().valid(...Object.values(TRANSMISSION)),
   condition: Joi.string().valid(...Object.values(CONDITION)),
   engineCC: Joi.number().min(0),
+  cylinders: Joi.number().integer().min(1).max(16),
   color: Joi.string().trim(),
   // VIN — optional; when present must look like a real VIN. Uppercased to
   // match the Mongoose schema's storage format (case-insensitive input).
@@ -199,6 +200,7 @@ const createCarSchema = Joi.object({
   transmission: fields.transmission.optional(),
   condition: fields.condition.optional(),
   engineCC: fields.engineCC.optional(),
+  cylinders: fields.cylinders.optional(),
   color: fields.color.optional(),
   vin: fields.vin.optional(),
   sellerPhone: fields.sellerPhone.optional(),
@@ -241,6 +243,7 @@ const updateCarSchema = Joi.object({
   transmission: clearable(fields.transmission).optional(),
   condition: fields.condition.optional(),
   engineCC: clearable(fields.engineCC).optional(),
+  cylinders: clearable(fields.cylinders).optional(),
   color: clearable(fields.color).optional(),
   vin: fields.vin.optional(),
   sellerPhone: fields.sellerPhone.optional(),

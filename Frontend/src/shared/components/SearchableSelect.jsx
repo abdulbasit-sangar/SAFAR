@@ -23,7 +23,8 @@ export const SearchableSelect = ({
   required = false,
   error,
   // Inline-row use (category filter row): `compact` uses the minimal
-  // rounded-md trigger instead of rounded-xl; `showClearButton` renders a
+  // rounded-md, h-11 trigger instead of rounded-xl h-12; `showClearButton`
+  // renders a
   // small × inside the field when a value is selected, calling `onClear`
   // when given (otherwise it clears via onChange("")). Both are opt-in —
   // every existing use renders exactly as before.
@@ -167,10 +168,10 @@ export const SearchableSelect = ({
             <button
               {...triggerCommonProps}
               className={clsx(
-                "w-full h-12 px-3.5 flex items-center justify-between gap-2 bg-white/70 border border-card",
+                "w-full px-3.5 flex items-center justify-between gap-2 bg-white/70 border border-card",
                 compact
-                  ? "rounded-md text-sm transition-colors backdrop-blur-sm"
-                  : "rounded-xl text-sm transition-colors backdrop-blur-sm",
+                  ? "h-11 rounded-md text-sm transition-colors backdrop-blur-sm"
+                  : "h-12 rounded-xl text-sm transition-colors backdrop-blur-sm",
                 "focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20 focus:bg-white",
                 disabled
                   ? "cursor-not-allowed opacity-70"

@@ -172,6 +172,14 @@ const carSchema = new mongoose.Schema(
       min: [0, "Engine CC cannot be negative"],
     },
 
+    // Engine cylinder count (e.g. 4, 6, 8) — chosen from a dropdown in the
+    // admin listing form; optional, older listings simply have none.
+    cylinders: {
+      type: Number,
+      min: 1,
+      max: 16,
+    },
+
     color: {
       type: String,
       trim: true,

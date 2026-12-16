@@ -75,7 +75,7 @@
     "noMatchesDescription": "چیزی با “{{keyword}}” مطابقت نکرد. برند، مدل یا ولایت دیگری را امتحان کنید."
   },
   "filters": {
-    "sheetTitle": "فلتر موترها",
+    "sheetTitle": "فلترهای بیشتر",
     "closeFilters": "بستن فلترها",
     "optionsUnavailable": "گزینه‌های فلتر در دسترس نیست",
     "optionsUnavailableDescription": "بعضی گزینه‌ها بارگیری نشد.",
@@ -97,6 +97,7 @@
     "anyTransmission": "هر گیربکس",
     "anyBodyType": "هر نوع بدنه",
     "anyEngineType": "هر نوع انجن",
+    "anyColor": "هر رنگ",
     "apply": "اعمال فلترها",
     "reset": "بازنشانی"
   },
@@ -119,7 +120,7 @@
 
   },
   "results": {
-    "filters": "فلترها",
+    "filters": "فلترهای بیشتر",
     "sortLabel": "ترتیب اعلان‌ها",
     "sortOptions": "گزینه‌های ترتیب",
     "sortButton": "ترتیب",

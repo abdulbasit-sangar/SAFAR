@@ -36,7 +36,7 @@
       "max": "Title must not exceed {{max}} characters"
     },
     "brand": {
-      "required": "Brand is required"
+      "required": "Make is required"
     },
     "model": {
       "required": "Model is required"

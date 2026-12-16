@@ -59,6 +59,7 @@ const INITIAL_FORM = {
   transmission: "",
   condition: "",
   engineCC: "",
+  cylinders: "",
   color: "",
   vin: "",
   sellerPhone: "",

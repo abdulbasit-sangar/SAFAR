@@ -74,21 +74,21 @@
     "noMatchesDescription": "Nothing matched “{{keyword}}”. Try a different brand, model, or province."
   },
   "filters": {
-    "sheetTitle": "Filter Vehicles",
+    "sheetTitle": "More Filters",
     "closeFilters": "Close filters",
     "optionsUnavailable": "Filter options unavailable",
     "optionsUnavailableDescription": "Some dropdown options could not be loaded.",
     "retry": "Retry",
-    "brand": "Brand",
+    "brand": "Make",
     "model": "Model",
     "location": "Location",
     "color": "Color",
     "colorPlaceholder": "e.g. White, Black",
     "minYear": "Min Year",
     "maxYear": "Max Year",
-    "anyBrand": "Any brand",
+    "anyBrand": "Any make",
     "anyModel": "Any model",
-    "selectBrandFirst": "Select brand first",
+    "selectBrandFirst": "Select make first",
     "anyLocation": "Any location",
     "anyYear": "Any year",
     "engineType": "Engine Type",
@@ -96,6 +96,7 @@
     "anyTransmission": "Any transmission",
     "anyBodyType": "Any body type",
     "anyEngineType": "Any engine type",
+    "anyColor": "Any color",
     "apply": "Apply Filters",
     "reset": "Reset"
   },
@@ -117,7 +118,7 @@
 
   },
   "results": {
-    "filters": "Filters",
+    "filters": "More Filters",
     "sortLabel": "Sort listings",
     "sortOptions": "Sort options",
     "sortButton": "Sort",

@@ -75,7 +75,7 @@
     "noMatchesDescription": "د “{{keyword}}” سره هیڅ سمون ونه خوړ. بل برانډ، ماډل یا ولایت وازمویئ."
   },
   "filters": {
-    "sheetTitle": "د موټرو فلټر",
+    "sheetTitle": "نور فلټرونه",
     "closeFilters": "فلټرونه بندول",
     "optionsUnavailable": "د فلټر اختیارونه نشته",
     "optionsUnavailableDescription": "ځینې اختیارونه و نه بارېدل.",
@@ -97,6 +97,7 @@
     "anyTransmission": "هر ګیر سیستم",
     "anyBodyType": "د بدنې هر ډول",
     "anyEngineType": "د انجن هر ډول",
+    "anyColor": "هر رنګ",
     "apply": "فلټرونه پلي کړئ",
     "reset": "بیا تنظیم"
   },
@@ -121,7 +122,7 @@
 
   },
   "results": {
-    "filters": "فلټرونه",
+    "filters": "نور فلټرونه",
     "sortLabel": "د اعلانونو ترتیب",
     "sortOptions": "د ترتیب اختیارونه",
     "sortButton": "ترتیب",

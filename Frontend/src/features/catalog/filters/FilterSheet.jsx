@@ -64,6 +64,7 @@ export const FilterSheet = ({
             flex
             w-full
             max-w-[460px]
+            sm:max-w-[520px]
             max-h-[calc(100dvh-2rem)]
             flex-col
             overflow-hidden
@@ -89,54 +90,9 @@ export const FilterSheet = ({
           onClose={onClose}
         />
 
-        {/* FILTER CONTENT */}
-        <div
-          className="
-            min-h-0
-            flex-1
-            overflow-x-hidden
-            overflow-y-auto
-            overscroll-contain
-            px-4
-            py-4
-            sm:px-5
-            sm:py-5
-            lg:px-6
-            lg:py-5
-          "
-        >
-          {/* 
-            FILTER LAYOUT
-
-            First fields:
-            ┌──────────────────────────────┐
-            │          INPUT 1             │
-            └──────────────────────────────┘
-
-            ┌──────────────────────────────┐
-            │          INPUT 2             │
-            └──────────────────────────────┘
-
-            ┌──────────────────────────────┐
-            │          INPUT 3             │
-            └──────────────────────────────┘
-
-            Final two:
-            ┌──────────────┐ ┌──────────────┐
-            │    INPUT     │ │    INPUT     │
-            └──────────────┘ └──────────────┘
-          */}
-          <div
-            className="
-              grid
-              w-full
-              grid-cols-1
-              gap-4
-            "
-          >
-            {children}
-          </div>
-        </div>
+        {/* FILTER CONTENT — the panel fills the card, scrolls its own
+            fields and keeps Apply/Reset fixed at the bottom. */}
+        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       </div>
     </div>
   );

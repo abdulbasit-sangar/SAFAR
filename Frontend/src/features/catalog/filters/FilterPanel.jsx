@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOptionLabel } from "../../../i18n/optionLabels.js";
-import { Input } from "../../../shared/components/Input.jsx";
 import { SearchableSelect } from "../../../shared/components/SearchableSelect.jsx";
+import { CAR_COLOR_OPTIONS } from "../../../shared/constants/carColors.js";
 import { useCarOptions } from "../../../shared/hooks/useCarOptions.js";
 
 export const emptyFilters = () => ({
@@ -79,7 +79,12 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
   }));
 
   return (
-    <form onSubmit={handleSubmit} className="w-full space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      className="flex min-h-0 w-full flex-1 flex-col"
+    >
+      {/* Fields scroll inside the modal; the footer below stays fixed. */}
+      <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
       {optionsError && (
         <div
           role="alert"
@@ -136,6 +141,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
         }))}
         placeholder={optionsLoading ? loadingText : t("filters.anyBrand")}
         disabled={optionsLoading}
+        compact
       />
 
       <SearchableSelect
@@ -154,6 +160,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
         }
         disabled={!values.brand}
         disabledLabel={t("filters.selectBrandFirst")}
+        compact
       />
 
       <SearchableSelect
@@ -166,13 +173,21 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
         }))}
         placeholder={optionsLoading ? loadingText : t("filters.anyLocation")}
         disabled={optionsLoading}
+        compact
       />
 
-      <Input
+      {/* Same 60 standard colours as Create Listing: the English value is
+          sent as the filter, the label follows the selected language. */}
+      <SearchableSelect
         label={t("filters.color")}
-        placeholder={t("filters.colorPlaceholder")}
         value={values.color}
-        onChange={(event) => update("color", event.target.value)}
+        onChange={(color) => update("color", color)}
+        options={CAR_COLOR_OPTIONS.map((color) => ({
+          value: color,
+          label: label("color", color),
+        }))}
+        placeholder={t("filters.anyColor")}
+        compact
       />
 
       <SearchableSelect
@@ -185,6 +200,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
         }))}
         placeholder={optionsLoading ? loadingText : t("filters.anyFuelType")}
         disabled={optionsLoading}
+        compact
       />
 
       <SearchableSelect
@@ -199,6 +215,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
           optionsLoading ? loadingText : t("filters.anyTransmission")
         }
         disabled={optionsLoading}
+        compact
       />
 
       <SearchableSelect
@@ -211,6 +228,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
         }))}
         placeholder={optionsLoading ? loadingText : t("filters.anyBodyType")}
         disabled={optionsLoading}
+        compact
       />
 
       <SearchableSelect
@@ -225,6 +243,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
           optionsLoading ? loadingText : t("filters.anyEngineType")
         }
         disabled={optionsLoading}
+        compact
       />
 
       <div className="grid w-full grid-cols-2 gap-3">
@@ -235,6 +254,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
           options={yearOptions}
           placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
           disabled={optionsLoading}
+          compact
         />
 
         <SearchableSelect
@@ -244,15 +264,19 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
           options={yearOptions}
           placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
           disabled={optionsLoading}
+          compact
         />
       </div>
 
-      <div className="flex gap-3 border-t border-card pt-4">
+      </div>
+
+      {/* Fixed footer: always visible while the fields above scroll. */}
+      <div className="flex shrink-0 gap-3 border-t border-card bg-white px-4 py-3 sm:px-5">
         <button
           type="submit"
           className="
             flex
-            h-10
+            h-11
             flex-1
             items-center
             justify-center
@@ -277,7 +301,7 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
           type="button"
           onClick={handleReset}
           className="
-            h-10
+            h-11
             shrink-0
             rounded-xl
             border
