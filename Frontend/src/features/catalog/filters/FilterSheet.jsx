@@ -30,7 +30,7 @@ export const FilterSheet = ({
     <div
       className={clsx(
         "fixed inset-0 z-[90] grid place-items-center",
-        "px-3 py-4 sm:px-5 sm:py-6 lg:px-6",
+        "px-3 py-6 sm:px-5 sm:py-10 lg:px-6",
         "transition-opacity duration-300",
         open
           ? "pointer-events-auto opacity-100"
@@ -65,7 +65,8 @@ export const FilterSheet = ({
             w-full
             max-w-[460px]
             sm:max-w-[520px]
-            max-h-[calc(100dvh-2rem)]
+            max-h-[min(640px,calc(100dvh-3rem))]
+sm:max-h-[min(680px,calc(100dvh-5rem))]
             flex-col
             overflow-hidden
             rounded-2xl
