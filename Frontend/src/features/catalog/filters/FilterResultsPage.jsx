@@ -552,7 +552,7 @@ const categorySubtitle = fixedProvince
             across tabs. Fields wrap proportionally below xl (two per row
             on phones, equal flexible widths above) and sit in one row
             from xl up. */}
-        <div className="relative z-10 -mt-7 mx-3 flex flex-wrap items-center gap-2 rounded-lg border border-card bg-card px-2.5 py-1.5 shadow-lg sm:-mt-8 sm:mx-6 sm:px-3 xl:flex-nowrap">
+<div className="relative z-10 -mt-6 mx-0 flex flex-wrap items-center gap-1.5 rounded-lg border border-card bg-card px-2 py-1 shadow-lg sm:-mt-8 sm:mx-6 sm:gap-2 sm:px-3 sm:py-1.5 xl:flex-nowrap [&_button.h-11]:h-9 [&_button.h-11]:text-[11px] [&_button.h-11]:leading-tight [&_button>span]:whitespace-normal [&_button>span]:overflow-visible [&_button>span]:text-clip [&_button>span]:break-words [&_button>span.pe-9]:pe-6 [&_button.h-6]:end-7 [&_button.h-11>svg]:h-3.5 [&_button.h-11>svg]:w-3.5 sm:[&_button.h-11]:h-11 sm:[&_button.h-11]:text-sm sm:[&_button.h-11]:leading-5 sm:[&_button>span]:truncate sm:[&_button>span.pe-9]:pe-9 sm:[&_button.h-6]:end-9 sm:[&_button.h-11>svg]:h-4 sm:[&_button.h-11>svg]:w-4">
           {/* One row, left to right, equal-width fields (lg and up; the
               fields wrap below that so they stay usable on small screens):
               Make → Model → Year → Fuel Type → Transmission → Body Type
@@ -730,7 +730,13 @@ const categorySubtitle = fixedProvince
             {t("results.sortLabel")}
           </label>
 
-          <div className="relative flex-1 shrink-0 sm:flex-none">
+          <div
+  className={
+    fixedProvince
+      ? "relative flex-1 shrink-0 sm:flex-none"
+      : "relative w-full shrink-0 sm:w-auto sm:flex-none"
+  }
+>
             <select
               id="filter-sort"
               value={sort}
