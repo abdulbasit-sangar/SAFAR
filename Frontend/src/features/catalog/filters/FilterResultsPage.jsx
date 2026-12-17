@@ -192,6 +192,7 @@ export default function FilterResultsPage({
     return {
       brand: searchParams.get("brand") || "",
       model: searchParams.get("model") || "",
+      province: searchParams.get("province") || "",
       year: minYear && minYear === maxYear ? minYear : "",
       fuelType: searchParams.get("fuelType") || "",
       transmission: searchParams.get("transmission") || "",
@@ -209,6 +210,7 @@ export default function FilterResultsPage({
   const appliedKey = JSON.stringify([
     searchParams.get("brand") || "",
     searchParams.get("model") || "",
+    searchParams.get("province") || "",
     searchParams.get("minYear") || "",
     searchParams.get("maxYear") || "",
     searchParams.get("fuelType") || "",
@@ -245,6 +247,10 @@ export default function FilterResultsPage({
   const yearOptions = (carOptions?.years ?? []).map((year) => ({
     value: String(year),
     label: String(year),
+  }));
+  const locationOptions = (carOptions?.provinces ?? []).map((province) => ({
+    value: province,
+    label: label("province", province),
   }));
   const fuelTypeOptions = (carOptions?.fuelTypes ?? []).map((fuelType) => ({
     value: fuelType,
@@ -286,6 +292,10 @@ export default function FilterResultsPage({
     else params.delete("brand");
     if (values.model) params.set("model", values.model);
     else params.delete("model");
+    if (!fixedProvince) {
+      if (values.province) params.set("province", values.province);
+      else params.delete("province");
+    }
     if (values.year) {
       params.set("minYear", values.year);
       params.set("maxYear", values.year);
@@ -591,6 +601,24 @@ const categorySubtitle = fixedProvince
             />
           </div>
 
+          {!fixedProvince && (
+            <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
+              <SearchableSelect
+                id="inline-location"
+                label={t("filters.location")}
+                labelClassName="sr-only"
+                value={pendingFilters.province}
+                onChange={(province) => updatePending("province", province)}
+                onClear={() => clearInlineField("province")}
+                showClearButton
+                compact
+                options={locationOptions}
+                placeholder={inlinePlaceholder("filters.anyLocation")}
+                disabled={carOptionsLoading || !!carOptionsError}
+              />
+            </div>
+          )}
+
           <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
             <SearchableSelect
               id="inline-year"
@@ -607,6 +635,8 @@ const categorySubtitle = fixedProvince
             />
           </div>
 
+          {fixedProvince && (
+            <>
           <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
             <SearchableSelect
               id="inline-fuel-type"
@@ -670,6 +700,8 @@ const categorySubtitle = fixedProvince
               disabled={carOptionsLoading || !!carOptionsError}
             />
           </div>
+            </>
+          )}
 
           <button
             type="button"
