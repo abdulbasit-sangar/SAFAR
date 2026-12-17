@@ -677,13 +677,7 @@ const categorySubtitle = fixedProvince
             {t("results.sortLabel")}
           </label>
 
-          <div
-  className={
-    fixedProvince
-      ? "relative flex-1 shrink-0 sm:flex-none"
-      : "relative w-full shrink-0 sm:w-auto sm:flex-none"
-  }
->
+<div className="relative w-full shrink-0 sm:w-auto sm:flex-none">
             <select
               id="filter-sort"
               value={sort}
