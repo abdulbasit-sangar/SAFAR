@@ -533,12 +533,12 @@ const categorySubtitle = fixedProvince
             <div className="relative flex h-full flex-col justify-center px-5 pb-10 sm:px-8 sm:pb-12 lg:px-10">
               <h1
                 id="category-title"
-                className="font-display text-3xl font-bold leading-tight text-white drop-shadow-md sm:text-4xl lg:text-5xl"
+                className="font-display text-lg font-bold leading-tight text-white drop-shadow-md sm:text-2xl lg:text-3xl"
               >
                 {categoryTitle}
               </h1>
               {categorySubtitle && (
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-base">
+              <p className="mt-1 max-w-2xl text-[10px] leading-snug text-white/90 sm:text-xs lg:text-sm">
                   {categorySubtitle}
                 </p>
               )}
