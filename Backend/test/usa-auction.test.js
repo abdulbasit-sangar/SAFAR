@@ -243,6 +243,10 @@ const matchesFilter = (doc, filter) => {
       if (!cond.some((sub) => matchesFilter(doc, sub))) return false;
       continue;
     }
+    if (key === "$and") {
+      if (!cond.every((sub) => matchesFilter(doc, sub))) return false;
+      continue;
+    }
     const val = doc[key];
     if (cond instanceof RegExp) {
       if (!cond.test(String(val ?? ""))) return false;

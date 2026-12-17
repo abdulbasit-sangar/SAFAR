@@ -421,36 +421,129 @@ export const getCarByIdService = async (id) => {
 // STEP 14 — Keyword search
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Fields a keyword token may match. Values are stored in English, so
+// common Pashto/Dari words for fuel, transmission, body type and colour
+// are mapped to the stored English value below (spellings follow the
+// frontend options translations, plus common variants).
+const SEARCH_FIELDS = [
+  "brand",
+  "model",
+  "province",
+  "city",
+  "title",
+  "vin",
+  "color",
+  "fuelType",
+  "transmission",
+  "bodyType",
+];
+
+const SEARCH_SYNONYMS = {
+  // Fuel
+  "پټرول": "Petrol",
+  "پطرول": "Petrol",
+  gasoline: "Petrol",
+  "ډیزل": "Diesel",
+  "دیزل": "Diesel",
+  "هایبرډ": "Hybrid",
+  "هایبرید": "Hybrid",
+  "برقي": "Electric",
+  "برقی": "Electric",
+  "ګاز": "CNG",
+  "گاز": "CNG",
+  // Transmission
+  "اتومات": "Automatic",
+  "اوتومات": "Automatic",
+  "اتوماتیک": "Automatic",
+  "دستي": "Manual",
+  "دستی": "Manual",
+  // Body type
+  "سیډان": "Sedan",
+  "سیدان": "Sedan",
+  "هچبک": "Hatchback",
+  "کوپه": "Coupe",
+  "پکاپ": "Pickup",
+  "وان": "Van",
+  "واګن": "Wagon",
+  "واگن": "Wagon",
+  "کانورټیبل": "Convertible",
+  "کانورتیبل": "Convertible",
+  // Colour
+  "سپین": "White",
+  "سفید": "White",
+  "تور": "Black",
+  "سیاه": "Black",
+  "نقره\u200cيي": "Silver",
+  "نقره\u200cای": "Silver",
+  "خړ": "Gray",
+  "خاکستری": "Gray",
+  grey: "Gray",
+  "سور": "Red",
+  "سرخ": "Red",
+  "آبي": "Blue",
+  "آبی": "Blue",
+  "شین": "Green",
+  "سبز": "Green",
+  "ژېړ": "Yellow",
+  "زرد": "Yellow",
+  "نارنجي": "Orange",
+  "نارنجی": "Orange",
+  "نسواري": "Brown",
+  "نصواری": "Brown",
+  "طلایي": "Gold",
+  "طلایی": "Gold",
+  "ارغواني": "Purple",
+  "بنفش": "Purple",
+  "ګلابي": "Pink",
+  "گلابی": "Pink",
+  "عنابي": "Maroon",
+  "عنابی": "Maroon",
+  "کریمي": "Cream",
+  "کرمی": "Cream",
+};
+
+const escapeSearchToken = (token) =>
+  token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// One token matches if it appears (partial, case-insensitive) in any
+// searchable field, if its Pashto/Dari synonym's English value appears,
+// or — for a 4-digit token — if it equals the model year (year is a
+// Number in the schema, so it needs an equality match, not the regex).
+// A VIN is just another field here, so full and partial VINs still match.
+const buildTokenFilter = (token) => {
+  const terms = [token];
+  const synonym = SEARCH_SYNONYMS[token.toLowerCase()];
+  if (synonym) terms.push(synonym);
+
+  const $or = terms.flatMap((term) => {
+    const regex = new RegExp(escapeSearchToken(term), "i");
+    return SEARCH_FIELDS.map((field) => ({ [field]: regex }));
+  });
+  if (/^\d{4}$/.test(token)) {
+    $or.push({ year: Number(token) });
+  }
+  return { $or };
+};
+
 export const searchCarsService = async (query = {}) => {
   const { keyword = "" } = query;
   const { page, limit, skip } = parsePagination(query);
 
   if (!keyword.trim()) throw new ApiError(400, "Search keyword is required");
 
-  const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const regex = new RegExp(escaped, "i");
-
-  // VIN search: exact-ish match (case-insensitive) alongside the existing
-  // fuzzy text fields — a VIN is looked up as a whole/partial code, not a
-  // free-text phrase, but reuses the same regex so partial VIN fragments
-  // still match.
-  const $or = [
-    { brand: regex },
-    { model: regex },
-    { province: regex },
-    { title: regex },
-    { vin: regex },
-  ];
-  // A 4-digit keyword is also tried as a model year (year is a Number in
-  // the schema, so it needs an equality match, not the regex).
-  if (/^\d{4}$/.test(keyword.trim())) {
-    $or.push({ year: Number(keyword.trim()) });
-  }
+  // Every word must match somewhere (AND across words, OR across
+  // fields), so "Toyota Corolla 2022 Herat" finds the car even though
+  // each word lives in a different field. Capped so a pasted paragraph
+  // cannot build an unbounded query.
+  const tokens = keyword.trim().split(/\s+/).slice(0, 8);
   const filter = {
     isHidden: false,
-    featured: { $ne: true }, // keep search results consistent with the "exactly one category" rule
+    // Sponsored cars ARE included: the search page has no sponsored row
+    // to duplicate, and excluding them made an exact search for a
+    // sponsored car return nothing. USA Auction Cars stay excluded —
+    // they live only on their dedicated page.
     ...NOT_USA_AUCTION,
-    $or,
+    $and: tokens.map(buildTokenFilter),
   };
 
   const [pageResult, totalCars] = await Promise.all([
@@ -459,7 +552,7 @@ export const searchCarsService = async (query = {}) => {
         .select(
           `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
         )
-        .sort({ createdAt: -1 })
+        .sort({ createdAt: -1, _id: -1 })
         .skip(skip),
       limit,
     ),

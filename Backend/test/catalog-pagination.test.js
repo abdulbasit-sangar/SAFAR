@@ -34,6 +34,10 @@ const matchesFilter = (doc, filter) => {
       if (!cond.some((sub) => matchesFilter(doc, sub))) return false;
       continue;
     }
+    if (key === "$and") {
+      if (!cond.every((sub) => matchesFilter(doc, sub))) return false;
+      continue;
+    }
     const val = doc[key];
     if (cond instanceof RegExp) {
       if (!cond.test(String(val ?? ""))) return false;
@@ -253,7 +257,7 @@ test("search filters by keyword, counts once, scrolls without recount", async ()
   assert.equal(calls.countDocuments, 1, "no recount on page 2");
   assert.equal(p2.cars.length, 0, "10 Toyota docs fit on page 1");
   assert.equal(p2.pagination.hasNextPage, false);
-  assert.ok(queries[1]._filter.$or, "keyword $or filter preserved");
+  assert.ok(queries[1]._filter.$and, "keyword token filter preserved");
 });
 
 test("filter service applies ranges and sort, paginates without recount", async () => {
