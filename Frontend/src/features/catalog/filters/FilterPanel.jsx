@@ -24,7 +24,12 @@ export const emptyFilters = () => ({
   sort: "newest",
 });
 
-export const FilterPanel = ({ initialValues, onApply, onReset }) => {
+export const FilterPanel = ({
+  initialValues,
+  fixedProvince = "",
+  onApply,
+  onReset,
+}) => {
   const { t } = useTranslation("catalog");
   const loadingText = t("select.loading", { ns: "common" });
   const label = useOptionLabel();
@@ -64,14 +69,30 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    onApply(values);
+    // A category tab's location is predefined and read-only here, so it
+    // is always applied exactly as the tab defines it.
+    onApply({ ...values, province: fixedProvince || values.province });
   };
 
   const handleReset = () => {
-    const cleared = emptyFilters();
+    const cleared = { ...emptyFilters(), province: fixedProvince };
     setValues(cleared);
     onReset(cleared);
   };
+
+  const locationOptions = (options?.provinces ?? []).map((province) => ({
+    value: province,
+    label: label("province", province),
+  }));
+  if (
+    fixedProvince &&
+    !locationOptions.some((option) => option.value === fixedProvince)
+  ) {
+    locationOptions.unshift({
+      value: fixedProvince,
+      label: label("province", fixedProvince),
+    });
+  }
 
   const yearOptions = (options?.years ?? []).map((year) => ({
     value: String(year),
@@ -165,14 +186,14 @@ export const FilterPanel = ({ initialValues, onApply, onReset }) => {
 
       <SearchableSelect
         label={t("filters.location")}
-        value={values.province}
+        value={fixedProvince || values.province}
         onChange={(province) => update("province", province)}
-        options={(options?.provinces ?? []).map((province) => ({
-          value: province,
-          label: label("province", province),
-        }))}
+        options={locationOptions}
         placeholder={optionsLoading ? loadingText : t("filters.anyLocation")}
-        disabled={optionsLoading}
+        disabled={optionsLoading || !!fixedProvince}
+        disabledLabel={
+          fixedProvince ? label("province", fixedProvince) : undefined
+        }
         compact
       />
 

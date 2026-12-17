@@ -256,20 +256,6 @@ export default function FilterResultsPage({
     value: fuelType,
     label: label("fuelType", fuelType),
   }));
-  const transmissionOptions = (carOptions?.transmissions ?? []).map(
-    (transmission) => ({
-      value: transmission,
-      label: label("transmission", transmission),
-    }),
-  );
-  const bodyTypeOptions = (carOptions?.bodyTypes ?? []).map((bodyType) => ({
-    value: bodyType,
-    label: label("bodyType", bodyType),
-  }));
-  const engineTypeOptions = (carOptions?.engineCC ?? []).map((engineCC) => ({
-    value: String(engineCC),
-    label: t("specs.engineCc", { value: engineCC }),
-  }));
 
   const inlinePlaceholder = (anyKey) =>
     carOptionsLoading
@@ -336,6 +322,7 @@ export default function FilterResultsPage({
         ? {
             ...emptyFilters(),
             province: fixedProvince,
+            color: searchParams.get("color") || "",
             brand: searchParams.get("brand") || "",
             model: searchParams.get("model") || "",
             minYear: searchParams.get("minYear") || "",
@@ -350,12 +337,20 @@ export default function FilterResultsPage({
     [fixedProvince, searchParams, sort],
   );
 
-  const activeCount = fixedProvince
-    ? 0
-    : FILTER_KEYS.filter((key) => key !== "sort" && filters[key]).length;
+  const activeCount = FILTER_KEYS.filter(
+    (key) =>
+      key !== "sort" &&
+      !(fixedProvince && key === "province") &&
+      filters[key],
+  ).length;
 
   const activeChips = useMemo(
-    () => (fixedProvince ? [] : buildActiveChips(filters, t, label)),
+    () =>
+      buildActiveChips(
+        fixedProvince ? { ...filters, province: "" } : filters,
+        t,
+        label,
+      ),
     [filters, fixedProvince, t, label],
   );
 
@@ -431,12 +426,16 @@ const categorySubtitle = fixedProvince
         : Promise.resolve({ cars: [] }),
     [showSponsored, fixedProvince],
   );
-  const { data: sponsoredData } = useAsyncData(fetchSponsored, [showSponsored]);
+  const { data: sponsoredData } = useAsyncData(fetchSponsored, [
+    showSponsored,
+    fixedProvince,
+  ]);
 
   const applyFilters = (values) => {
     const params = new URLSearchParams();
 
     FILTER_KEYS.forEach((key) => {
+      if (fixedProvince && key === "province") return;
       if (values[key]) {
         params.set(key, values[key]);
       }
@@ -619,6 +618,24 @@ const categorySubtitle = fixedProvince
             </div>
           )}
 
+          {fixedProvince && (
+            <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
+              <SearchableSelect
+                id="inline-fuel-type"
+                label={t("specs.fuelType")}
+                labelClassName="sr-only"
+                value={pendingFilters.fuelType}
+                onChange={(value) => updatePending("fuelType", value)}
+                onClear={() => clearInlineField("fuelType")}
+                showClearButton
+                compact
+                options={fuelTypeOptions}
+                placeholder={inlinePlaceholder("filters.anyFuelType")}
+                disabled={carOptionsLoading || !!carOptionsError}
+              />
+            </div>
+          )}
+
           <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
             <SearchableSelect
               id="inline-year"
@@ -635,74 +652,6 @@ const categorySubtitle = fixedProvince
             />
           </div>
 
-          {fixedProvince && (
-            <>
-          <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
-            <SearchableSelect
-              id="inline-fuel-type"
-              label={t("specs.fuelType")}
-              labelClassName="sr-only"
-              value={pendingFilters.fuelType}
-              onChange={(value) => updatePending("fuelType", value)}
-              onClear={() => clearInlineField("fuelType")}
-              showClearButton
-              compact
-              options={fuelTypeOptions}
-              placeholder={inlinePlaceholder("filters.anyFuelType")}
-              disabled={carOptionsLoading || !!carOptionsError}
-            />
-          </div>
-
-          <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
-            <SearchableSelect
-              id="inline-transmission"
-              label={t("specs.transmission")}
-              labelClassName="sr-only"
-              value={pendingFilters.transmission}
-              onChange={(value) => updatePending("transmission", value)}
-              onClear={() => clearInlineField("transmission")}
-              showClearButton
-              compact
-              options={transmissionOptions}
-              placeholder={inlinePlaceholder("filters.anyTransmission")}
-              disabled={carOptionsLoading || !!carOptionsError}
-            />
-          </div>
-
-          <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
-            <SearchableSelect
-              id="inline-body-type"
-              label={t("specs.bodyType")}
-              labelClassName="sr-only"
-              value={pendingFilters.bodyType}
-              onChange={(value) => updatePending("bodyType", value)}
-              onClear={() => clearInlineField("bodyType")}
-              showClearButton
-              compact
-              options={bodyTypeOptions}
-              placeholder={inlinePlaceholder("filters.anyBodyType")}
-              disabled={carOptionsLoading || !!carOptionsError}
-            />
-          </div>
-
-          <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
-            <SearchableSelect
-              id="inline-engine-type"
-              label={t("filters.engineType")}
-              labelClassName="sr-only"
-              value={pendingFilters.engineCC}
-              onChange={(value) => updatePending("engineCC", value)}
-              onClear={() => clearInlineField("engineCC")}
-              showClearButton
-              compact
-              options={engineTypeOptions}
-              placeholder={inlinePlaceholder("filters.anyEngineType")}
-              disabled={carOptionsLoading || !!carOptionsError}
-            />
-          </div>
-            </>
-          )}
-
           <button
             type="button"
             onClick={handleInlineSearch}
@@ -712,19 +661,17 @@ const categorySubtitle = fixedProvince
             <span>{t("select.search", { ns: "common" })}</span>
           </button>
 
-          {!fixedProvince && (
-            <button
-              type="button"
-              onClick={() => setMobilePanelOpen(true)}
-              className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm"
+          <button
+            type="button"
+            onClick={() => setMobilePanelOpen(true)}
+            className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm"
             >
-              <FilterIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
-              <span>
-                {t("results.filters")}
-                {activeCount > 0 && ` (${activeCount})`}
-              </span>
-            </button>
-          )}
+            <FilterIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
+            <span>
+              {t("results.filters")}
+              {activeCount > 0 && ` (${activeCount})`}
+            </span>
+          </button>
 
           <label htmlFor="filter-sort" className="sr-only">
             {t("results.sortLabel")}
@@ -762,18 +709,17 @@ const categorySubtitle = fixedProvince
         </div>
       </div>
 
-      {!fixedProvince && (
-        <FilterSheet
-          open={mobilePanelOpen}
-          onClose={() => setMobilePanelOpen(false)}
-        >
-          <FilterPanel
-            initialValues={filters}
-            onApply={applyFilters}
-            onReset={resetFilters}
-          />
-        </FilterSheet>
-      )}
+      <FilterSheet
+        open={mobilePanelOpen}
+        onClose={() => setMobilePanelOpen(false)}
+      >
+        <FilterPanel
+          initialValues={filters}
+          fixedProvince={fixedProvince}
+          onApply={applyFilters}
+          onReset={resetFilters}
+        />
+      </FilterSheet>
 
       {activeChips.length > 0 && (
         <div className="mb-8 flex flex-wrap items-center gap-2">
