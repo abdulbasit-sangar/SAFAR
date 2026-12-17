@@ -93,20 +93,22 @@
     "apply": "Apply Filters",
     "reset": "Reset"
   },
-  "categories": {
-    "afghanistan": "Imported Cars ",
-    "dubai": "Dubai Cars",
-    "from_america_to_herat": "From America to Herat",
-    "from_dubai_to_herat": "From Dubai to Herat",
-    "usa_auction_cars": "USA Auction Cars"
-  },
-  "categoryDescriptions": {
-    "afghanistan": "Imported vehicles already in Afghanistan ready to view and buy in Herat, Kabul, and every province.",
-    "dubai": "Vehicles located in Dubai inspected, priced, and ready to import to Afghanistan.",
-    "from_america_to_herat": "Vehicles already on the way from America to Herat reserve yours before they arrive.",
-    "from_dubai_to_herat": "Vehicles already on the way from Dubai to Herat  reserve yours before they arrive.",
-    "usa_auction_cars": "Vehicles from USA auctions bid, buy, and import them with full cost estimates."
-  },
+ "categories": {
+  "afghanistan": "Imported Cars ",
+  "dubai": "Dubai Cars",
+  "from_america_to_herat": "From America to Herat",
+  "from_dubai_to_herat": "From Dubai to Herat",
+  "usa_auction_cars": "USA Auction Cars",
+  "allCars": "All Cars"
+},
+"categoryDescriptions": {
+  "afghanistan": "Imported vehicles already in Afghanistan ready to view and buy in Herat, Kabul, and every province.",
+  "dubai": "Vehicles located in Dubai inspected, priced, and ready to import to Afghanistan.",
+  "from_america_to_herat": "Vehicles already on the way from America to Herat reserve yours before they arrive.",
+  "from_dubai_to_herat": "Vehicles already on the way from Dubai to Herat  reserve yours before they arrive.",
+  "usa_auction_cars": "Vehicles from USA auctions bid, buy, and import them with full cost estimates.",
+  "allCars": "Browse every vehicle listed on Safar all makes, all provinces, in one place."
+},
   "results": {
     "filters": "Filters",
     "sortLabel": "Sort listings",

@@ -221,7 +221,7 @@ export const CarCard = ({
               className="absolute start-1 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-transparent text-white opacity-0 transition-all duration-200 group-hover:opacity-100 hover:scale-110 active:scale-95 sm:start-1.5"
             >
               <ChevronLeftIcon
-              strokeWidth={3.5}
+              strokeWidth={2.5}
               className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
               />
             </button>
@@ -233,7 +233,7 @@ export const CarCard = ({
               className="absolute end-1 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-transparent text-white opacity-0 transition-all duration-200 group-hover:opacity-100 hover:scale-110 active:scale-95 sm:end-1.5"
             >
               <ChevronRightIcon
-                strokeWidth={3.5}
+                strokeWidth={2.5}
               className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
               />
             </button>
