@@ -218,18 +218,24 @@ export const CarCard = ({
               type="button"
               onClick={handlePrevious}
               aria-label={t("carCard.previousImage")}
-              className="absolute start-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/75 text-graphite opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:opacity-100 hover:bg-white active:scale-95 sm:start-3"
+              className="absolute start-1 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-transparent text-white opacity-0 transition-all duration-200 group-hover:opacity-100 hover:scale-110 active:scale-95 sm:start-1.5"
             >
-              <ChevronLeftIcon className="h-4 w-4" />
+              <ChevronLeftIcon
+              strokeWidth={3.5}
+              className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
+              />
             </button>
 
             <button
               type="button"
               onClick={handleNext}
               aria-label={t("carCard.nextImage")}
-              className="absolute end-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/75 text-graphite opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:opacity-100 hover:bg-white active:scale-95 sm:end-3"
+              className="absolute end-1 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-transparent text-white opacity-0 transition-all duration-200 group-hover:opacity-100 hover:scale-110 active:scale-95 sm:end-1.5"
             >
-              <ChevronRightIcon className="h-4 w-4" />
+              <ChevronRightIcon
+                strokeWidth={3.5}
+              className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
+              />
             </button>
           </>
         )}

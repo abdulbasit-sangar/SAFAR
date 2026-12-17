@@ -51,7 +51,7 @@ function SearchResultsList({ keyword }) {
       <EmptyState
         icon={<CarSilhouetteIcon className="w-14 h-9" />}
         title={t("search.noMatchesTitle")}
-        description={t("search.noMatchesDescription", { keyword })}
+        
       />
     );
   }

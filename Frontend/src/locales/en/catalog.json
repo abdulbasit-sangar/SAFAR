@@ -70,33 +70,26 @@
     "promptDescription": "Try a brand, model, or province — for example “Toyota” or “Kabul”.",
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
-    "noMatchesTitle": "No matches found",
-    "noMatchesDescription": "Nothing matched “{{keyword}}”. Try a different brand, model, or province."
+    "noMatchesTitle": "No vehicles found."
   },
   "filters": {
-    "sheetTitle": "More Filters",
+    "sheetTitle": "Filter Vehicles",
     "closeFilters": "Close filters",
     "optionsUnavailable": "Filter options unavailable",
     "optionsUnavailableDescription": "Some dropdown options could not be loaded.",
     "retry": "Retry",
-    "brand": "Make",
+    "brand": "Brand",
     "model": "Model",
     "location": "Location",
     "color": "Color",
     "colorPlaceholder": "e.g. White, Black",
     "minYear": "Min Year",
     "maxYear": "Max Year",
-    "anyBrand": "Any make",
+    "anyBrand": "Any brand",
     "anyModel": "Any model",
-    "selectBrandFirst": "Select make first",
+    "selectBrandFirst": "Select brand first",
     "anyLocation": "Any location",
     "anyYear": "Any year",
-    "engineType": "Engine Type",
-    "anyFuelType": "Any fuel type",
-    "anyTransmission": "Any transmission",
-    "anyBodyType": "Any body type",
-    "anyEngineType": "Any engine type",
-    "anyColor": "Any color",
     "apply": "Apply Filters",
     "reset": "Reset"
   },
@@ -105,20 +98,17 @@
     "dubai": "Dubai Cars",
     "from_america_to_herat": "From America to Herat",
     "from_dubai_to_herat": "From Dubai to Herat",
-    "usa_auction_cars": "USA Auction Cars",
-    "allCars": "All Cars"
+    "usa_auction_cars": "USA Auction Cars"
   },
   "categoryDescriptions": {
     "afghanistan": "Imported vehicles already in Afghanistan ready to view and buy in Herat, Kabul, and every province.",
     "dubai": "Vehicles located in Dubai inspected, priced, and ready to import to Afghanistan.",
     "from_america_to_herat": "Vehicles already on the way from America to Herat reserve yours before they arrive.",
     "from_dubai_to_herat": "Vehicles already on the way from Dubai to Herat  reserve yours before they arrive.",
-    "usa_auction_cars": "Vehicles from USA auctions bid, buy, and import them with full cost estimates.",
-    "allCars": "Browse every vehicle listed on Safar all makes, all provinces, in one place."
-
+    "usa_auction_cars": "Vehicles from USA auctions bid, buy, and import them with full cost estimates."
   },
   "results": {
-    "filters": "More Filters",
+    "filters": "Filters",
     "sortLabel": "Sort listings",
     "sortOptions": "Sort options",
     "sortButton": "Sort",
@@ -138,8 +128,7 @@
     "year": "Year: {{year}}",
     "yearRange": "Year: {{min}} – {{max}}",
     "yearFrom": "Year: from {{min}}",
-    "yearUpTo": "Year: up to {{max}}",
-    "engineCc": "Engine Type: {{value}} cc"
+    "yearUpTo": "Year: up to {{max}}"
   },
   "infinite": {
     "loadingMore": "Loading more cars…",
