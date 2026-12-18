@@ -49,7 +49,9 @@ export const ThemeToggle = ({ className = "" }) => {
         aria-hidden="true"
         className={clsx(
           "theme-toggle-knob grid h-5 w-5 place-items-center rounded-full bg-white text-brass-dark shadow transition-transform duration-200",
-          dark ? "translate-x-[20px]" : "translate-x-[2px]",
+          dark
+  ? "translate-x-[20px] rtl:-translate-x-[20px]"
+  : "translate-x-[2px] rtl:-translate-x-[2px]",dark ? "translate-x-[20px]" : "translate-x-[2px]",
         )}
       >
         <SunIcon className="theme-icon theme-icon-sun h-3.5 w-3.5" />

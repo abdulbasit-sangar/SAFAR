@@ -70,7 +70,8 @@
     "promptDescription": "Try a brand, model, or province — for example “Toyota” or “Kabul”.",
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
-    "noMatchesTitle": "No vehicles found."
+    "noMatchesTitle": "No vehicles found.",
+    "noMatchesDescription": "Nothing matched “{{keyword}}”. Try another brand, model, or province."
   },
   "filters": {
     "sheetTitle": "Filter Vehicles",
@@ -90,6 +91,12 @@
     "selectBrandFirst": "Select brand first",
     "anyLocation": "Any location",
     "anyYear": "Any year",
+    "engineType": "Engine Type",
+    "anyFuelType": "Any fuel type",
+    "anyTransmission": "Any transmission",
+    "anyBodyType": "Any body type",
+    "anyEngineType": "Any engine type",
+    "anyColor": "Any color",
     "apply": "Apply Filters",
     "reset": "Reset"
   },
@@ -130,7 +137,8 @@
     "year": "Year: {{year}}",
     "yearRange": "Year: {{min}} – {{max}}",
     "yearFrom": "Year: from {{min}}",
-    "yearUpTo": "Year: up to {{max}}"
+    "yearUpTo": "Year: up to {{max}}",
+    "engineCc": "Engine type: {{value}} cc"
   },
   "infinite": {
     "loadingMore": "Loading more cars…",

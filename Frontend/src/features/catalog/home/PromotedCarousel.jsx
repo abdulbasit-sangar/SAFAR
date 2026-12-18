@@ -8,14 +8,6 @@ import { EmptyState } from "../../../shared/components/EmptyState.jsx";
 import { ErrorState } from "../../../shared/components/ErrorState.jsx";
 import { CarSilhouetteIcon } from "../../../shared/components/icons.jsx";
 
-// Card widths match the All Cars dense-grid column at every breakpoint:
-// (container width − side padding − gaps) ÷ columns. The row keeps its
-// swipe / drag / arrow behaviour; only the card size changes. At 1680px
-// and wider the container stops growing, so the width caps at the exact
-// grid column: (1680 − 48 − 48) ÷ 4 = 396px.
-const GRID_CARD_WIDTH =
-  "w-[calc(100vw-2rem)] sm:w-[calc(50vw-1.75rem)] md:w-[calc(33.333vw-1.5rem)] lg:w-[calc(25vw-1.5rem)] min-[1680px]:w-[396px]";
-
 // Promoted (featured) vehicles in the existing CarCardRow: swipe on phones,
 // drag with the mouse, and left/right arrow buttons on tablets and desktops.
 // The row already handles RTL direction, edge states and reduced motion.
@@ -41,19 +33,16 @@ export const PromotedCarousel = ({ cars, loading, error, onRetry }) => {
             aria-hidden="true"
           >
             {[0, 1, 2, 3].map((index) => (
-              <div
-                key={index}
-                className={`shrink-0 ${GRID_CARD_WIDTH}`}
-              >
+            <div
+  key={index}
+  className="w-[250px] shrink-0 sm:w-[270px] lg:w-[290px]"
+>
                 <CarCardSkeleton />
               </div>
             ))}
           </div>
         ) : cars?.length ? (
-          <CarCardRow
-            label={t("promoted.title")}
-            cardWidthClass={GRID_CARD_WIDTH}
-          >
+        <CarCardRow label={t("promoted.title")}>
             {cars.map((car) => (
               <CarCard key={car._id} car={car} premium variant="compact" />
             ))}
