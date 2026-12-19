@@ -274,7 +274,7 @@ export const CarCard = ({
             {carTitle(car)}
           </h3>
 
-          {(car.year || mileage || fuelTypeLabel || location || (car.vin && !isUsa)) && (
+          {(car.year || mileage || fuelTypeLabel || location || car.registrationNumber || (car.vin && !isUsa)) && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {car.year && (
                 <span className="chip-glass">
@@ -301,6 +301,18 @@ export const CarCard = ({
                 <span className="chip-glass">
                   <MapPinIcon className="h-3.5 w-3.5 text-icon-secondary" />
                   {location}
+                </span>
+              )}
+
+              {car.registrationNumber && (
+                <span
+                  className="chip-glass font-mono"
+                  title={car.registrationNumber}
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">
+                    {t("specs.registrationNumberShort", { ns: "catalog" })}
+                  </span>
+                  <span className="ltr-isolate">{car.registrationNumber}</span>
                 </span>
               )}
 
@@ -333,7 +345,7 @@ export const CarCard = ({
             )}
           </div>
 
-          {(car.year || mileage || fuelTypeLabel || location || (car.vin && !isUsa)) && (
+          {(car.year || mileage || fuelTypeLabel || location || car.registrationNumber || (car.vin && !isUsa)) && (
             <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
               {car.year && (
                 <span className="chip-glass">
@@ -360,6 +372,18 @@ export const CarCard = ({
                 <span className="chip-glass">
                   <MapPinIcon className="h-3.5 w-3.5 text-icon-secondary" />
                   {location}
+                </span>
+              )}
+
+              {car.registrationNumber && (
+                <span
+                  className="chip-glass font-mono"
+                  title={car.registrationNumber}
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">
+                    {t("specs.registrationNumberShort", { ns: "catalog" })}
+                  </span>
+                  <span className="ltr-isolate">{car.registrationNumber}</span>
                 </span>
               )}
 

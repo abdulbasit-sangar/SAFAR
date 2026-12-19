@@ -49,6 +49,27 @@ const carSchema = new mongoose.Schema(
       index: true,
     },
 
+    // Automatic Registration Number (SAF-000001, SAF-000002, ...).
+    // Generated server-side at creation from an atomic counter (see
+    // utils/registrationNumber.js) — never accepted from client input,
+    // never editable afterwards (immutable), and unique across every
+    // listing ever created, including deleted ones (the counter only
+    // moves forward). Sparse so listings created before this feature
+    // (until the backfill script runs) don't collide on a missing value.
+    registrationNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      immutable: true,
+      unique: true,
+      sparse: true,
+      index: true,
+      match: [
+        /^SAF-\d{6,}$/,
+        "Registration number must look like SAF-000001",
+      ],
+    },
+
     creationOperationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "ListingCreation",

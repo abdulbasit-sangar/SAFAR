@@ -43,6 +43,7 @@ test("car index inventory matches the audited set", () => {
       { isHidden: 1, mileage: 1 },
       { "images.public_id": 1 },
       { province: 1, saleTime: 1 },
+      { registrationNumber: 1 }, // unique, sparse
     ].map(specKey),
   );
 
@@ -50,7 +51,7 @@ test("car index inventory matches the audited set", () => {
   const extra = [...actual].filter((s) => !expected.has(s));
   assert.deepEqual(missing, [], `missing indexes: ${missing.join(", ")}`);
   assert.deepEqual(extra, [], `unexpected indexes: ${extra.join(", ")}`);
-  assert.equal(actual.size, 18);
+  assert.equal(actual.size, 19);
 });
 
 test("removed indexes stay removed", () => {

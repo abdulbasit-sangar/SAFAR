@@ -13,6 +13,12 @@ process.env.IMAGEKIT_PRIVATE_KEY ||= "test_private";
 process.env.IMAGEKIT_URL_ENDPOINT ||= "https://ik.imagekit.io/test";
 
 const { default: Car } = await import("../src/models/car.model.js");
+const { default: Counter } = await import("../src/models/counter.model.js");
+// Registration-number counter: in-memory stand-in for the atomic $inc.
+const mockRegistrationCounter = (seq = 1) =>
+  mock.method(Counter, "findOneAndUpdate", () => ({
+    lean: async () => ({ seq }),
+  }));
 const { default: imagekit } = await import("../src/config/imagekit.js");
 const constants = await import("../src/constants/car.constants.js");
 const service = await import("../src/services/car.service.js");
@@ -138,6 +144,7 @@ test("zero-byte / empty files do not count toward the minimum", async () => {
 test("createCarService attaches 5 and 20 uploaded images", async () => {
   for (const n of [5, 20]) {
     mock.method(imagekit, "upload", async () => ({ url: "https://ik.imagekit.io/t/a.jpg", fileId: `id_${Math.random()}` }));
+    mockRegistrationCounter();
     const create = mock.method(Car, "create", async (doc) => ({ ...doc, _id: "c1" }));
     const car = await service.createCarService({ title: "T" }, fakeFiles(n), "admin1");
     assert.equal(car.images.length, n);

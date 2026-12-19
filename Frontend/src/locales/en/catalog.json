@@ -14,6 +14,8 @@
     "engineCc": "{{value}} cc",
     "location": "Location",
     "vin": "VIN",
+    "registrationNumber": "Registration Number",
+    "registrationNumberShort": "Reg. No.",
     "imported": "Imported",
     "exterior": "Exterior",
     "interior": "Interior"
@@ -97,6 +99,8 @@
     "anyBodyType": "Any body type",
     "anyEngineType": "Any engine type",
     "anyColor": "Any color",
+    "registrationNumber": "Registration Number",
+    "registrationNumberPlaceholder": "e.g. SAF-000001",
     "apply": "Apply Filters",
     "reset": "Reset"
   },
@@ -138,7 +142,8 @@
     "yearRange": "Year: {{min}} – {{max}}",
     "yearFrom": "Year: from {{min}}",
     "yearUpTo": "Year: up to {{max}}",
-    "engineCc": "Engine type: {{value}} cc"
+    "engineCc": "Engine type: {{value}} cc",
+    "registrationNumber": "Registration: {{value}}"
   },
   "infinite": {
     "loadingMore": "Loading more cars…",

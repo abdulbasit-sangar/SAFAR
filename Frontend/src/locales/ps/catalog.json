@@ -14,6 +14,8 @@
     "engineCc": "{{value}} سي سي",
     "location": "موقعیت",
     "vin": "VIN",
+    "registrationNumber": "د ثبت شمېره",
+    "registrationNumberShort": "ثبت",
     "imported": "د واردولو نېټه",
     "exterior": "بهرنۍ",
     "interior": "داخلي"
@@ -98,6 +100,8 @@
     "anyBodyType": "د بدنې هر ډول",
     "anyEngineType": "د انجن هر ډول",
     "anyColor": "هر رنګ",
+    "registrationNumber": "د ثبت شمېره",
+    "registrationNumberPlaceholder": "لکه SAF-000001",
     "apply": "فلټرونه پلي کړئ",
     "reset": "بیا تنظیم"
   },
@@ -143,6 +147,7 @@
     "yearRange": "کال: {{min}} – {{max}}",
     "yearFrom": "کال: له {{min}} څخه",
     "yearUpTo": "کال: تر {{max}} پورې",
+    "registrationNumber": "د ثبت شمېره: {{value}}",
     "engineCc": "د انجن ډول: {{value}} سي سي"
   },
   "infinite": {

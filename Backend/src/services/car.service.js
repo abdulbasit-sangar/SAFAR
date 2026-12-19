@@ -30,6 +30,10 @@ import {
   countValidImages,
 } from "../constants/car.constants.js";
 import { deleteFromImageKit } from "../middlewares/upload.middleware.js";
+import {
+  nextRegistrationNumber,
+  normalizeRegistrationNumber,
+} from "../utils/registrationNumber.js";
 import { createImageCleanupTask } from "./imageCleanup.service.js";
 import { minImagesError, maxImagesError } from "../utils/imageRules.js";
 import {
@@ -161,6 +165,7 @@ const runSaleTimePagedQuery = async (filter, skip, limit) => {
         fuelType: 1,
         bodyType: 1,
         vin: 1,
+        registrationNumber: 1,
         "images.url": 1,
         featured: 1,
         isSold: 1,
@@ -243,12 +248,20 @@ export const createCarService = async (
     // expenses and written after the carData spread, so a client-sent
     // expenseTotals object can never persist (see utils/expenseTotals.js
     // for the totals rule — winning bid counted exactly once).
+    // Registration Number is always generated here, server-side, from the
+    // atomic counter — a client-sent registrationNumber is discarded so
+    // no admin/seller (or API caller) can pick, duplicate or reuse one.
+    const { registrationNumber: _clientRegistrationNumber, ...safeCarData } =
+      carData;
+    const registrationNumber = await nextRegistrationNumber();
+
     const car = await Car.create({
-      ...carData,
-      ...(carData.expenses
-        ? { expenses: normalizeExpenses(carData.expenses) }
+      ...safeCarData,
+      registrationNumber,
+      ...(safeCarData.expenses
+        ? { expenses: normalizeExpenses(safeCarData.expenses) }
         : {}),
-      expenseTotals: computeExpenseTotals(carData.expenses),
+      expenseTotals: computeExpenseTotals(safeCarData.expenses),
       images,
       createdBy,
       ...(creationOperationId && { creationOperationId }),
@@ -331,6 +344,7 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
         { model: regex },
         { province: regex },
         { vin: regex },
+        { registrationNumber: regex },
       ];
       // A 4-digit keyword is also tried as a model year (year is a Number
       // in the schema, so it needs an equality match, not the regex).
@@ -381,7 +395,7 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
     runPagedQuery(
       Car.find(filter)
         .select(
-          `title brand model year price currency mileage mileageUnit province city fuelType vin ${imageField} featured isSold features slug createdAt isHidden ${PUBLIC_AUCTION_FIELDS}`,
+          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber ${imageField} featured isSold features slug createdAt isHidden ${PUBLIC_AUCTION_FIELDS}`,
         )
         .sort(sortOption)
         .skip(skip),
@@ -432,6 +446,7 @@ const SEARCH_FIELDS = [
   "city",
   "title",
   "vin",
+  "registrationNumber",
   "color",
   "fuelType",
   "transmission",
@@ -550,7 +565,7 @@ export const searchCarsService = async (query = {}) => {
     runPagedQuery(
       Car.find(filter)
         .select(
-          `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
+          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
         )
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip),
@@ -582,6 +597,7 @@ export const filterCarsService = async (query = {}) => {
     transmission,
     condition,
     color,
+    registrationNumber,
     engineCC,
     minPrice,
     maxPrice,
@@ -620,6 +636,13 @@ export const filterCarsService = async (query = {}) => {
   // passing province=USA Auction Cars explicitly). Do NOT change
   // Dubai/On-The-Way behaviour — those values still match exactly as today.
   else Object.assign(filter, NOT_USA_AUCTION);
+  if (registrationNumber) {
+    // Exact match on the canonical form, so "SAF-1", "saf000001" and
+    // "1" all find SAF-000001. An unrecognisable value matches nothing
+    // rather than silently returning every car.
+    filter.registrationNumber =
+      normalizeRegistrationNumber(registrationNumber) ?? "__no_match__";
+  }
   if (fuelType) filter.fuelType = fuelType;
   if (bodyType) filter.bodyType = bodyType;
   if (transmission) filter.transmission = transmission;
@@ -664,7 +687,7 @@ export const filterCarsService = async (query = {}) => {
       : runPagedQuery(
           Car.find(filter)
             .select(
-              `title brand model year price currency mileage mileageUnit province city fuelType bodyType vin images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
+              `title brand model year price currency mileage mileageUnit province city fuelType bodyType vin registrationNumber images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
             )
             .sort(sortOption)
             .skip(skip),
@@ -710,7 +733,7 @@ export const getSimilarCarsService = async (id) => {
 
   const cars = await Car.find(filter)
     .select(
-      `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
+      `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
     )
     .limit(6)
     .lean();
@@ -1146,7 +1169,7 @@ export const getFeaturedCarsService = async (limitNum = 8, province = "") => {
 
   const cars = await Car.find(filter)
     .select(
-      `title brand model year price currency mileage mileageUnit province city fuelType vin images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
+      `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
     )
     .sort({ createdAt: -1 })
     .limit(limitNum)

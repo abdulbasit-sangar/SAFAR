@@ -6,6 +6,7 @@ import { CAR_COLOR_OPTIONS } from "../../../shared/constants/carColors.js";
 import { useCarOptions } from "../../../shared/hooks/useCarOptions.js";
 
 export const emptyFilters = () => ({
+  registrationNumber: "",
   brand: "",
   model: "",
   province: "",
@@ -151,6 +152,28 @@ export const FilterPanel = ({
           </button>
         </div>
       )}
+
+      {/* Registration Number: exact lookup, e.g. SAF-000001. The backend
+          also accepts "SAF-1" / "1" and normalises it. */}
+      <div>
+        <label
+          htmlFor="filter-registration-number"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ash"
+        >
+          {t("filters.registrationNumber")}
+        </label>
+        <input
+          id="filter-registration-number"
+          type="text"
+          dir="ltr"
+          value={values.registrationNumber}
+          onChange={(event) =>
+            update("registrationNumber", event.target.value)
+          }
+          placeholder={t("filters.registrationNumberPlaceholder")}
+          className="h-11 w-full rounded-md border border-card bg-white/70 px-3 text-sm font-medium text-bone shadow-sm outline-none transition-all placeholder:text-ash/70 focus:border-brass focus:ring-2 focus:ring-brass/40"
+        />
+      </div>
 
       <SearchableSelect
         label={t("filters.brand")}

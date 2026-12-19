@@ -14,6 +14,8 @@
     "engineCc": "{{value}} سی‌سی",
     "location": "موقعیت",
     "vin": "VIN",
+    "registrationNumber": "شماره ثبت",
+    "registrationNumberShort": "ثبت",
     "imported": "تاریخ واردات",
     "exterior": "بیرونی",
     "interior": "داخلی"
@@ -98,6 +100,8 @@
     "anyBodyType": "هر نوع بدنه",
     "anyEngineType": "هر نوع انجن",
     "anyColor": "هر رنگ",
+    "registrationNumber": "شماره ثبت",
+    "registrationNumberPlaceholder": "مثلاً SAF-000001",
     "apply": "اعمال فلترها",
     "reset": "بازنشانی"
   },
@@ -141,6 +145,7 @@
     "yearRange": "سال: {{min}} – {{max}}",
     "yearFrom": "سال: از {{min}}",
     "yearUpTo": "سال: تا {{max}}",
+    "registrationNumber": "شماره ثبت: {{value}}",
     "engineCc": "نوع انجن: {{value}} سی‌سی"
   },
   "infinite": {

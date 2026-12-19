@@ -61,6 +61,7 @@ const sameLocation = (a, b) =>
 
 // Only the requested filter fields are applied through the filter panel.
 const FILTER_KEYS = [
+  "registrationNumber",
   "brand",
   "model",
   "province",
@@ -137,6 +138,16 @@ const buildActiveChips = (filters, t, label) => {
       });
     }
   });
+
+  if (filters.registrationNumber) {
+    chips.push({
+      id: "registrationNumber",
+      label: t("chips.registrationNumber", {
+        value: filters.registrationNumber,
+      }),
+      keys: ["registrationNumber"],
+    });
+  }
 
   if (filters.engineCC) {
     chips.push({

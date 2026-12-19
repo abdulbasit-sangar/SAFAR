@@ -111,6 +111,15 @@ export const SpecsGrid = ({ car }) => {
         value={car.vin ? <span className="ltr-isolate">{car.vin}</span> : null}
       />
       <SpecCell
+        icon={HashIcon}
+        label={t("specs.registrationNumber")}
+        value={
+          car.registrationNumber ? (
+            <span className="ltr-isolate">{car.registrationNumber}</span>
+          ) : null
+        }
+      />
+      <SpecCell
         icon={CalendarIcon}
         label={t("specs.imported")}
         value={formatDate(car.importedDate)}
