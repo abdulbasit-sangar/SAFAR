@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/apiHelpers.js";
+import { isSecureCookieContext } from "../utils/cookieSecurity.js";
 
 // SECURITY FIX: Duplicate-key errors no longer echo the existing value.
 // Previously `email 'x@example.com' already exists` confirmed account
@@ -53,7 +54,13 @@ const errorHandler = (err, req, res, next) => {
 const statusCode = error.statusCode || 500;
   const message = error.message || "Internal Server Error";
   const errors = error.errors || [];
-  const stack = process.env.NODE_ENV === "development" ? error.stack : undefined;
+  // Stack traces only in local development. An HTTPS deployment
+  // never leaks them, even if NODE_ENV was left as "development"
+  // (which is exactly how the live Render backend was configured).
+  const stack =
+    process.env.NODE_ENV === "development" && !isSecureCookieContext(req)
+      ? error.stack
+      : undefined;
   const code = error.code || undefined;
 
   return res.status(statusCode).json({

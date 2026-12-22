@@ -1,5 +1,6 @@
 import { asyncHandler, ApiResponse, ApiError } from "../utils/apiHelpers.js";
-import { cookieOptions, refreshCookieNameForRole } from "../utils/tokenUtils.js";
+import { cookieOptionsFor, refreshCookieNameForRole } from "../utils/tokenUtils.js";
+import { isSecureCookieContext } from "../utils/cookieSecurity.js";
 import {
   loginAdminService,
   logoutAdminService,
@@ -41,10 +42,10 @@ const SELLER_COOKIE = () => refreshCookieNameForRole("seller");
 const frontendUrl = () =>
   (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
 
-const sendSession = (res, status, { admin, accessToken, refreshToken }, message) =>
+const sendSession = (req, res, status, { admin, accessToken, refreshToken }, message) =>
   res
     .status(status)
-    .cookie(SELLER_COOKIE(), refreshToken, cookieOptions)
+    .cookie(SELLER_COOKIE(), refreshToken, cookieOptionsFor(req))
     .json(new ApiResponse(status, { admin, accessToken }, message));
 
 // POST /api/sellers/register — public. Creates the account and emails
@@ -68,7 +69,7 @@ export const registerSeller = asyncHandler(async (req, res) => {
 // account and opens the seller dashboard (session issued here).
 export const verifySellerEmail = asyncHandler(async (req, res) => {
   const session = await verifySellerEmailService(req.body);
-  return sendSession(res, 200, session, "Email verified successfully");
+  return sendSession(req, res, 200, session, "Email verified successfully");
 });
 
 // POST /api/sellers/resend-email-code — public, generic response.
@@ -81,7 +82,7 @@ export const resendSellerEmailCode = asyncHandler(async (req, res) => {
 export const loginSeller = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const session = await loginAdminService({ email, password, expectedRole: "seller" });
-  return sendSession(res, 200, session, "Login successful");
+  return sendSession(req, res, 200, session, "Login successful");
 });
 
 export const refreshSellerToken = asyncHandler(async (req, res) => {
@@ -89,7 +90,7 @@ export const refreshSellerToken = asyncHandler(async (req, res) => {
   const { accessToken, refreshToken } = await refreshAccessTokenService(incoming, "seller");
   return res
     .status(200)
-    .cookie(SELLER_COOKIE(), refreshToken, cookieOptions)
+    .cookie(SELLER_COOKIE(), refreshToken, cookieOptionsFor(req))
     .json(new ApiResponse(200, { accessToken }, "Access token refreshed"));
 });
 
@@ -97,7 +98,7 @@ export const logoutSeller = asyncHandler(async (req, res) => {
   await logoutAdminService(req.admin._id);
   return res
     .status(200)
-    .clearCookie(SELLER_COOKIE(), cookieOptions)
+    .clearCookie(SELLER_COOKIE(), cookieOptionsFor(req))
     .json(new ApiResponse(200, {}, "Logged out successfully"));
 });
 
@@ -109,15 +110,15 @@ export const getSellerMe = asyncHandler(async (req, res) => {
 
 // ─── Google OAuth ──────────────────────────────────────────────────────
 const STATE_COOKIE = "googleOAuthState";
-const stateCookieOptions = {
+const stateCookieOptionsFor = (req) => ({
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: isSecureCookieContext(req),
   // Lax: the callback is a top-level GET redirect from Google, so the
   // cookie is sent; cross-site POSTs never carry it.
   sameSite: "Lax",
   maxAge: 10 * 60 * 1000,
   path: "/",
-};
+});
 
 // GET /api/sellers/google/status — lets the UI hide the button cleanly
 // when the deployment has no Google credentials configured yet.
@@ -135,7 +136,7 @@ export const googleStart = asyncHandler(async (req, res) => {
     return res.redirect(`${frontendUrl()}/seller/login?error=google_not_configured`);
   }
   const state = createOAuthState();
-  res.cookie(STATE_COOKIE, hashOAuthState(state), stateCookieOptions);
+  res.cookie(STATE_COOKIE, hashOAuthState(state), stateCookieOptionsFor(req));
   return res.redirect(buildGoogleAuthUrl(state));
 });
 
@@ -143,7 +144,7 @@ export const googleStart = asyncHandler(async (req, res) => {
 export const googleCallback = asyncHandler(async (req, res) => {
   const fail = (code) =>
     res.redirect(`${frontendUrl()}/seller/login?error=${code}`);
-  res.clearCookie(STATE_COOKIE, stateCookieOptions);
+  res.clearCookie(STATE_COOKIE, stateCookieOptionsFor(req));
   if (!isGoogleAuthConfigured()) return fail("google_not_configured");
   const { code, state, error } = req.query;
   if (error || !code || !oauthStateMatches(state, req.cookies?.[STATE_COOKIE])) {
@@ -155,7 +156,7 @@ export const googleCallback = asyncHandler(async (req, res) => {
     const { refreshToken } = await googleSellerService(claims);
     // Session rides the httpOnly refresh cookie; the SPA restores the
     // access token via POST /api/sellers/refresh on load. No token in URL.
-    res.cookie(SELLER_COOKIE(), refreshToken, cookieOptions);
+    res.cookie(SELLER_COOKIE(), refreshToken, cookieOptionsFor(req));
     return res.redirect(`${frontendUrl()}/seller/dashboard`);
   } catch (err) {
     console.error(`[google] callback failed: ${err.message}`);
@@ -192,7 +193,7 @@ export const setSellerPassword = asyncHandler(async (req, res) => {
   await seller.save();
   return res
     .status(200)
-    .clearCookie(SELLER_COOKIE(), cookieOptions)
+    .clearCookie(SELLER_COOKIE(), cookieOptionsFor(req))
     .json(new ApiResponse(200, {}, "Password set successfully. Please log in again."));
 });
 

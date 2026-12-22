@@ -4,7 +4,7 @@
 // Also added: change-password + forgot-password/OTP/reset-password
 // controllers for the new Admin Password Management feature.
 import { asyncHandler, ApiResponse } from "../utils/apiHelpers.js";
-import { cookieOptions, refreshCookieNameForRole } from "../utils/tokenUtils.js";
+import { cookieOptionsFor, refreshCookieNameForRole } from "../utils/tokenUtils.js";
 import {
   loginAdminService,
   logoutAdminService,
@@ -34,7 +34,7 @@ export const loginAdmin = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .cookie(refreshCookieNameForRole("superadmin"), refreshToken, cookieOptions)
+    .cookie(refreshCookieNameForRole("superadmin"), refreshToken, cookieOptionsFor(req))
     .json(new ApiResponse(200, { admin, accessToken }, "Login successful"));
 });
 
@@ -46,7 +46,7 @@ export const logoutAdmin = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .clearCookie(refreshCookieNameForRole("superadmin"), cookieOptions)
+    .clearCookie(refreshCookieNameForRole("superadmin"), cookieOptionsFor(req))
     .json(new ApiResponse(200, {}, "Logged out successfully"));
 });
 
@@ -61,7 +61,7 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .cookie(cookieName, newRefreshToken, cookieOptions)
+    .cookie(cookieName, newRefreshToken, cookieOptionsFor(req))
     .json(
       new ApiResponse(200, { accessToken }, "Access token refreshed")
     );
@@ -89,7 +89,7 @@ export const registerAdmin = asyncHandler(async (req, res) => {
 
   return res
     .status(201)
-    .cookie(refreshCookieNameForRole("superadmin"), refreshToken, cookieOptions)
+    .cookie(refreshCookieNameForRole("superadmin"), refreshToken, cookieOptionsFor(req))
     .json(new ApiResponse(201, { admin, accessToken }, "Admin registered successfully"));
 });
 
@@ -106,7 +106,7 @@ export const changePassword = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .clearCookie(refreshCookieNameForRole(req.admin.role), cookieOptions) // existing session invalidated
+    .clearCookie(refreshCookieNameForRole(req.admin.role), cookieOptionsFor(req)) // existing session invalidated
     .json(
       new ApiResponse(
         200,

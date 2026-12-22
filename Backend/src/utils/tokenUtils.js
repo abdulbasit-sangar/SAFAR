@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { crossSiteCookieOptions } from "./cookieSecurity.js";
 
 // Parse durations like "15m", "7d", "1h", "30s" to milliseconds.
 // Used so the refresh cookie lifetime always matches REFRESH_TOKEN_EXPIRY.
@@ -47,19 +48,23 @@ export const generateTokenPair = (payload) => {
 /**
  * Cookie options for the HttpOnly refresh token cookie.
  * SECURITY FIX: maxAge is derived from REFRESH_TOKEN_EXPIRY, not fixed
- * at 7 days. Secure/SameSite still depend on NODE_ENV=production, which
- * server.js now requires to be set explicitly.
+ * at 7 days. Secure/SameSite follow the deployment shape (see
+ * cookieSecurity.js), not NODE_ENV alone.
  */
-export const cookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
-  maxAge: parseDurationMs(process.env.REFRESH_TOKEN_EXPIRY, DEFAULT_REFRESH_MS),
-  // Path is kept as "/" deliberately: the logout controller clears this
-  // cookie, and a narrower path here could leave the old cookie behind
-  // if clearCookie is called without the same path.
-  path: "/",
-};
+export const cookieOptionsFor = (req) =>
+  crossSiteCookieOptions(req, {
+    httpOnly: true,
+    maxAge: parseDurationMs(process.env.REFRESH_TOKEN_EXPIRY, DEFAULT_REFRESH_MS),
+    // Path is kept as "/" deliberately: the logout controller clears this
+    // cookie, and a narrower path here could leave the old cookie behind
+    // if clearCookie is called without the same path.
+    path: "/",
+  });
+
+// Static fallback for callers without a request object. Controllers
+// must use cookieOptionsFor(req) so an HTTPS deployment gets
+// SameSite=None + Secure even if NODE_ENV was left as development.
+export const cookieOptions = cookieOptionsFor(undefined);
 
 /**
  * SESSION ISOLATION: each role gets its own refresh-token cookie name.

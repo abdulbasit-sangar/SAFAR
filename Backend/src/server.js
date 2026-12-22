@@ -34,6 +34,17 @@ const validateEnvironment = () => {
     );
   }
 
+  if (
+    nodeEnv !== "production" &&
+    (process.env.FRONTEND_URL || "").startsWith("https://")
+  ) {
+    console.warn(
+      "WARNING: FRONTEND_URL is HTTPS but NODE_ENV is not \"production\". " +
+        "This looks like a live deployment running in development mode: " +
+        "set NODE_ENV=production on the hosting provider (Render) and redeploy.",
+    );
+  }
+
   const required = [
     "MONGODB_URI",
     "ACCESS_TOKEN_SECRET",

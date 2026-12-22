@@ -1,21 +1,27 @@
 import crypto from "crypto";
 import { ApiError } from "../utils/apiHelpers.js";
+import { crossSiteCookieOptions } from "../utils/cookieSecurity.js";
 
 const CSRF_COOKIE = "csrfToken";
 const CSRF_HEADER = "x-csrf-token";
 const CSRF_MAX_AGE = 2 * 60 * 60 * 1000;
 
-const csrfCookieOptions = {
-  httpOnly: false, // Frontend JS must read it to send the header; keep SameSite + CORS as the real boundary.
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
-  maxAge: CSRF_MAX_AGE,
-  path: "/",
-};
+// SameSite=None + Secure whenever this is an HTTPS deployment
+// (production, HTTPS FRONTEND_URL, or HTTPS request), Lax only for
+// plain-HTTP local development. See utils/cookieSecurity.js for
+// why NODE_ENV alone must not decide this: on split-host Render
+// deployments a Lax cookie is never sent on the cross-site login
+// POST and every login fails CSRF verification.
+const csrfCookieOptionsFor = (req) =>
+  crossSiteCookieOptions(req, {
+    httpOnly: false, // Frontend JS must read it to send the header; keep SameSite + CORS as the real boundary.
+    maxAge: CSRF_MAX_AGE,
+    path: "/",
+  });
 
-const issueCsrfCookie = (res) => {
+const issueCsrfCookie = (req, res) => {
   const token = crypto.randomBytes(32).toString("hex");
-  res.cookie(CSRF_COOKIE, token, csrfCookieOptions);
+  res.cookie(CSRF_COOKIE, token, csrfCookieOptionsFor(req));
   return token;
 };
 
@@ -52,7 +58,16 @@ export const csrfProtection = (req, res, next) => {
   if (isAnonymousFavoritesMutation(req)) return next();
   if (isAnonymousAuctionRequest(req)) return next();
 
-  const cookieToken = req.cookies?.[CSRF_COOKIE] || issueCsrfCookie(res);
+  const existingCookieToken = req.cookies?.[CSRF_COOKIE];
+  const cookieToken = existingCookieToken || issueCsrfCookie(req, res);
+  if (existingCookieToken && !["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+    // Re-issue the SAME token with current cookie attributes. A
+    // browser holding the old SameSite=Lax cookie (issued before
+    // this fix) would otherwise keep withholding it on cross-site
+    // POSTs until it expired; this upgrades it to None+Secure on
+    // the next page load without rotating the token.
+    res.cookie(CSRF_COOKIE, cookieToken, csrfCookieOptionsFor(req));
+  }
   // Exposed for GET /api/admin/csrf: on split-host deployments (Render
   // frontend + backend on different hosts) the frontend cannot read
   // this cookie, so it reads the token from the response body instead.
