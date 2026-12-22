@@ -9,9 +9,8 @@ import assert from "node:assert/strict";
 const { isSecureCookieContext, crossSiteCookieOptions } = await import(
   "../src/utils/cookieSecurity.js"
 );
-const { csrfProtection } = await import(
-  "../src/middlewares/csrf.middleware.js"
-);
+const { csrfProtection, issueCsrfToken, isValidSignedCsrfToken } =
+  await import("../src/middlewares/csrf.middleware.js");
 const { cookieOptionsFor } = await import("../src/utils/tokenUtils.js");
 
 const withEnv = (env, fn) => {
@@ -129,11 +128,11 @@ test("CSRF still rejects header-only POST and accepts header+cookie", () => {
   );
 });
 
-test("existing Lax cookie is re-issued with None+Secure, same token", () => {
+test("existing valid signed cookie is re-issued with None+Secure, same token", () => {
   withEnv(
     { NODE_ENV: "development", FRONTEND_URL: "https://safar-baed.onrender.com" },
     () => {
-      const token = "b".repeat(64);
+      const token = issueCsrfToken();
       let issued;
       csrfProtection(
         { ...httpsReq, cookies: { csrfToken: token } },
@@ -147,6 +146,68 @@ test("existing Lax cookie is re-issued with None+Secure, same token", () => {
       assert.equal(issued.value, token);
       assert.equal(issued.options.sameSite, "None");
       assert.equal(issued.options.secure, true);
+    },
+  );
+});
+
+test("legacy unsigned cookie is upgraded to a signed token", () => {
+  withEnv(
+    { NODE_ENV: "development", FRONTEND_URL: "https://safar-baed.onrender.com" },
+    () => {
+      let issued;
+      csrfProtection(
+        { ...httpsReq, cookies: { csrfToken: "b".repeat(64) } },
+        {
+          cookie: (name, value, options) => {
+            issued = { name, value, options };
+          },
+        },
+        () => {},
+      );
+      assert.equal(isValidSignedCsrfToken(issued.value), true);
+      assert.equal(issued.options.sameSite, "None");
+      assert.equal(issued.options.secure, true);
+    },
+  );
+});
+
+// The 2026-12-22 follow-up failure: cookie attributes were fixed
+// (None+Secure live), yet login still 403'd because the browser
+// blocked the third-party cookie entirely (phone/incognito), so
+// the POST arrived header-only. A signed header token must pass
+// without any cookie; forged/tampered/expired tokens must not.
+test("signed header token passes without cookie; forged tokens rejected", () => {
+  withEnv(
+    { NODE_ENV: "development", FRONTEND_URL: "https://safar-baed.onrender.com" },
+    () => {
+      const post = (headerToken) => {
+        let err = "not-called";
+        csrfProtection(
+          {
+            method: "POST",
+            path: "/api/admin/login",
+            headers: {
+              "x-forwarded-proto": "https",
+              "x-csrf-token": headerToken,
+            },
+            cookies: {},
+          },
+          { cookie: () => {} },
+          (e) => {
+            err = e;
+          },
+        );
+        return err;
+      };
+
+      const token = issueCsrfToken();
+      assert.equal(post(token), undefined);
+
+      const tampered = token.slice(0, -2) + "xx";
+      assert.equal(post(tampered)?.statusCode, 403);
+      assert.equal(post("v1.9999999999999.forged.signature")?.statusCode, 403);
+      assert.equal(post(undefined)?.statusCode, 403);
+      assert.equal(isValidSignedCsrfToken("a".repeat(64)), false);
     },
   );
 });

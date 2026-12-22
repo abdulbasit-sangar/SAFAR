@@ -30,17 +30,18 @@ export const CSRF_TIMEOUT_MS = 10000;
 // GET /admin/csrf response body in memory.
 let csrfTokenFromBody = null;
 
-const ensureCsrfToken = async () => {
-  let token = readCookie("csrfToken") || csrfTokenFromBody;
-  if (token) return token;
+const ensureCsrfToken = async (forceRefresh = false) => {
+  // Body token first: on split-host production document.cookie can
+  // never contain the API host's cookie, and a stale same-name
+  // cookie on the frontend host must not shadow the real token.
+  if (!forceRefresh && csrfTokenFromBody) return csrfTokenFromBody;
 
   const { data } = await axios.get(`${BASE_URL}/admin/csrf`, {
     withCredentials: true,
     timeout: CSRF_TIMEOUT_MS,
   });
   csrfTokenFromBody = data?.data?.csrfToken || null;
-  token = readCookie("csrfToken") || csrfTokenFromBody;
-  return token;
+  return csrfTokenFromBody || readCookie("csrfToken");
 };
 
 export const UPLOAD_TIMEOUT_MS = 120000;
@@ -150,6 +151,22 @@ const createSessionClient = ({ role, refreshPath, logoutEvent }) => {
       const isAuthRoute = AUTH_ROUTES[role].some((p) =>
         originalRequest?.url?.includes(p),
       );
+
+      // CSRF token rejected (expired, rotated, or minted before a
+      // backend restart): fetch a fresh signed token and retry the
+      // original request exactly once instead of surfacing
+      // "Your session could not be verified" to the user.
+      if (
+        status === 403 &&
+        error.response?.data?.message === "Invalid CSRF token" &&
+        originalRequest &&
+        !originalRequest._csrfRetry
+      ) {
+        originalRequest._csrfRetry = true;
+        csrfTokenFromBody = null;
+        await ensureCsrfToken(true);
+        return instance(originalRequest);
+      }
 
       if (status !== 401 || isAuthRoute || originalRequest._retry) {
         return Promise.reject(error);
