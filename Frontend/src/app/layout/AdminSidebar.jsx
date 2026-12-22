@@ -10,13 +10,15 @@ import {
   UserIcon,
   UsersIcon,
   GlobeIcon,
+  AwardIcon,
+  BanknoteIcon,
+  CommentIcon,
+  SettingsIcon,
+  ShieldIcon,
 } from "../../shared/components/icons.jsx";
 
 // Paths are stored WITHOUT the area prefix. The prefix is picked from the
-// logged-in role: "/admin" for the main admin, "/manager" for managers.
-// The old hardcoded "/admin/..." links are what broke the manager sidebar:
-// every click sent a manager into the superadmin-only /admin area, whose
-// guard bounced them back to /manager/dashboard, so "nothing changed".
+// logged-in role: "/admin" for the main admin, "/seller" for sellers.
 const LINKS = [
   {
     path: "/dashboard",
@@ -54,11 +56,24 @@ const LINKS = [
 // Actual authorization is enforced by the backend and protected routes.
 const SUPERADMIN_LINKS = [
   {
-    path: "/managers",
-    labelKey: "admin.managers",
+    path: "/sellers",
+    labelKey: "admin.sellers",
     end: true,
     icon: UsersIcon,
   },
+];
+
+// Seller sidebar (spec order). Logout lives in the layout sidebar footer.
+const SELLER_LINKS = [
+  { path: "/dashboard", labelKey: "sellerNav.dashboard", ns: "seller", end: true, icon: DashboardIcon },
+  { path: "/listings", labelKey: "sellerNav.myListings", ns: "seller", end: true, icon: CarSilhouetteIcon },
+  { path: "/listings/create", labelKey: "sellerNav.createListing", ns: "seller", end: true, icon: PlusIcon },
+  { path: "/profile", labelKey: "sellerNav.myProfile", ns: "seller", end: true, icon: UserIcon },
+  { path: "/verification", labelKey: "sellerNav.verification", ns: "seller", end: true, icon: ShieldIcon },
+  { path: "/membership", labelKey: "sellerNav.membership", ns: "seller", end: true, icon: AwardIcon },
+  { path: "/payments", labelKey: "sellerNav.payments", ns: "seller", end: true, icon: BanknoteIcon },
+  { path: "/notifications", labelKey: "sellerNav.notifications", ns: "seller", end: true, icon: CommentIcon },
+  { path: "/settings", labelKey: "sellerNav.accountSettings", ns: "seller", end: true, icon: SettingsIcon },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -84,13 +99,14 @@ const linkClass = ({ isActive }) =>
 
 export const AdminSidebar = ({ onNavigate }) => {
   const { t } = useTranslation("layout");
+  const { t: tSeller } = useTranslation("seller");
   const { admin } = useAuth();
 
   const prefix = areaPrefixForRole(admin?.role);
   const baseLinks =
     admin?.role === "superadmin"
       ? [...LINKS, ...SUPERADMIN_LINKS]
-      : LINKS;
+      : SELLER_LINKS;
   const links = baseLinks.map((link) => ({
     ...link,
     to: `${prefix}${link.path}`,
@@ -103,7 +119,7 @@ export const AdminSidebar = ({ onNavigate }) => {
       })}
       className="flex flex-col gap-1.5 p-3"
     >
-      {links.map(({ to, labelKey, end = true, icon: Icon }) => (
+      {links.map(({ to, labelKey, ns, end = true, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
@@ -117,7 +133,7 @@ export const AdminSidebar = ({ onNavigate }) => {
           />
 
           <span className="min-w-0 flex-1 truncate">
-            {t(labelKey)}
+            {ns === "seller" ? tSeller(labelKey) : t(labelKey)}
           </span>
         </NavLink>
       ))}

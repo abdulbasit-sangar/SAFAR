@@ -103,3 +103,32 @@ If you did not request a manager account, you can safely ignore this email.`;
     html,
   });
 };
+
+/**
+ * Generic decision/notification email (seller verification, listing
+ * review). Plain text + minimal HTML, same transporter as OTP mail.
+ * Callers treat failures as best-effort (in-app notification is primary).
+ */
+export const sendNotificationEmail = async ({ to, subject, message }) => {
+  const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const frontendUrl = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
+  const text = `SAFAR\n\n${message}\n\n${frontendUrl ? `Open SAFAR: ${frontendUrl}/seller/dashboard\n` : ""}`;
+  const escapeHtml = (v) =>
+    String(v).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[c]);
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1a1a1a;">
+      <p style="letter-spacing: 2px; font-size: 12px; text-transform: uppercase; color: #2563eb; margin-bottom: 4px;">Safar</p>
+      <p style="color: #333; line-height: 1.6;">${escapeHtml(message)}</p>
+      ${frontendUrl ? `<p><a href="${frontendUrl}/seller/dashboard" style="color: #2563eb;">Open your seller dashboard</a></p>` : ""}
+    </div>
+  `;
+  await getTransporter().sendMail({
+    from: fromAddress,
+    to,
+    subject: `Safar — ${subject}`,
+    text,
+    html,
+  });
+};

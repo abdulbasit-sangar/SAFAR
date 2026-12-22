@@ -20,6 +20,8 @@ import {
   getFeaturedCarsService,
   deleteCarService,
   getCarOptionsService,
+  reviewCarService,
+  assertSellerOwnsCar,
 } from "../services/car.service.js";
 import {
   uploadManyToImageKit,
@@ -81,6 +83,7 @@ export const createCar = asyncHandler(async (req, res) => {
       `upload-rollback:${req.admin._id}:${idempotencyKey}`,
       claim.record._id,
       (images) => recordUploadedImages(claim.record._id, images),
+      req.admin,
     );
   } catch (error) {
     // The Car document does NOT exist yet at this point (createCarService
@@ -364,8 +367,32 @@ export const getCarOptions = asyncHandler(async (req, res) => {
 
 // DELETE /api/cars/:id
 export const deleteCar = asyncHandler(async (req, res) => {
+  // Sellers may delete only their own listings; superadmin any.
+  await assertSellerOwnsCar(req.admin, req.params.id);
   const result = await deleteCarService(req.params.id);
   return res
     .status(200)
     .json(new ApiResponse(200, result, "Car deleted successfully"));
+});
+
+// PATCH /api/cars/review/:id — superadmin approves/rejects a seller
+// listing before it is published (reason required on reject).
+export const reviewCar = asyncHandler(async (req, res) => {
+  const car = await reviewCarService(
+    req.admin,
+    req.params.id,
+    req.body?.decision,
+    req.body?.reason,
+  );
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { car },
+        car.reviewStatus === "approved"
+          ? "Listing approved and published"
+          : "Listing rejected",
+      ),
+    );
 });

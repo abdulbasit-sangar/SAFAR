@@ -10,7 +10,7 @@
   "role": {
     "superadmin": "Super Admin",
     "admin": "Admin",
-    "manager": "Manager"
+    "seller": "Seller"
   },
   "mileageUnit": {
     "km": "KM",

@@ -30,7 +30,6 @@
     "verifyEmailFirst": "Please verify your email before logging in.",
     "forbidden": "You do not have permission to perform this action.",
     "adminNotFound": "Admin not found.",
-    "managerNotFound": "Manager not found.",
     "carNotFound": "Listing not found.",
     "listingRequestNotFound": "This listing request could not be found.",
     "emailExists": "An account with this email already exists.",
@@ -64,6 +63,24 @@
     "reorderInvalid": "The image order is not valid. Please reload the page and try again.",
     "idempotencyKeyRequired": "Your request could not be verified. Please reload the page and try again.",
     "dbConnection": "We lost the connection to the database while saving. Nothing was saved for this attempt — please check Manage Listings, and try again if your listing isn't there.",
-    "managerEmailFailed": "The manager account was created, but the verification email could not be sent. Please try “Resend OTP” again later or contact the site owner."
+    "sellerNotFound": "Seller not found.",
+    "sellerNotVerified": "Your account is not verified yet. Complete your seller profile to get verified and start publishing vehicles.",
+    "googleFailed": "Google sign-in failed. Please try again.",
+    "googleNotConfigured": "Google sign-in is not configured yet. Please use email and password.",
+    "googleEmailUnverified": "Your Google email is not verified. Please verify it with Google and try again.",
+    "googleAdminEmail": "This email belongs to an admin account. Please use the admin sign-in.",
+    "googleAlreadyLinked": "This email is already linked to a different Google account.",
+    "alreadyVerifiedSeller": "Your seller account is already verified.",
+    "verificationPending": "Your verification is already pending review.",
+    "reasonRequired": "A reason is required.",
+    "invalidDecision": "That decision is not valid.",
+    "documentNotFound": "Document not found.",
+    "invalidDocumentType": "Invalid document type. Only PDF, JPEG, PNG and WEBP documents are allowed.",
+    "documentTooLarge": "Document too large. Maximum size is 5MB per document.",
+    "tooManyDocuments": "Too many documents. Maximum is 3 documents.",
+    "documentUploadFormat": "The document upload was not in the expected format.",
+    "googleOnlyNoPassword": "This account uses Google sign-in and has no password yet.",
+    "alreadyHasPassword": "This account already has a password. Use change password instead.",
+    "sellerRegistrationRate": "Too many seller registration requests. Please try again later."
   }
 }

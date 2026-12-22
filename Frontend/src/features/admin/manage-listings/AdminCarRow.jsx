@@ -48,6 +48,7 @@ export const AdminCarRow = ({
   onToggleSold,
   onManageImages,
   onDelete,
+  onReview,
   pending,
   imageLimits = IMAGE_LIMITS,
 }) => {
@@ -114,7 +115,7 @@ export const AdminCarRow = ({
 
   const openGallery = () => {
     if (!galleryImages.length) {
-      // Managers cannot manage pictures — for them an empty gallery
+      // Sellers cannot manage pictures — for them an empty gallery
       // simply does nothing instead of opening the image manager.
       if (isSuperAdmin) onManageImages(car);
       return;
@@ -227,7 +228,48 @@ export const AdminCarRow = ({
                 />
                 {car.isSold ? t("row.sold") : t("row.available")}
               </span>
+
+              {car.reviewStatus && car.reviewStatus !== "approved" && (
+                <span
+                  className={`inline-flex min-h-6 items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] font-medium ${
+                    car.reviewStatus === "pending"
+                      ? "border-amber-300 bg-amber-50 text-amber-700"
+                      : "border-[#F0CACA] bg-[#FCECEC] text-[#A52B2B]"
+                  }`}
+                >
+                  {car.reviewStatus === "pending"
+                    ? t("row.pendingReview")
+                    : t("row.rejectedReview")}
+                </span>
+              )}
             </div>
+
+            {car.reviewStatus === "rejected" && car.reviewReason && (
+              <p className="mt-2 rounded-lg border border-danger/20 bg-danger/5 px-2.5 py-1.5 text-[11px] leading-relaxed text-danger">
+                {t("row.reviewReason", { reason: car.reviewReason })}
+              </p>
+            )}
+
+            {isSuperAdmin && car.reviewStatus === "pending" && onReview && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={pending === "review-approve"}
+                  onClick={() => onReview(car, "approve")}
+                  className="rounded-lg bg-brass px-3 py-1.5 text-xs font-semibold text-white hover:bg-brass-dark disabled:opacity-50"
+                >
+                  {t("row.approveListing")}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending === "review-reject"}
+                  onClick={() => onReview(car, "reject")}
+                  className="rounded-lg border border-danger/40 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger/10 disabled:opacity-50"
+                >
+                  {t("row.rejectListing")}
+                </button>
+              </div>
+            )}
 
             {/* Publishing requirements */}
             {blockedFromPublish && (
@@ -320,7 +362,7 @@ export const AdminCarRow = ({
               )}
             </button>
 
-            {isSuperAdmin && (
+            {(
               <button
                 type="button"
                 onClick={() => onDelete(car)}

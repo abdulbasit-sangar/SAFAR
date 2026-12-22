@@ -9,7 +9,8 @@
     "start": "node src/server.js",
     "test": "node --test",
     "migrate:remove-steering-type": "node scripts/remove-steering-type.js",
-    "backfill:registration-numbers": "node scripts/backfill-registration-numbers.js"
+    "backfill:registration-numbers": "node scripts/backfill-registration-numbers.js",
+    "migrate:managers-to-sellers": "node scripts/migrate-managers-to-sellers.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -53,6 +53,10 @@ export const csrfProtection = (req, res, next) => {
   if (isAnonymousAuctionRequest(req)) return next();
 
   const cookieToken = req.cookies?.[CSRF_COOKIE] || issueCsrfCookie(res);
+  // Exposed for GET /api/admin/csrf: on split-host deployments (Render
+  // frontend + backend on different hosts) the frontend cannot read
+  // this cookie, so it reads the token from the response body instead.
+  req.csrfToken = cookieToken;
   const unsafeMethod = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
 
   if (!unsafeMethod) return next();

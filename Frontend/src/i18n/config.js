@@ -25,6 +25,7 @@ export const NAMESPACES = [
   "errors",
   "options",
   "auction",
+  "seller",
 ];
 export const DEFAULT_NAMESPACE = "common";
 

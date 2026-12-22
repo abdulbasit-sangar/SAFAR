@@ -81,6 +81,7 @@ const INITIAL_FORM = {
 
 export default function CreateListingPage() {
   const { t } = useTranslation("admin");
+  const { t: tSeller } = useTranslation("seller");
   const navigate = useNavigate();
   const toast = useToast();
   const { admin } = useAuth();
@@ -242,7 +243,11 @@ export default function CreateListingPage() {
       clearDraft();
       clearImages();
       setPriceTouched(false);
-      toast.success(t("create.success", { title: car.title }));
+      toast.success(
+        car.reviewStatus === "pending"
+          ? tSeller("nav.listingSubmitted", { title: car.title })
+          : t("create.success", { title: car.title }),
+      );
 
       navigate(areaPath(admin?.role, "/listings"));
     } catch (err) {
@@ -254,7 +259,11 @@ export default function CreateListingPage() {
           clearDraft();
           clearImages();
           setPriceTouched(false);
-          toast.success(t("create.success", { title: statusCar.title }));
+          toast.success(
+            statusCar.reviewStatus === "pending"
+              ? tSeller("nav.listingSubmitted", { title: statusCar.title })
+              : t("create.success", { title: statusCar.title }),
+          );
           navigate(areaPath(admin?.role, "/listings"));
           return;
         } catch {

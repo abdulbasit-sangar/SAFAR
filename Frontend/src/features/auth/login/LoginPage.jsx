@@ -18,16 +18,15 @@ import {
 } from "../../../shared/utils/validators.js";
 import { parseApiError } from "../../../services/api/client.js";
 import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons.jsx";
+import { GoogleButton } from "../shared/GoogleButton.jsx";
 
 // Shared login form, used by both areas through thin wrappers:
-//   AdminLoginPage   -> expectedRole="superadmin", dashboard "/admin/dashboard"
-//   ManagerLoginPage -> expectedRole="manager",   dashboard "/manager/dashboard"
-// The role is enforced by the BACKEND (loginSuperadmin / loginManager).
+//   AdminLoginPage  -> expectedRole="superadmin", dashboard "/admin/dashboard"
+//   SellerLoginPage -> expectedRole="seller",     dashboard "/seller/dashboard"
+// The role is enforced by the BACKEND (loginSuperadmin / loginSeller).
 // This page only routes the user to the right place after the backend
 // answers. Backend codes handled here:
-//   ACCOUNT_PENDING     -> /manager/pending (never logged in, inactive)
 //   ACCOUNT_DEACTIVATED -> inline error, no session is created
-//   EMAIL_NOT_VERIFIED  -> inline error, no session is created
 //   ROLE_MISMATCH       -> inline error + link to the other login page
 export const getAuthErrorCode = (err) => err?.response?.data?.code || null;
 
@@ -37,13 +36,15 @@ export default function LoginPage({
   dashboardPath,
 }) {
   const { t } = useTranslation("auth");
+  const { t: tSeller } = useTranslation("seller");
   const { loginAs } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const dashboard = dashboardPath || (expectedRole === "manager" ? "/manager/dashboard" : "/admin/dashboard");
-  const isManager = expectedRole === "manager";
+  const dashboard = dashboardPath || (expectedRole === "seller" ? "/seller/dashboard" : "/admin/dashboard");
+  const isSeller = expectedRole === "seller";
+  const googleError = new URLSearchParams(location.search).get("error");
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -67,24 +68,14 @@ export default function LoginPage({
     try {
       const me = await loginAs(expectedRole, form);
       toast.success(t("login.success"));
-      // Never trust a stored `from` path from the other area: a manager
+      // Never trust a stored `from` path from the other area: a seller
       // who was bounced from /admin/... must not land back in /admin.
       const fromPath = location.state?.from?.pathname;
-      const fromArea = fromPath?.startsWith("/manager/") ? "manager" : fromPath?.startsWith("/admin/") ? "superadmin" : null;
-      const redirectTo = fromArea === expectedRole ? fromPath : (me?.role === "manager" ? "/manager/dashboard" : "/admin/dashboard");
+      const fromArea = fromPath?.startsWith("/seller/") ? "seller" : fromPath?.startsWith("/admin/") ? "superadmin" : null;
+      const redirectTo = fromArea === expectedRole ? fromPath : (me?.role === "seller" ? "/seller/dashboard" : "/admin/dashboard");
       navigate(redirectTo || dashboard, { replace: true });
     } catch (err) {
-      const code = getAuthErrorCode(err);
-      if (code === "ACCOUNT_PENDING") {
-        // No session was created. Send them to the pending page with
-        // their email so it can show a personal message.
-        sessionStorage.setItem("managerPendingEmail", form.email.trim().toLowerCase());
-        navigate("/manager/pending", {
-          replace: true,
-          state: { email: form.email.trim().toLowerCase() },
-        });
-        return;
-      }
+      void getAuthErrorCode(err);
       const parsed = parseApiError(err);
       setFormError(parsed.errors.length ? parsed.errors : [parsed.message]);
       toast.error(parsed.message);
@@ -102,7 +93,21 @@ export default function LoginPage({
       />
 
       <AuthCardPanel>
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div className="space-y-4">
+          {isSeller && <GoogleButton />}
+          {isSeller && googleError && (
+            <AuthFormError
+              messages={[
+                googleError === "google_admin_email"
+                  ? tSeller("auth.googleAdminEmail")
+                  : googleError === "google_not_configured"
+                    ? tSeller("auth.googleNotConfigured")
+                    : tSeller("auth.googleFailed"),
+              ]}
+            />
+          )}
+        </div>
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
           <AuthFormError messages={formError} />
 
           <Input
@@ -136,7 +141,7 @@ export default function LoginPage({
           </div>
 
           <div className="flex justify-end">
-            <Link to={isManager ? "/manager/forgot-password" : "/admin/forgot-password"} className="text-xs text-brass-dark hover:underline">
+            <Link to={isSeller ? "/seller/forgot-password" : "/admin/forgot-password"} className="text-xs text-brass-dark hover:underline">
               {t("login.forgot")}
             </Link>
           </div>
@@ -147,11 +152,11 @@ export default function LoginPage({
         </form>
       </AuthCardPanel>
 
-      {isManager ? (
+      {isSeller ? (
         <AuthFootnote>
-          Don&apos;t have a manager account?{" "}
-          <Link to="/manager/register" className="text-brass-dark font-medium hover:underline">
-            Sign up
+          {tSeller("auth.noAccount")}{" "}
+          <Link to="/seller/register" className="text-brass-dark font-medium hover:underline">
+            {tSeller("auth.signUp")}
           </Link>
         </AuthFootnote>
       ) : (

@@ -17,6 +17,7 @@ import {
   toggleHideCar,
   toggleSoldCar,
   updateCarFeatures,
+  reviewCar,
 } from "../../../services/cars/carsApi.js";
 import { AdminCarRow } from "./AdminCarRow.jsx";
 import { EditFeaturesModal } from "./EditFeaturesModal.jsx";
@@ -306,6 +307,38 @@ export default function ManageListingsPage({
     );
   };
 
+  // Admin listing review: approve publishes, reject needs a reason.
+  const handleReview = async (car, decision) => {
+    let reason = "";
+    if (decision === "reject") {
+      reason = window.prompt(t("listings.reviewRejectPrompt")) || "";
+      if (!reason.trim()) {
+        toast.error(t("listings.reviewReasonRequired"));
+        return;
+      }
+    }
+    setPendingId({ id: car._id, action: `review-${decision}` });
+    try {
+      const updated = await reviewCar(car._id, decision, reason.trim());
+      setCars((previous) =>
+        previous.map((item) =>
+          item._id === car._id
+            ? { ...item, reviewStatus: updated.reviewStatus, reviewReason: updated.reviewReason }
+            : item,
+        ),
+      );
+      toast.success(
+        decision === "approve"
+          ? t("listings.reviewApproved")
+          : t("listings.reviewRejected"),
+      );
+    } catch (err) {
+      toast.error(parseApiError(err).message);
+    } finally {
+      setPendingId(null);
+    }
+  };
+
   const handlePageChange = (nextPage) => {
     updateParams({ page: nextPage === 1 ? null : nextPage });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -394,6 +427,8 @@ export default function ManageListingsPage({
               <option value="sold">{t("listings.statusSold")}</option>
               <option value="hidden">{t("listings.statusHidden")}</option>
               <option value="featured">{t("listings.statusFeatured")}</option>
+              <option value="pending_review">{t("listings.statusPendingReview")}</option>
+              <option value="rejected_review">{t("listings.statusRejectedReview")}</option>
             </Select>
             {!fixedProvince && (
               <Select
@@ -486,6 +521,7 @@ export default function ManageListingsPage({
                 onEditFeatures={setEditingFeaturesCar}
                 onManageImages={setManagingImagesCar}
                 onDelete={handleDelete}
+                onReview={handleReview}
                 imageLimits={imageLimits}
               />
             ))}

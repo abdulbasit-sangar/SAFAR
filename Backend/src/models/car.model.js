@@ -488,6 +488,20 @@ const carSchema = new mongoose.Schema(
       ref: "Admin",
       index: true,
     },
+
+    // Seller listing review: seller-created listings start "pending"
+    // and only become public after admin approval. Admin-created and
+    // pre-existing listings are "approved" (default + $nin public
+    // filter also treats a missing field as approved for legacy docs).
+    reviewStatus: {
+      type: String,
+      enum: ["approved", "pending", "rejected"],
+      default: "approved",
+      index: true,
+    },
+    reviewReason: { type: String, trim: true, maxlength: 1000 },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" },
+    reviewedAt: { type: Date },
   },
   {
     timestamps: true, // createdAt, updatedAt

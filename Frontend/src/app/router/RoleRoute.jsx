@@ -11,7 +11,7 @@ import { Spinner } from "../../shared/components/Spinner.jsx";
 //   <RoleRoute allowedRoles={["superadmin"]} loginPath="/admin/login">
 //     <AdminLayout />
 //   </RoleRoute>
-//   <RoleRoute allowedRoles={["manager"]} loginPath="/manager/login">
+//   <RoleRoute allowedRoles={["seller"]} loginPath="/seller/login">
 //     <AdminLayout />
 //   </RoleRoute>
 export const RoleRoute = ({ allowedRoles, loginPath, children }) => {
@@ -34,7 +34,7 @@ export const RoleRoute = ({ allowedRoles, loginPath, children }) => {
     // Logged in, but for the other area. Send them to their own
     // dashboard, not to a generic page where they might guess URLs.
     const ownDashboard =
-      admin?.role === "manager" ? "/manager/dashboard" : "/admin/dashboard";
+      admin?.role === "seller" || admin?.role === "manager" ? "/seller/dashboard" : "/admin/dashboard";
     return <Navigate to={ownDashboard} replace />;
   }
 
@@ -48,8 +48,8 @@ export const SuperAdminOnlyRoute = ({ children }) => (
   </RoleRoute>
 );
 
-export const ManagerOnlyRoute = ({ children }) => (
-  <RoleRoute allowedRoles={["manager"]} loginPath="/manager/login">
+export const SellerOnlyRoute = ({ children }) => (
+  <RoleRoute allowedRoles={["seller"]} loginPath="/seller/login">
     {children}
   </RoleRoute>
 );

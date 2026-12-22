@@ -41,8 +41,8 @@
       "engineType": "د انجن ډول",
       "interiorColor": "د دننه رنګ",
       "address": "پته",
-      "auctionProvider": "\u0644\u06cc\u0644\u0627\u0645",
-      "exteriorColor": "\u0628\u0647\u0631\u0646\u06cd \u0631\u0646\u06ab",
+      "auctionProvider": "لیلام",
+      "exteriorColor": "بهرنۍ رنګ",
       "expenseNotes": "د لګښتونو یادښتونه"
     },
     "fixFields": "مهرباني وکړئ په نښه شوي ډګرونه سم کړئ.",
@@ -77,7 +77,7 @@
       "provinces": "د افغانستان ولایتونه",
       "transmission": "ګیر سیستم وټاکئ",
       "titleType": "د سرلیک ډول وټاکئ",
-      "auctionProvider": "\u062f \u0644\u06cc\u0644\u0627\u0645 \u0634\u0631\u06a9\u062a \u0648\u067c\u0627\u06a9\u0626",
+      "auctionProvider": "د لیلام شرکت وټاکئ",
       "year": "کال وټاکئ"
     },
     "success": "“{{title}}” په بریالیتوب سره لیست شو. انځورونه په بریالیتوب سره پورته شول.",
@@ -175,7 +175,9 @@
     "loadErrorTitle": "دا اعلان ونه لوډېد",
     "noChanges": "د خوندي کولو لپاره بدلون نشته.",
     "save": "بدلونونه خوندي کړئ",
-    "sections": { "imagesStatus": "انځورونه او حالت" },
+    "sections": {
+      "imagesStatus": "انځورونه او حالت"
+    },
     "success": "«{{title}}» په بریالیتوب سره سم شو.",
     "title": "موټر سمول"
   },
@@ -236,29 +238,13 @@
     "statusSold": "پلورل شوی",
     "title": "د اعلانونو اداره",
     "untitled": "دا اعلان",
-    "visibleToast": "اعلان بیا ښکاره شو."
-  },
-  "managers": {
-    "activate": "فعال کړئ",
-    "activated": "مدیر په بریالیتوب سره فعال شو.",
-    "active": "فعال",
-    "confirmDeactivate": "“{{name}}” غیرفعال کړئ؟ تر هغه به ونه شي کولای ننوځي چې بیا فعال شي.",
-    "confirmDelete": "مدیر “{{name}}” ړنګ کړئ؟ دا کار بیرته نه شي کېدای.",
-    "created": "جوړ شوی: {{date}}",
-    "deactivate": "غیرفعال کړئ",
-    "deactivated": "غیرفعال شوی",
-    "deactivatedToast": "مدیر په بریالیتوب سره غیرفعال شو.",
-    "delete": "ړنګول",
-    "deleted": "مدیر په بریالیتوب سره ړنګ شو.",
-    "emailUnverified": "بریښنالیک تایید شوی نه دی",
-    "emailVerified": "بریښنالیک تایید شوی",
-    "emptyDescription": "هغه مدیران چې ثبت شي، وروسته له جوړېدو به دلته ښکاره شي.",
-    "emptyTitle": "تر اوسه مدیران نشته",
-    "eyebrow": "ډله",
-    "lastLogin": "وروستی ننوتل: {{date}}",
-    "never": "هیڅکله",
-    "subtitle": "فرعي اډمین حسابونه وګورئ او اداره یې کړئ. یوازې لوی اډمینان کولای شي مدیر فعال، غیرفعال یا ړنګ کړي.",
-    "title": "مدیران"
+    "visibleToast": "اعلان بیا ښکاره شو.",
+    "statusPendingReview": "بیاکتنه په تمه ده",
+    "statusRejectedReview": "رد شوی (بیاکتنه)",
+    "reviewRejectPrompt": "د دې اعلان د ردولو لامل (پلورونکی به یې وویني):",
+    "reviewReasonRequired": "د اعلان ردولو پر مهال لامل اړین دی.",
+    "reviewApproved": "اعلان ومنل شو او خپور شو.",
+    "reviewRejected": "اعلان رد شو."
   },
   "row": {
     "available": "موجود",
@@ -283,6 +269,11 @@
     "viewImage": "{{count}} انځور وګورئ",
     "viewLive": "ژوندی وګورئ",
     "viewPhotos": "د {{title}} انځورونه وګورئ",
-    "visible": "ښکاره"
+    "visible": "ښکاره",
+    "pendingReview": "بیاکتنه په تمه ده",
+    "rejectedReview": "رد شوی",
+    "reviewReason": "د بیاکتنې لامل: {{reason}}",
+    "approveListing": "منل او خپرول",
+    "rejectListing": "رد کړئ"
   }
 }

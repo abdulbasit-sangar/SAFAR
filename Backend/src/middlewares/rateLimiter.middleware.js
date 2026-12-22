@@ -111,7 +111,7 @@ export const otpRequestLimiter = createLimiter(
 export const managerRegisterLimiter = createLimiter(
   15 * 60 * 1000,
   5,
-  "Too many manager registration requests. Please try again later.",
+  "Too many seller registration requests. Please try again later.",
   ipAndEmailKey,
   "manager-register",
 );

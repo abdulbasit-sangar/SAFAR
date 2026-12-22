@@ -69,10 +69,12 @@ export const cookieOptions = {
  */
 export const REFRESH_COOKIE_NAMES = {
   superadmin: "adminRefreshToken",
-  manager: "managerRefreshToken",
+  seller: "sellerRefreshToken",
+  // Legacy alias: managers are sellers now and share the seller cookie.
+  manager: "sellerRefreshToken",
 };
 
 export const refreshCookieNameForRole = (role) =>
-  role === "manager"
-    ? REFRESH_COOKIE_NAMES.manager
+  role === "seller" || role === "manager"
+    ? REFRESH_COOKIE_NAMES.seller
     : REFRESH_COOKIE_NAMES.superadmin;

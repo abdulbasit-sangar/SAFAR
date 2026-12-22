@@ -21,7 +21,7 @@ test("car index inventory matches the audited set", () => {
   // isHidden (five compounds share the prefix), {isHidden,isSold} (no query
   // combines both). Added: images.public_id (multikey, for pre-deletion
   // reference checks that otherwise scan the whole collection per delete).
-  // 2026-11-21: +1 → 18. {province:1, saleTime:1} serves the USA Auction
+  // 2026-12-22: +1 reviewStatus (seller listing review). 2026-11-21: +1 → 18. {province:1, saleTime:1} serves the USA Auction
   // Cars page sort (sale_time) filtered to the one province value.
   const expected = new Set(
     [
@@ -44,6 +44,7 @@ test("car index inventory matches the audited set", () => {
       { "images.public_id": 1 },
       { province: 1, saleTime: 1 },
       { registrationNumber: 1 }, // unique, sparse
+      { reviewStatus: 1 }, // seller listing review queue / public filter
     ].map(specKey),
   );
 
@@ -51,7 +52,7 @@ test("car index inventory matches the audited set", () => {
   const extra = [...actual].filter((s) => !expected.has(s));
   assert.deepEqual(missing, [], `missing indexes: ${missing.join(", ")}`);
   assert.deepEqual(extra, [], `unexpected indexes: ${extra.join(", ")}`);
-  assert.equal(actual.size, 19);
+  assert.equal(actual.size, 20);
 });
 
 test("removed indexes stay removed", () => {

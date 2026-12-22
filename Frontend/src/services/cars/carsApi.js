@@ -291,3 +291,10 @@ export const SORT_OPTIONS = [
   { value: "price_desc", label: "Price: high to low" },
   { value: "mileage_low", label: "Mileage: low to high" },
 ];
+
+// PATCH /api/cars/review/:id — superadmin approves/rejects a seller
+// listing before it is published (reason required on reject).
+export const reviewCar = async (id, decision, reason = "") => {
+  const { data } = await apiClient.patch(`/cars/review/${id}`, { decision, reason });
+  return data.data.car;
+};

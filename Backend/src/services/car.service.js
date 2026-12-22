@@ -35,6 +35,8 @@ import {
   normalizeRegistrationNumber,
 } from "../utils/registrationNumber.js";
 import { createImageCleanupTask } from "./imageCleanup.service.js";
+import Admin from "../models/admin.model.js";
+import { notifyUser, notifySuperadmins, logActivity } from "./notification.service.js";
 import { minImagesError, maxImagesError } from "../utils/imageRules.js";
 import {
   computeExpenseTotals,
@@ -59,8 +61,10 @@ export const validateObjectId = (id, label = "ID") => {
 //
 // This replaces the old opt-in `requireCarAccess` helper: ownership is now
 // always enforced, not behind a CAR_MANAGER_OWNERSHIP flag.
-export const assertManagerOwnsCar = async (admin, id) => {
-  if (!admin || admin.role !== "manager") return; // superadmin: no restriction
+export const isSellerRole = (role) => role === "seller" || role === "manager";
+
+export const assertSellerOwnsCar = async (admin, id) => {
+  if (!admin || !isSellerRole(admin.role)) return; // superadmin: no restriction
   validateObjectId(id, "car ID");
   const car = await Car.findById(id).select("createdBy").lean();
   if (!car) throw new ApiError(404, "Car not found");
@@ -89,6 +93,12 @@ const buildProvinceFilter = (province) => {
 // (includeHidden=true) intentionally does NOT apply this exclusion —
 // admins/managers must see and manage every listing.
 const NOT_USA_AUCTION = { province: { $ne: LOCATION_USA_AUCTION } };
+
+// Only admin-approved listings are public. $nin also matches legacy
+// documents without the field (pre-review listings stay public).
+export const PUBLIC_REVIEW_FILTER = {
+  reviewStatus: { $nin: ["pending", "rejected"] },
+};
 
 // Public card projections — the USA auction fields are included so the
 // USA page cards can show sale time / lot number / link without a second
@@ -214,7 +224,29 @@ export const createCarService = async (
   cleanupOperationKey,
   creationOperationId,
   onUploaded,
+  actor = null,
 ) => {
+  // Backend listing-permission gate (not just UI): unverified sellers
+  // cannot create listings at all; verified sellers' listings start
+  // pending admin review. Superadmin listings publish as before.
+  let reviewStatus = "approved";
+  if (actor && isSellerRole(actor.role)) {
+    const seller = await Admin.findById(actor._id).select(
+      "role verificationStatus isActive",
+    );
+    const verified =
+      seller &&
+      (seller.verificationStatus === "verified" || seller.role === "manager");
+    if (!seller || !seller.isActive || !verified) {
+      throw new ApiError(
+        403,
+        "Your seller account is not verified yet. Complete your seller profile to get verified and start publishing vehicles.",
+        [],
+        "SELLER_NOT_VERIFIED",
+      );
+    }
+    reviewStatus = "pending";
+  }
   let images = [];
   try {
     images = await uploadManyToImageKit(files);
@@ -251,8 +283,15 @@ export const createCarService = async (
     // Registration Number is always generated here, server-side, from the
     // atomic counter — a client-sent registrationNumber is discarded so
     // no admin/seller (or API caller) can pick, duplicate or reuse one.
-    const { registrationNumber: _clientRegistrationNumber, ...safeCarData } =
-      carData;
+    const {
+      registrationNumber: _clientRegistrationNumber,
+      reviewStatus: _clientReviewStatus,
+      reviewReason: _clientReviewReason,
+      reviewedBy: _clientReviewedBy,
+      reviewedAt: _clientReviewedAt,
+      createdBy: _clientCreatedBy,
+      ...safeCarData
+    } = carData;
     const registrationNumber = await nextRegistrationNumber();
 
     const car = await Car.create({
@@ -264,8 +303,18 @@ export const createCarService = async (
       expenseTotals: computeExpenseTotals(safeCarData.expenses),
       images,
       createdBy,
+      reviewStatus,
       ...(creationOperationId && { creationOperationId }),
     });
+
+    if (reviewStatus === "pending") {
+      notifySuperadmins({
+        type: "listing_pending_review",
+        title: "New seller listing pending review",
+        message: `A seller submitted "${car.title}" for review before publishing.`,
+        link: "/admin/listings",
+      }).catch(() => {});
+    }
 
     // This is recovery metadata only. It must not delay the successful Car
     // response or turn a saved listing into a reported failure.
@@ -319,11 +368,11 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
   const sortOption = SORT_MAP[query.sort] || SORT_MAP.newest;
   const filter = includeHidden
     ? {}
-    : { isHidden: false, featured: { $ne: true }, ...NOT_USA_AUCTION };
+    : { isHidden: false, featured: { $ne: true }, ...NOT_USA_AUCTION, ...PUBLIC_REVIEW_FILTER };
 
   // Managers see ONLY their own listings — a new manager account starts
   // empty until the manager creates their first listing.
-  if (admin?.role === "manager") {
+  if (isSellerRole(admin?.role)) {
     filter.createdBy = admin._id;
   }
 
@@ -363,6 +412,10 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
       filter.isHidden = true;
     } else if (status === "featured") {
       filter.featured = true;
+    } else if (status === "pending_review") {
+      filter.reviewStatus = "pending";
+    } else if (status === "rejected_review") {
+      filter.reviewStatus = "rejected";
     }
 
     // Location filter for the Manage Listings pages (admin/… and
@@ -395,7 +448,7 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
     runPagedQuery(
       Car.find(filter)
         .select(
-          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber ${imageField} featured isSold features slug createdAt isHidden ${PUBLIC_AUCTION_FIELDS}`,
+          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber ${imageField} featured isSold features slug createdAt isHidden reviewStatus reviewReason ${PUBLIC_AUCTION_FIELDS}`,
         )
         .sort(sortOption)
         .skip(skip),
@@ -423,7 +476,7 @@ export const getCarByIdService = async (id) => {
   // Seller Information now lives directly on the car (sellerPhone/
   // sellerWhatsapp/sellerLocation — see car.model.js), so no populate is
   // needed to show it on the details page.
-  const car = await Car.findOne({ _id: id, isHidden: false })
+  const car = await Car.findOne({ _id: id, isHidden: false, ...PUBLIC_REVIEW_FILTER })
     .select("-__v")
     .lean();
 
@@ -553,6 +606,7 @@ export const searchCarsService = async (query = {}) => {
   const tokens = keyword.trim().split(/\s+/).slice(0, 8);
   const filter = {
     isHidden: false,
+    ...PUBLIC_REVIEW_FILTER,
     // Sponsored cars ARE included: the search page has no sponsored row
     // to duplicate, and excluding them made an exact search for a
     // sponsored car return nothing. USA Auction Cars stay excluded —
@@ -613,6 +667,7 @@ export const filterCarsService = async (query = {}) => {
   // getAllCarsService (see comment there for the full bug explanation).
   const filter = {
     isHidden: false,
+    ...PUBLIC_REVIEW_FILTER,
     ...(query.includeFeatured === "true" ? {} : { featured: { $ne: true } }),
   };
 
@@ -712,7 +767,7 @@ export const filterCarsService = async (query = {}) => {
 export const getSimilarCarsService = async (id) => {
   validateObjectId(id, "car ID");
 
-  const source = await Car.findOne({ _id: id, isHidden: false })
+  const source = await Car.findOne({ _id: id, isHidden: false, ...PUBLIC_REVIEW_FILTER })
     .select("model province")
     .lean();
 
@@ -723,6 +778,7 @@ export const getSimilarCarsService = async (id) => {
   // listings; ordinary listings never recommend a USA auction car.
   const filter = {
     isHidden: false,
+    ...PUBLIC_REVIEW_FILTER,
     featured: { $ne: true }, // don't recommend a sponsored car as a "similar" one — keeps categories separate
     _id: { $ne: source._id },
     model: source.model,
@@ -811,7 +867,7 @@ export const toggleHideCarService = async (id) => {
 
 export const toggleSoldCarService = async (id, admin = null) => {
   validateObjectId(id, "car ID");
-  await assertManagerOwnsCar(admin, id);
+  await assertSellerOwnsCar(admin, id);
 
   const car = await Car.findById(id).select("isSold");
   if (!car) throw new ApiError(404, "Car not found");
@@ -832,14 +888,21 @@ export const toggleSoldCarService = async (id, admin = null) => {
 // (car.validator.js) before this ever runs — this service just persists them.
 export const updateCarFeaturesService = async (id, features = [], admin = null) => {
   validateObjectId(id, "car ID");
-  await assertManagerOwnsCar(admin, id);
+  await assertSellerOwnsCar(admin, id);
 
   const car = await Car.findById(id).select("_id");
   if (!car) throw new ApiError(404, "Car not found");
 
   const updated = await Car.findByIdAndUpdate(
     id,
-    { $set: { features } },
+    {
+      $set: {
+        features,
+        ...(admin && isSellerRole(admin.role)
+          ? { reviewStatus: "pending", reviewReason: "" }
+          : {}),
+      },
+    },
     { new: true, select: "title features" },
   ).lean();
 
@@ -855,7 +918,7 @@ export const updateCarFeaturesService = async (id, features = [], admin = null) 
 // the Edit Vehicle form.
 export const getAdminCarByIdService = async (id, admin = null) => {
   validateObjectId(id, "car ID");
-  await assertManagerOwnsCar(admin, id);
+  await assertSellerOwnsCar(admin, id);
   const car = await Car.findById(id).select("-__v").lean();
   if (!car) throw new ApiError(404, "Car not found");
   return car;
@@ -927,7 +990,7 @@ const CLEARABLE_CAR_FIELDS = new Set([
 
 export const updateCarService = async (id, data = {}, admin = null) => {
   validateObjectId(id, "car ID");
-  await assertManagerOwnsCar(admin, id);
+  await assertSellerOwnsCar(admin, id);
 
   const car = await Car.findById(id);
   if (!car) throw new ApiError(404, "Car not found");
@@ -968,6 +1031,13 @@ export const updateCarService = async (id, data = {}, admin = null) => {
       : car.expenses;
   car.expenseTotals = computeExpenseTotals(storedExpenses);
 
+  // Seller edits return the listing to admin review before it is
+  // public again (admin edits keep the current review state).
+  if (admin && isSellerRole(admin.role)) {
+    car.reviewStatus = "pending";
+    car.reviewReason = "";
+  }
+
   await car.save();
 
   const updated = car.toObject();
@@ -984,7 +1054,7 @@ export const updateCarService = async (id, data = {}, admin = null) => {
 // early exit — addCarImagesService below re-enforces the cap atomically.
 export const assertCanAddImagesService = async (id, incomingCount, admin = null) => {
   validateObjectId(id, "car ID");
-  await assertManagerOwnsCar(admin, id);
+  await assertSellerOwnsCar(admin, id);
   const car = await Car.findById(id).select("images").lean();
   if (!car) throw new ApiError(404, "Car not found");
   const current = car.images?.length || 0;
@@ -999,7 +1069,7 @@ export const assertCanAddImagesService = async (id, incomingCount, admin = null)
 // requests cannot push the total past the limit.
 export const addCarImagesService = async (id, newImages = [], admin = null) => {
   validateObjectId(id, "car ID");
-  await assertManagerOwnsCar(admin, id);
+  await assertSellerOwnsCar(admin, id);
 
   const car = await Car.findById(id).select("images");
   if (!car) throw new ApiError(404, "Car not found");
@@ -1018,7 +1088,12 @@ export const addCarImagesService = async (id, newImages = [], admin = null) => {
         ],
       },
     },
-    { $push: { images: { $each: newImages } } },
+    {
+      $push: { images: { $each: newImages } },
+      ...(admin && isSellerRole(admin.role)
+        ? { $set: { reviewStatus: "pending", reviewReason: "" } }
+        : {}),
+    },
     { new: true, runValidators: true, select: "title images" },
   ).lean();
 
@@ -1121,7 +1196,7 @@ export const replaceCarImagesService = async (id, newImages = []) => {
 // endpoints for that), which keeps the operation unambiguous.
 export const reorderCarImagesService = async (id, orderedPublicIds = [], admin = null) => {
   validateObjectId(id, "car ID");
-  await assertManagerOwnsCar(admin, id);
+  await assertSellerOwnsCar(admin, id);
 
   const car = await Car.findById(id).select("images");
   if (!car) throw new ApiError(404, "Car not found");
@@ -1143,7 +1218,14 @@ export const reorderCarImagesService = async (id, orderedPublicIds = [], admin =
 
   const updated = await Car.findByIdAndUpdate(
     id,
-    { $set: { images: reordered } },
+    {
+      $set: {
+        images: reordered,
+        ...(admin && isSellerRole(admin.role)
+          ? { reviewStatus: "pending", reviewReason: "" }
+          : {}),
+      },
+    },
     { new: true, select: "title images" },
   ).lean();
 
@@ -1159,6 +1241,7 @@ export const getFeaturedCarsService = async (limitNum = 8, province = "") => {
     isHidden: false,
     featured: true,
     ...NOT_USA_AUCTION,
+    ...PUBLIC_REVIEW_FILTER,
   };
 
   if (province === LOCATION_AFGHANISTAN) {
@@ -1249,4 +1332,54 @@ export const deleteCarService = async (id) => {
     throw error;
   }
   return { deleted: true };
+};
+
+// Backward-compatible name (older imports/tests).
+export const assertManagerOwnsCar = assertSellerOwnsCar;
+
+// ─── Admin listing review ──────────────────────────────────────────────
+// Approve -> public (subject to isHidden). Reject -> stays non-public
+// with a required reason; the seller can edit (back to pending) and
+// resubmit. Every decision notifies the seller and is activity-logged.
+export const reviewCarService = async (admin, id, decision, reason = "") => {
+  validateObjectId(id, "car ID");
+  if (!["approve", "reject"].includes(decision)) {
+    throw new ApiError(400, "Invalid listing review decision");
+  }
+  const cleanReason = String(reason || "").trim();
+  if (decision === "reject" && !cleanReason) {
+    throw new ApiError(400, "A reason is required when rejecting a listing.");
+  }
+  const car = await Car.findById(id);
+  if (!car) throw new ApiError(404, "Car not found");
+  car.reviewStatus = decision === "approve" ? "approved" : "rejected";
+  car.reviewReason = decision === "approve" ? "" : cleanReason;
+  car.reviewedBy = admin._id;
+  car.reviewedAt = new Date();
+  await car.save();
+
+  if (car.createdBy && String(car.createdBy) !== String(admin._id)) {
+    await notifyUser({
+      recipient: car.createdBy,
+      type: decision === "approve" ? "listing_approved" : "listing_rejected",
+      title: decision === "approve" ? "Listing approved" : "Listing rejected",
+      message:
+        decision === "approve"
+          ? `Your listing "${car.title}" was approved and is now published.`
+          : `Your listing "${car.title}" was rejected. Reason: ${cleanReason}`,
+      link: "/seller/listings",
+      email: true,
+    });
+  }
+  await logActivity({
+    actor: admin._id,
+    actorRole: admin.role,
+    action: decision === "approve" ? "listing.approved" : "listing.rejected",
+    targetType: "listing",
+    targetId: car._id,
+    details: cleanReason || `Listing "${car.title}" approved`,
+  });
+  const result = car.toObject();
+  delete result.__v;
+  return result;
 };

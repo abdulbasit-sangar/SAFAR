@@ -8,7 +8,7 @@ const adminSchema = new mongoose.Schema(
       required: [true, "Username is required"],
       trim: true,
       minlength: [3, "Username must be at least 3 characters"],
-      maxlength: [30, "Username must not exceed 30 characters"],
+      maxlength: [80, "Username must not exceed 80 characters"],
     },
     email: {
       type: String,
@@ -20,15 +20,72 @@ const adminSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      // Required for password accounts; Google-only sellers have no
+      // password until they set one in Account Settings.
+      required: [
+        function () {
+          return !this.googleId;
+        },
+        "Password is required",
+      ],
       minlength: [8, "Password must be at least 8 characters"],
       maxlength: [128, "Password must not exceed 128 characters"],
       select: false,
     },
     role: {
       type: String,
-      enum: ["superadmin", "manager"],
+      // "manager" is the legacy value for what is now a Seller. It stays
+      // in the enum so existing accounts keep loading; auth normalizes
+      // it to "seller" and the migration script rewrites it permanently.
+      enum: ["superadmin", "manager", "seller"],
       default: "superadmin",
+      index: true,
+    },
+    // ─── Seller profile / verification ────────────────────────────────
+    avatarUrl: { type: String, trim: true, maxlength: 500 },
+    googleId: { type: String, trim: true, select: false },
+    authProviders: {
+      type: [String],
+      enum: ["password", "google"],
+      default: ["password"],
+    },
+    phone: { type: String, trim: true, maxlength: 30 },
+    address: { type: String, trim: true, maxlength: 300 },
+    city: { type: String, trim: true, maxlength: 100 },
+    province: { type: String, trim: true, maxlength: 100 },
+    sellerType: {
+      type: String,
+      enum: ["individual", "dealer"],
+    },
+    businessName: { type: String, trim: true, maxlength: 150 },
+    businessDetails: { type: String, trim: true, maxlength: 1000 },
+    // Separate from paid membership and from emailVerified/isActive:
+    // unverified -> pending (submitted) -> verified | rejected | needs_info
+    verificationStatus: {
+      type: String,
+      enum: ["unverified", "pending", "verified", "rejected", "needs_info"],
+      default: "unverified",
+      index: true,
+    },
+    verificationSubmittedAt: { type: Date },
+    verificationReviewedAt: { type: Date },
+    verificationReviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Admin",
+    },
+    verificationDecisionReason: { type: String, trim: true, maxlength: 1000 },
+    // Metadata only — the files themselves live in SellerDocument.
+    verificationDocuments: {
+      type: [
+        {
+          documentId: { type: mongoose.Schema.Types.ObjectId },
+          originalName: { type: String, trim: true },
+          mimeType: { type: String, trim: true },
+          size: { type: Number },
+          uploadedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
     },
     emailVerified: {
       type: Boolean,
@@ -89,7 +146,13 @@ adminSchema.pre("save", async function (next) {
 });
 
 adminSchema.methods.isPasswordCorrect = async function (candidatePassword) {
+  if (!this.password || !candidatePassword) return false;
   return await bcrypt.compare(candidatePassword, this.password);
+};
+
+// Legacy manager accounts ARE sellers now.
+adminSchema.methods.effectiveRole = function () {
+  return this.role === "manager" ? "seller" : this.role;
 };
 
 adminSchema.methods.toPublicJSON = function () {
@@ -121,6 +184,16 @@ adminSchema.index(
   },
 );
 
-const Admin = mongoose.model("Admin", adminSchema);
+// One Google account can link to at most one SAFAR account.
+adminSchema.index(
+  { googleId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { googleId: { $type: "string" } },
+    name: "google_id_unique",
+  },
+);
+
+const Admin = mongoose.models.Admin || mongoose.model("Admin", adminSchema);
 
 export default Admin;

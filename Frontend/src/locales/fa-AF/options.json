@@ -10,7 +10,7 @@
   "role": {
     "superadmin": "ادمین اصلی",
     "admin": "ادمین",
-    "manager": "مدیر"
+    "seller": "فروشنده"
   },
   "mileageUnit": {
     "km": "کیلومتر",
@@ -158,9 +158,9 @@
     "parts_only": "فقط قطعات"
   },
   "auctionProvider": {
-    "copart": "\u06a9\u0648\u067e\u0627\u0631\u062a",
+    "copart": "کوپارت",
     "iaai": "IAAI",
-    "other": "\u062f\u06cc\u06af\u0631"
+    "other": "دیگر"
   },
   "color": {
     "white": "سفید",

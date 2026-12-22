@@ -58,7 +58,7 @@ import {
 import { normalizeVinField } from "../utils/vin.js";
 
 const router = Router();
-const admin = [verifyJWT, requireRole("superadmin", "manager")];
+const admin = [verifyJWT, requireRole("superadmin", "seller", "manager")];
 const superadmin = [verifyJWT, requireRole("superadmin")];
 
 // ─── Public ──────────────────────────────────────────────────────────────────

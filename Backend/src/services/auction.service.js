@@ -88,7 +88,7 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // ─── Manager ownership (same rule as cars) ───────────────────────────────────
 export const assertManagerOwnsAuctionVehicle = async (admin, id) => {
-  if (!admin || admin.role !== "manager") return;
+  if (!admin || !(admin.role === "seller" || admin.role === "manager")) return;
   validateObjectId(id, "auction vehicle ID");
   const vehicle = await AuctionVehicle.findById(id).select("createdBy").lean();
   if (!vehicle) throw new ApiError(404, "Auction vehicle not found");
@@ -99,7 +99,7 @@ export const assertManagerOwnsAuctionVehicle = async (admin, id) => {
 
 // A manager may touch a request only when they created the request's vehicle.
 export const assertManagerOwnsAuctionRequest = async (admin, requestDoc) => {
-  if (!admin || admin.role !== "manager") return;
+  if (!admin || !(admin.role === "seller" || admin.role === "manager")) return;
   const vehicle = await AuctionVehicle.findById(requestDoc.vehicle)
     .select("createdBy")
     .lean();
@@ -109,7 +109,7 @@ export const assertManagerOwnsAuctionRequest = async (admin, requestDoc) => {
 };
 
 const requestVehicleFilter = async (admin) => {
-  if (!admin || admin.role !== "manager") return null;
+  if (!admin || !(admin.role === "seller" || admin.role === "manager")) return null;
   const own = await AuctionVehicle.find({ createdBy: admin._id }).select("_id").lean();
   return { vehicle: { $in: own.map((v) => v._id) } };
 };
@@ -285,7 +285,7 @@ export const listAdminAuctionVehiclesService = async (query = {}, admin = null) 
   delete filter.publicationStatus;
   if (query.publicationStatus) filter.publicationStatus = query.publicationStatus;
   if (query.auctionStatus && query.auctionStatus !== "past") filter.auctionStatus = query.auctionStatus;
-  if (admin?.role === "manager") filter.createdBy = admin._id;
+  if ((admin?.role === "seller" || admin?.role === "manager")) filter.createdBy = admin._id;
   const [pageResult, total] = await Promise.all([
     runPagedQuery(
       AuctionVehicle.find(filter).select("-__v -history").sort(sort).skip(skip),

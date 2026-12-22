@@ -175,7 +175,9 @@
     "loadErrorTitle": "Couldn't load this listing",
     "noChanges": "No changes to save.",
     "save": "Save Changes",
-    "sections": { "imagesStatus": "Images & status" },
+    "sections": {
+      "imagesStatus": "Images & status"
+    },
     "success": "“{{title}}” updated successfully.",
     "title": "Edit Vehicle"
   },
@@ -236,29 +238,13 @@
     "statusSold": "Sold",
     "title": "Manage Listings",
     "untitled": "this listing",
-    "visibleToast": "Listing is visible again."
-  },
-  "managers": {
-    "activate": "Activate",
-    "activated": "Manager activated successfully.",
-    "active": "Active",
-    "confirmDeactivate": "Deactivate “{{name}}”? They will not be able to log in until reactivated.",
-    "confirmDelete": "Delete manager “{{name}}”? This cannot be undone.",
-    "created": "Created: {{date}}",
-    "deactivate": "Deactivate",
-    "deactivated": "Deactivated",
-    "deactivatedToast": "Manager deactivated successfully.",
-    "delete": "Delete",
-    "deleted": "Manager deleted successfully.",
-    "emailUnverified": "Email Unverified",
-    "emailVerified": "Email Verified",
-    "emptyDescription": "Managers who register will appear here once created.",
-    "emptyTitle": "No managers yet",
-    "eyebrow": "Team",
-    "lastLogin": "Last login: {{date}}",
-    "never": "Never",
-    "subtitle": "View and manage sub-admin accounts. Only superadmins can activate, deactivate, or delete a manager.",
-    "title": "Managers"
+    "visibleToast": "Listing is visible again.",
+    "statusPendingReview": "Pending Review",
+    "statusRejectedReview": "Rejected (Review)",
+    "reviewRejectPrompt": "Reason for rejecting this listing (the seller will see it):",
+    "reviewReasonRequired": "A reason is required when rejecting a listing.",
+    "reviewApproved": "Listing approved and published.",
+    "reviewRejected": "Listing rejected."
   },
   "row": {
     "available": "Available",
@@ -283,6 +269,11 @@
     "viewImage": "View image {{count}}",
     "viewLive": "View live",
     "viewPhotos": "View photos of {{title}}",
-    "visible": "Visible"
+    "visible": "Visible",
+    "pendingReview": "Pending Review",
+    "rejectedReview": "Rejected",
+    "reviewReason": "Review reason: {{reason}}",
+    "approveListing": "Approve & Publish",
+    "rejectListing": "Reject"
   }
 }

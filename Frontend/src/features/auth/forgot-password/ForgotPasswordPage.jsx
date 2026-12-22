@@ -24,16 +24,16 @@ import {
   resendOtp as apiResendOtp,
   verifyResetOtp as apiVerifyResetOtp,
   resetPassword as apiResetPassword,
-  forgotManagerPassword,
-  resendManagerResetOtp,
-  verifyManagerResetOtp,
-  resetManagerPassword,
+  forgotSellerPassword,
+  resendSellerOtp,
+  verifySellerResetOtp,
+  resetSellerPassword,
 } from "../../../services/auth/authApi.js";
 
 const OTP_SECONDS = 60;
 const RESEND_COOLDOWN_SECONDS = 60;
 
-export default function ForgotPasswordPage({ isManager = false }) {
+export default function ForgotPasswordPage({ isSeller = false }) {
   const { t } = useTranslation("auth");
   const toast = useToast();
   const navigate = useNavigate();
@@ -52,13 +52,13 @@ export default function ForgotPasswordPage({ isManager = false }) {
   const [resendCooldown, setResendCooldown] = useState(0);
   const timerRef = useRef(null);
 
-  // Manager vs admin: same UI and flow, different API namespace.
-  const api = isManager
+  // Seller vs admin: same UI and flow, different API namespace.
+  const api = isSeller
     ? {
-        forgotPassword: forgotManagerPassword,
-        resendOtp: resendManagerResetOtp,
-        verifyResetOtp: verifyManagerResetOtp,
-        resetPassword: resetManagerPassword,
+        forgotPassword: forgotSellerPassword,
+        resendOtp: resendSellerOtp,
+        verifyResetOtp: verifySellerResetOtp,
+        resetPassword: resetSellerPassword,
       }
     : {
         forgotPassword: apiForgotPassword,
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage({ isManager = false }) {
         verifyResetOtp: apiVerifyResetOtp,
         resetPassword: apiResetPassword,
       };
-  const loginPath = isManager ? "/manager/login" : "/admin/login";
+  const loginPath = isSeller ? "/seller/login" : "/admin/login";
 
   // Countdown for OTP expiry display — purely cosmetic, backend is the
   // real source of truth for expiration.

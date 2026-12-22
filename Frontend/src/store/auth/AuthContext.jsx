@@ -7,26 +7,28 @@ import {
   useRef,
   useState,
 } from "react";
-import { adminSession, managerSession } from "../../services/api/client.js";
+import { adminSession, sellerSession } from "../../services/api/client.js";
 import {
   loginSuperadmin as apiLoginSuperadmin,
-  loginManager as apiLoginManager,
+  loginSeller as apiLoginSeller,
   logoutAdmin as apiLogoutAdmin,
-  logoutManager as apiLogoutManager,
+  logoutSeller as apiLogoutSeller,
   registerAdmin as apiRegister,
   refreshSession as apiRefreshAdminSession,
-  refreshManagerSession as apiRefreshManagerSession,
+  refreshSellerSession as apiRefreshSellerSession,
   fetchMe as apiFetchAdminMe,
-  fetchManagerMe as apiFetchManagerMe,
+  fetchSellerMe as apiFetchSellerMe,
 } from "../../services/auth/authApi.js";
 
 const AuthContext = createContext(null);
 
 export const dashboardPathForRole = (role) =>
-  role === "manager" ? "/manager/dashboard" : "/admin/dashboard";
+  role === "seller" || role === "manager"
+    ? "/seller/dashboard"
+    : "/admin/dashboard";
 
 export const loginPathForRole = (role) =>
-  role === "manager" ? "/manager/login" : "/admin/login";
+  role === "seller" || role === "manager" ? "/seller/login" : "/admin/login";
 
 // Stable per-role API bundles (module-level so hooks don't re-run).
 const SUPERADMIN_API = {
@@ -35,16 +37,16 @@ const SUPERADMIN_API = {
   refresh: apiRefreshAdminSession,
   me: apiFetchAdminMe,
 };
-const MANAGER_API = {
-  login: apiLoginManager,
-  logout: apiLogoutManager,
-  refresh: apiRefreshManagerSession,
-  me: apiFetchManagerMe,
+const SELLER_API = {
+  login: apiLoginSeller,
+  logout: apiLogoutSeller,
+  refresh: apiRefreshSellerSession,
+  me: apiFetchSellerMe,
 };
 
 // ─── One independent session ─────────────────────────────────────────────────
 // Owns a single role's auth state: its profile, its status, and its login /
-// logout actions. Two instances run side by side (superadmin + manager) and
+// logout actions. Two instances run side by side (superadmin + seller) and
 // never share state — logging out, expiring, or refreshing one cannot affect
 // the other. Each listens only to its own session client's logout event.
 const useRoleSession = ({ session, api }) => {
@@ -129,14 +131,14 @@ export const AuthProvider = ({ children }) => {
     session: adminSession,
     api: SUPERADMIN_API,
   });
-  const manager = useRoleSession({
-    session: managerSession,
-    api: MANAGER_API,
+  const seller = useRoleSession({
+    session: sellerSession,
+    api: SELLER_API,
   });
 
   const value = useMemo(
-    () => ({ superadmin, manager }),
-    [superadmin, manager],
+    () => ({ superadmin, seller, manager: seller }),
+    [superadmin, seller],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -151,23 +153,24 @@ const useAuthContext = () => {
 // ─── Direct per-role hooks ───────────────────────────────────────────────────
 // Prefer these in new code: they make it explicit which session you need.
 export const useAdminAuth = () => useAuthContext().superadmin;
-export const useManagerAuth = () => useAuthContext().manager;
+export const useSellerAuth = () => useAuthContext().seller;
+export const useManagerAuth = useSellerAuth;
 
 // ─── Backward-compatible hook ────────────────────────────────────────────────
 // Returns the session for the current area, so every existing call site
 // (layouts, pages, RoleRoute, GuestOnlyRoute) keeps working unchanged:
-//   - under /manager/* → the manager session
-//   - everywhere else   → the superadmin session
+//   - under /seller/* → the seller session
+//   - everywhere else  → the superadmin session
 export const useAuth = () => {
   const ctx = useAuthContext();
-  const isManagerArea =
+  const isSellerArea =
     typeof window !== "undefined" &&
-    window.location.pathname.startsWith("/manager/");
-  const session = isManagerArea ? ctx.manager : ctx.superadmin;
+    window.location.pathname.startsWith("/seller/");
+  const session = isSellerArea ? ctx.seller : ctx.superadmin;
 
   const loginAs = useCallback(
     async (role, credentials) => {
-      const target = role === "manager" ? ctx.manager : ctx.superadmin;
+      const target = role === "seller" || role === "manager" ? ctx.seller : ctx.superadmin;
       return target.login(credentials);
     },
     [ctx],
@@ -189,11 +192,13 @@ export const useAuth = () => {
       isAuthenticated: session.isAuthenticated,
       isChecking: session.isChecking,
       // Role-specific login. The backend enforces the role and issues no
-      // tokens on a role mismatch, so a manager cannot use the admin login
+      // tokens on a role mismatch, so a seller cannot use the admin login
       // (or vice versa) even with a correct password.
       loginAs,
       loginSuperadmin: ctx.superadmin.login,
-      loginManager: ctx.manager.login,
+      loginSeller: ctx.seller.login,
+      loginManager: ctx.seller.login,
+      syncSeller: ctx.seller.syncUser,
       // Legacy login() kept for existing callers: it is now superadmin-only.
       login: ctx.superadmin.login,
       register,
@@ -201,7 +206,8 @@ export const useAuth = () => {
       dashboardPath: dashboardPathForRole(session.user?.role),
       // Escape hatches for components that genuinely need both sessions.
       superadminSession: ctx.superadmin,
-      managerSession: ctx.manager,
+      sellerSession: ctx.seller,
+      managerSession: ctx.seller,
     }),
     [ctx, session, loginAs, register],
   );

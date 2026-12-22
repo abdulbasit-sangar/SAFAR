@@ -34,7 +34,9 @@ import {
 const router = Router();
 
 router.get("/csrf", (req, res) => {
-  res.status(204).end();
+  // Body carries the token for split-host frontends that cannot read
+  // the csrfToken cookie (different host than the API).
+  res.status(200).json({ success: true, data: { csrfToken: req.csrfToken } });
 });
 
 // SECURITY FIX: Admin registration now has its own limiter, and

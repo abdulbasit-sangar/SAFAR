@@ -12,6 +12,7 @@ import logoDark from "../../assets/safarLogo-Dark.svg";
 import { useEscapeKey } from "../../shared/hooks/useEscapeKey.js";
 import { MenuIcon, CloseIcon } from "../../shared/components/icons.jsx";
 import { LanguageSwitcher } from "../../shared/components/LanguageSwitcher.jsx";
+import { VerificationBanner, VerifiedBadge } from "../../features/seller/VerificationBanner.jsx";
 import { ThemeToggle } from "../../shared/components/ThemeToggle.jsx";
 
 export const AdminLayout = () => {
@@ -70,19 +71,29 @@ export const AdminLayout = () => {
 
         <div className="shrink-0 border-t border-[#E9E6DF] bg-white p-3">
           <div className="mb-2 flex min-w-0 items-center gap-3 rounded-xl bg-[#F8F7F4] p-3">
-            <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8D9BC] bg-[#F3EBDD] text-sm font-bold text-[#87632C]"
-              aria-hidden="true"
-            >
-              {(admin?.username || admin?.email || "A")
-                .trim()
-                .charAt(0)
-                .toUpperCase()}
-            </div>
+            {admin?.avatarUrl ? (
+              <img
+                src={admin.avatarUrl}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-10 w-10 shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8D9BC] bg-[#F3EBDD] text-sm font-bold text-[#87632C]"
+                aria-hidden="true"
+              >
+                {(admin?.username || admin?.email || "A")
+                  .trim()
+                  .charAt(0)
+                  .toUpperCase()}
+              </div>
+            )}
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-[#302F2A]">
-                {admin?.username || "Admin"}
+              <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-[#302F2A]">
+                <span className="truncate">{admin?.username || "Admin"}</span>
+                <VerifiedBadge status={admin?.verificationStatus} />
               </p>
               <p className="mt-0.5 truncate text-xs text-[#858176]">
                 {admin?.email}
@@ -242,6 +253,24 @@ export const AdminLayout = () => {
           </div>
 
           <div className="ms-3 flex min-w-0 items-center">
+            {admin && (
+              <div className="me-2 hidden min-w-0 items-center gap-2.5 sm:flex">
+                {admin.avatarUrl ? (
+                  <img src={admin.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-9 w-9 rounded-full object-cover" />
+                ) : (
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3EBDD] text-sm font-bold text-[#87632C]" aria-hidden="true">
+                    {(admin.username || admin.email || "A").trim().charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-[#302F2A]">
+                    <span className="truncate">{admin.username}</span>
+                    <VerifiedBadge status={admin.verificationStatus} />
+                  </p>
+                  <p className="ltr-isolate truncate text-xs text-[#858176]">{admin.email}</p>
+                </div>
+              </div>
+            )}
             <ThemeToggle />
             <LanguageSwitcher tone="light" />
           </div>
@@ -249,6 +278,7 @@ export const AdminLayout = () => {
 
         <main id="main-content" className="min-w-0 flex-1 overflow-x-hidden">
           <OfflineBanner />
+          <VerificationBanner />
           <Outlet />
         </main>
       </div>

@@ -41,8 +41,8 @@
       "engineType": "نوع انجن",
       "interiorColor": "رنگ داخلی",
       "address": "آدرس",
-      "auctionProvider": "\u062d\u0631\u0627\u062c",
-      "exteriorColor": "\u0631\u0646\u06af \u0628\u06cc\u0631\u0648\u0646\u06cc",
+      "auctionProvider": "حراج",
+      "exteriorColor": "رنگ بیرونی",
       "expenseNotes": "یادداشت‌های هزینه‌ها"
     },
     "fixFields": "لطفاً فیلدهای علامت‌شده را اصلاح کنید.",
@@ -77,7 +77,7 @@
       "provinces": "ولایت‌های افغانستان",
       "transmission": "انتخاب گیربکس",
       "titleType": "انتخاب نوع سند مالکیت",
-      "auctionProvider": "\u0628\u0631\u06af\u0632\u0627\u0631\u06a9\u0646\u0646\u062f\u0647 \u062d\u0631\u0627\u062c \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u062f",
+      "auctionProvider": "برگزارکننده حراج را انتخاب کنید",
       "year": "انتخاب سال"
     },
     "success": "“{{title}}” با موفقیت ثبت شد. تصاویر با موفقیت بارگذاری شد.",
@@ -175,7 +175,9 @@
     "loadErrorTitle": "بارگیری این آگهی ممکن نشد",
     "noChanges": "تغییری برای ذخیره وجود ندارد.",
     "save": "ذخیره تغییرات",
-    "sections": { "imagesStatus": "تصاویر و وضعیت" },
+    "sections": {
+      "imagesStatus": "تصاویر و وضعیت"
+    },
     "success": "«{{title}}» با موفقیت ویرایش شد.",
     "title": "ویرایش موتر"
   },
@@ -236,29 +238,13 @@
     "statusSold": "فروخته‌شده",
     "title": "مدیریت اعلان‌ها",
     "untitled": "این اعلان",
-    "visibleToast": "اعلان دوباره نمایان شد."
-  },
-  "managers": {
-    "activate": "فعال کردن",
-    "activated": "مدیر با موفقیت فعال شد.",
-    "active": "فعال",
-    "confirmDeactivate": "“{{name}}” غیرفعال شود؟ تا وقتی دوباره فعال نشود نمی‌تواند وارد شود.",
-    "confirmDelete": "مدیر “{{name}}” حذف شود؟ این کار برگشت‌پذیر نیست.",
-    "created": "ایجاد شده: {{date}}",
-    "deactivate": "غیرفعال کردن",
-    "deactivated": "غیرفعال شده",
-    "deactivatedToast": "مدیر با موفقیت غیرفعال شد.",
-    "delete": "حذف",
-    "deleted": "مدیر با موفقیت حذف شد.",
-    "emailUnverified": "ایمیل تایید نشده",
-    "emailVerified": "ایمیل تایید شده",
-    "emptyDescription": "مدیرانی که ثبت‌نام کنند، بعد از ایجاد اینجا نمایش داده می‌شوند.",
-    "emptyTitle": "هنوز مدیری وجود ندارد",
-    "eyebrow": "تیم",
-    "lastLogin": "آخرین ورود: {{date}}",
-    "never": "هرگز",
-    "subtitle": "حساب‌های ادمین فرعی را ببینید و مدیریت کنید. فقط ادمین‌های اصلی می‌توانند مدیر را فعال، غیرفعال یا حذف کنند.",
-    "title": "مدیران"
+    "visibleToast": "اعلان دوباره نمایان شد.",
+    "statusPendingReview": "در انتظار بررسی",
+    "statusRejectedReview": "ردشده (بررسی)",
+    "reviewRejectPrompt": "دلیل رد این اعلان (فروشنده آن را می‌بیند):",
+    "reviewReasonRequired": "هنگام رد اعلان دلیل لازم است.",
+    "reviewApproved": "اعلان قبول و نشر شد.",
+    "reviewRejected": "اعلان رد شد."
   },
   "row": {
     "available": "موجود",
@@ -283,6 +269,11 @@
     "viewImage": "دیدن تصویر {{count}}",
     "viewLive": "دیدن نسخه زنده",
     "viewPhotos": "دیدن تصاویر {{title}}",
-    "visible": "نمایان"
+    "visible": "نمایان",
+    "pendingReview": "در انتظار بررسی",
+    "rejectedReview": "ردشده",
+    "reviewReason": "دلیل بررسی: {{reason}}",
+    "approveListing": "قبول و نشر",
+    "rejectListing": "رد"
   }
 }

@@ -7,14 +7,16 @@ import { validateObjectId } from "./car.service.js";
 // plus isSold, so favorited cards render identically to every other card —
 // including the Sold ribbon (see CarCard.jsx).
 const CARD_FIELDS =
-  "title brand model year price currency mileage mileageUnit province city fuelType vin images featured isSold slug createdAt isHidden";
+  "title brand model year price currency mileage mileageUnit province city fuelType vin images featured isSold slug createdAt isHidden reviewStatus";
 
 // ─── Add favorite ──────────────────────────────────────────────────────────────
 export const addFavoriteService = async (deviceId, carId) => {
   validateObjectId(carId, "car ID");
 
-  const car = await Car.findById(carId).select("_id isHidden");
-  if (!car) throw new ApiError(404, "Car not found");
+  const car = await Car.findById(carId).select("_id isHidden reviewStatus");
+  if (!car || car.isHidden || ["pending", "rejected"].includes(car.reviewStatus)) {
+    throw new ApiError(404, "Car not found");
+  }
 
   // Idempotent: favoriting an already-favorited car just returns success
   // instead of throwing a duplicate-key error — a double-click or a retried
@@ -48,7 +50,7 @@ export const getFavoritesService = async (deviceId) => {
   // correctly marked inside Favorites, not disappear.)
   const cars = favorites
     .map((f) => f.car)
-    .filter((car) => car && !car.isHidden);
+    .filter((car) => car && !car.isHidden && !["pending", "rejected"].includes(car.reviewStatus));
 
   return {
     cars,

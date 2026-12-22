@@ -25,15 +25,21 @@ const readCookie = (name) => {
 
 export const CSRF_TIMEOUT_MS = 10000;
 
+// Split-host production (frontend and API on different hosts) cannot
+// read the API's csrfToken cookie, so the token is also kept from the
+// GET /admin/csrf response body in memory.
+let csrfTokenFromBody = null;
+
 const ensureCsrfToken = async () => {
-  let token = readCookie("csrfToken");
+  let token = readCookie("csrfToken") || csrfTokenFromBody;
   if (token) return token;
 
-  await axios.get(`${BASE_URL}/admin/csrf`, {
+  const { data } = await axios.get(`${BASE_URL}/admin/csrf`, {
     withCredentials: true,
     timeout: CSRF_TIMEOUT_MS,
   });
-token = readCookie("csrfToken");
+  csrfTokenFromBody = data?.data?.csrfToken || null;
+  token = readCookie("csrfToken") || csrfTokenFromBody;
   return token;
 };
 
@@ -50,12 +56,12 @@ const isAnonymousFavoritesRequest = (config) =>
   /^\/auctions\/[^/]+\/requests\/?$/.test(config.url || "");
 
 // ─── Session-isolated API clients ────────────────────────────────────────────
-// Each role (superadmin / manager) gets its own axios instance with:
+// Each role (superadmin / seller) gets its own axios instance with:
 //   - its own in-memory access token (never shared, never persisted),
 //   - its own single-flight 401 → refresh queue,
 //   - its own refresh endpoint (each backed by a separate HttpOnly
 //     refresh-token cookie on the backend: adminRefreshToken /
-//     managerRefreshToken),
+//     sellerRefreshToken),
 //   - its own logout event, so one session expiring or logging out never
 //     touches the other session's UI state.
 //
@@ -68,16 +74,14 @@ const isAnonymousFavoritesRequest = (config) =>
 // password, bad OTP) and must surface to the caller as-is.
 const AUTH_ROUTES = {
   superadmin: ["/admin/login", "/admin/register", "/admin/refresh"],
-  manager: [
-    "/managers/login",
-    "/managers/register",
-    "/managers/refresh",
-    "/managers/verify-email",
-    "/managers/resend-verification-otp",
-    "/managers/forgot-password",
-    "/managers/resend-otp",
-    "/managers/verify-reset-otp",
-    "/managers/reset-password",
+  seller: [
+    "/sellers/login",
+    "/sellers/register",
+    "/sellers/refresh",
+    "/sellers/forgot-password",
+    "/sellers/resend-otp",
+    "/sellers/verify-reset-otp",
+    "/sellers/reset-password",
   ],
 };
 
@@ -136,7 +140,7 @@ const createSessionClient = ({ role, refreshPath, logoutEvent }) => {
   // ─── 401 handling: attempt exactly one silent refresh, then retry ─────────
   // Concurrent 401s are queued behind a single in-flight refresh call so we
   // never fire multiple refresh requests at once. The queue is per-client,
-  // so a superadmin refresh never blocks (or resolves) manager requests.
+  // so a superadmin refresh never blocks (or resolves) seller requests.
   instance.interceptors.response.use(
     (response) => response,
     async (error) => {
@@ -210,22 +214,25 @@ export const adminSession = createSessionClient({
   logoutEvent: "auth:logout:superadmin",
 });
 
-export const managerSession = createSessionClient({
-  role: "manager",
-  refreshPath: "/managers/refresh",
-  logoutEvent: "auth:logout:manager",
+export const sellerSession = createSessionClient({
+  role: "seller",
+  refreshPath: "/sellers/refresh",
+  logoutEvent: "auth:logout:seller",
 });
 
+// Legacy alias — managers are sellers now.
+export const managerSession = sellerSession;
+
 // ─── Area-aware client selection ─────────────────────────────────────────────
-// Components under /manager/* talk with the manager session; everything else
+// Components under /seller/* talk with the seller session; everything else
 // (admin area + public site) uses the superadmin session. Public endpoints
 // ignore the Authorization header, so carrying a token there is harmless.
 // Resolved at call time (not import time) so it stays correct across
 // client-side navigation.
 export const getActiveApiClient = () =>
   typeof window !== "undefined" &&
-  window.location.pathname.startsWith("/manager/")
-    ? managerSession.instance
+  window.location.pathname.startsWith("/seller/")
+    ? sellerSession.instance
     : adminSession.instance;
 
 // Backward-compatible facade: existing API modules (cars, favorites, …)

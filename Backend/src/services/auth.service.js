@@ -22,10 +22,13 @@ const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
 // safe at rest, unlike a low-entropy OTP.
 const hashRefreshToken = (token) => hashSecret(token);
 
+// Legacy "manager" accounts are sellers: tokens always carry "seller".
+export const effectiveRole = (role) => (role === "manager" ? "seller" : role);
+
 const tokenPayloadFor = (admin) => ({
   _id: admin._id,
   email: admin.email,
-  role: admin.role,
+  role: effectiveRole(admin.role),
   tokenVersion: admin.tokenVersion ?? 0,
 });
 
@@ -65,18 +68,21 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
   }
 
   // Role check AFTER password — tokens are NOT issued if this fails.
-  if (expectedRole && admin.role !== expectedRole) {
+  // Legacy managers sign in through the seller login.
+  if (expectedRole && effectiveRole(admin.role) !== effectiveRole(expectedRole)) {
     const otherLogin =
-      expectedRole === "superadmin" ? "/manager/login" : "/admin/login";
+      expectedRole === "superadmin" ? "/seller/login" : "/admin/login";
     throw new ApiError(
       403,
-      `This login is for ${expectedRole === "superadmin" ? "the main admin" : "managers"} only. Please use ${otherLogin}.`,
+      `This login is for ${expectedRole === "superadmin" ? "the main admin" : "sellers"} only. Please use ${otherLogin}.`,
       [],
       "ROLE_MISMATCH",
     );
   }
 
-  if (!admin.emailVerified) {
+  // Google-only accounts have no password; isPasswordCorrect already
+  // returned false above, so they land on the generic 401.
+  if (!admin.emailVerified && effectiveRole(admin.role) !== "seller") {
     throw new ApiError(
       403,
       "Please verify your email before logging in.",
@@ -86,14 +92,25 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
   }
 
   if (!admin.isActive) {
-    // Never activated + never logged in = pending approval.
-    // Previously activated + now inactive = deactivated by a superadmin.
-    const code = admin.lastLogin ? "ACCOUNT_DEACTIVATED" : "ACCOUNT_PENDING";
+    // Sellers are active from registration; inactive means deactivated
+    // by admin. Legacy managers who were never activated stay pending.
+    const isLegacyPending =
+      admin.role === "manager" && !admin.lastLogin;
+    const code = isLegacyPending ? "ACCOUNT_PENDING" : "ACCOUNT_DEACTIVATED";
     const message =
       code === "ACCOUNT_PENDING"
         ? "Your account is pending approval. Once an admin activates it, you will be able to log in."
         : "Your account has been deactivated. Please contact the main admin.";
     throw new ApiError(403, message, [], code);
+  }
+
+  // Migrate legacy manager -> verified seller on first seller login
+  // (they were already superadmin-activated under the old flow).
+  if (admin.role === "manager") {
+    admin.role = "seller";
+    if (!admin.verificationStatus || admin.verificationStatus === "unverified") {
+      admin.verificationStatus = "verified";
+    }
   }
 
   const { accessToken, refreshToken } = generateTokenPair(tokenPayloadFor(admin));
@@ -150,7 +167,10 @@ export const refreshAccessTokenService = async (incomingRefreshToken, expectedRo
   // match the endpoint's expected role. Checked before reuse detection so
   // a cross-role token can never trigger family revocation of the other
   // session.
-  if (decoded.role !== expectedRole || admin.role !== expectedRole) {
+  if (
+    effectiveRole(decoded.role) !== effectiveRole(expectedRole) ||
+    effectiveRole(admin.role) !== effectiveRole(expectedRole)
+  ) {
     throw new ApiError(
       401,
       "Refresh token is not valid for this session",
@@ -158,8 +178,14 @@ export const refreshAccessTokenService = async (incomingRefreshToken, expectedRo
       "ROLE_MISMATCH",
     );
   }
-  if (!admin.isActive || !admin.emailVerified) {
+  if (!admin.isActive || (!admin.emailVerified && effectiveRole(admin.role) !== "seller")) {
     throw new ApiError(401, "Refresh token has been revoked");
+  }
+  if (admin.role === "manager") {
+    admin.role = "seller";
+    if (!admin.verificationStatus || admin.verificationStatus === "unverified") {
+      admin.verificationStatus = "verified";
+    }
   }
 // LEGACY-TOKEN POLICY (mirrors verifyJWT): a refresh token without a
 // version claim is honored only while the account has never had a
@@ -199,7 +225,7 @@ export const registerAdminService = async ({ username, email, password }) => {
   // the partial unique index on initialSuperAdmin (see admin.model.js):
   // concurrent requests that both pass this check still cannot both
   // insert, because MongoDB admits only one document with the marker.
-  const existing = await Admin.countDocuments();
+  const existing = await Admin.countDocuments({ role: "superadmin" });
   if (existing > 0) {
     throw new ApiError(403, "Admin already exists. Registration is disabled.");
   }
@@ -242,6 +268,9 @@ export const changePasswordService = async ({
     throw new ApiError(404, "Admin not found");
   }
 
+  if (!admin.password) {
+    throw new ApiError(400, "This account uses Google sign-in and has no password yet.");
+  }
   const isCurrentValid = await admin.isPasswordCorrect(currentPassword);
   if (!isCurrentValid) {
     throw new ApiError(401, "Current password is incorrect");

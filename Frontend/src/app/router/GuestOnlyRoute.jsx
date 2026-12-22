@@ -4,7 +4,7 @@ import { Spinner } from "../../shared/components/Spinner.jsx";
 
 // Guest-only pages (login, register, pending). If already logged in,
 // send the user to THEIR dashboard, not always to /admin/dashboard.
-// Previously a manager who was already logged in and visited a login
+// Previously a seller who was already logged in and visited a login
 // page was sent to the admin dashboard, which they should not see.
 export const GuestOnlyRoute = ({ children }) => {
   const { admin, isAuthenticated, isChecking } = useAuth();
@@ -19,7 +19,7 @@ export const GuestOnlyRoute = ({ children }) => {
 
   if (isAuthenticated) {
     const dashboard =
-      admin?.role === "manager" ? "/manager/dashboard" : "/admin/dashboard";
+      admin?.role === "seller" || admin?.role === "manager" ? "/seller/dashboard" : "/admin/dashboard";
     return <Navigate to={dashboard} replace />;
   }
 

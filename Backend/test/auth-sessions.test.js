@@ -1,4 +1,4 @@
-// Auth session isolation — superadmin and manager sessions must be fully
+// Auth session isolation — superadmin and seller sessions must be fully
 // independent: separate refresh-token cookies, separate refresh/logout/me
 // endpoints, and strict role validation on refresh. No database needed:
 // the Admin model is mocked and real JWTs are signed with test secrets.
@@ -126,16 +126,16 @@ const tokenPairFor = (role, id) =>
 
 test("refresh cookies are role-scoped and distinct", () => {
   assert.equal(refreshCookieNameForRole("superadmin"), "adminRefreshToken");
-  assert.equal(refreshCookieNameForRole("manager"), "managerRefreshToken");
+  assert.equal(refreshCookieNameForRole("seller"), "sellerRefreshToken");
   assert.notEqual(
     REFRESH_COOKIE_NAMES.superadmin,
-    REFRESH_COOKIE_NAMES.manager,
+    REFRESH_COOKIE_NAMES.seller,
   );
 });
 
 // ── simultaneous login ───────────────────────────────────────────────────────
 
-test("superadmin and manager can log in simultaneously with separate cookies", async () => {
+test("superadmin and seller can log in simultaneously with separate cookies", async () => {
   const adminDoc = makeDoc({
     _id: "admin1",
     email: "admin@test.local",
@@ -161,9 +161,9 @@ test("superadmin and manager can log in simultaneously with separate cookies", a
   assert.equal(mgrRes.statusCode, 200);
   // Each login sets ONLY its own role's cookie — no shared "refreshToken".
   assert.ok(adminRes.cookies["adminRefreshToken"]);
-  assert.ok(!("managerRefreshToken" in adminRes.cookies));
+  assert.ok(!("sellerRefreshToken" in adminRes.cookies));
   assert.ok(!("refreshToken" in adminRes.cookies));
-  assert.ok(mgrRes.cookies["managerRefreshToken"]);
+  assert.ok(mgrRes.cookies["sellerRefreshToken"]);
   assert.ok(!("adminRefreshToken" in mgrRes.cookies));
   assert.ok(!("refreshToken" in mgrRes.cookies));
   // Each account stores its own refresh-token hash.
@@ -236,7 +236,7 @@ test("logout revokes only that role's session and clears only its cookie", async
   const mgrRes = await callController(managerController.logoutManager, {
     admin: { _id: "mgr1" },
   });
-  assert.deepEqual(mgrRes.cleared, ["managerRefreshToken"]);
+  assert.deepEqual(mgrRes.cleared, ["sellerRefreshToken"]);
 
   // The manager session survives the superadmin logout.
   const mgrPair = tokenPairFor("manager", "mgr1");
@@ -359,7 +359,7 @@ test("page reload: each session is restored from its refresh cookie alone", asyn
     cookies: { adminRefreshToken: adminPair.refreshToken },
   });
   const mgrRes = await callController(managerController.refreshManagerToken, {
-    cookies: { managerRefreshToken: mgrPair.refreshToken },
+    cookies: { sellerRefreshToken: mgrPair.refreshToken },
   });
 
   assert.equal(adminRes.statusCode, 200);
@@ -367,7 +367,7 @@ test("page reload: each session is restored from its refresh cookie alone", asyn
   assert.ok(adminRes.cookies["adminRefreshToken"]); // rotated cookie re-issued
   assert.equal(mgrRes.statusCode, 200);
   assert.ok(mgrRes.body.data.accessToken);
-  assert.ok(mgrRes.cookies["managerRefreshToken"]);
+  assert.ok(mgrRes.cookies["sellerRefreshToken"]);
 });
 
 // ── legacy tokenVersion policy ───────────────────────────────────────────────

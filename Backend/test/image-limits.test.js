@@ -442,6 +442,9 @@ test("there is no other route that can flip isHidden to visible", () => {
     "patch /features/:id",
     "patch /feature/:id",
     "patch /hide/:id",
+    // Admin listing review (approve/reject seller listings). It flips
+    // reviewStatus only, never isHidden.
+    "patch /review/:id",
     // Listing-details edit. It cannot flip isHidden: the validator rejects
     // unknown fields (isHidden/featured/isSold/images) and updateCarService
     // only writes a whitelist of detail fields — see car-update.test.js.

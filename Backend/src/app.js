@@ -7,7 +7,7 @@ import mongoose from "mongoose";
 
 import authRoutes from "./routes/auth.routes.js";
 import carRoutes from "./routes/car.routes.js";
-import managerRoutes from "./routes/manager.routes.js";
+import sellerRoutes from "./routes/seller.routes.js";
 import favoriteRoutes from "./routes/favorite.routes.js";
 import auctionRoutes from "./routes/auction.routes.js";
 import errorHandler from "./middlewares/error.middleware.js";
@@ -115,7 +115,9 @@ app.get("/health/ready", (req, res) => {
 // API routes
 app.use("/api/admin", authRoutes);
 app.use("/api/cars", carRoutes);
-app.use("/api/managers", managerRoutes);
+app.use("/api/sellers", sellerRoutes);
+// Legacy alias — managers are sellers now.
+app.use("/api/managers", sellerRoutes);
 app.use("/api/favorites", favoriteRoutes);
 app.use("/api/auctions", auctionRoutes);
 

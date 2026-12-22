@@ -16,6 +16,9 @@ import AuctionRequest from "./models/auctionRequest.model.js";
 import AuctionQuotation from "./models/auctionQuotation.model.js";
 import AuctionBidRecord from "./models/auctionBidRecord.model.js";
 import AuctionShipment from "./models/auctionShipment.model.js";
+import Notification from "./models/notification.model.js";
+import ActivityLog from "./models/activityLog.model.js";
+import SellerDocument from "./models/sellerDocument.model.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -76,6 +79,15 @@ const validateEnvironment = () => {
     if (missingSmtp.length > 0) {
       throw new Error(
         `Missing required SMTP environment variables in production: ${missingSmtp.join(", ")}`,
+      );
+    }
+    // Google sign-in is optional at boot: without credentials the
+    // button is hidden and email/password keeps working.
+    const googleVars = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"];
+    const missingGoogle = googleVars.filter((name) => !process.env[name]);
+    if (missingGoogle.length > 0) {
+      console.warn(
+        `WARNING: Google sign-in disabled — missing ${missingGoogle.join(", ")}.`,
       );
     }
     // Warn (don't crash) if TRUST_PROXY isn't set in production: behind a
@@ -148,6 +160,9 @@ const startServer = async () => {
     // makes initial Super Admin setup atomic (initial_superadmin_singleton).
     // Instant on small collections; required once per deployment.
     await Admin.createIndexes();
+    await Notification.createIndexes();
+    await ActivityLog.createIndexes();
+    await SellerDocument.createIndexes();
 
     const server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);

@@ -37,17 +37,14 @@ const FavoritesPage = lazy(
 const AdminLoginPage = lazy(
   () => import("../../features/auth/login/AdminLoginPage.jsx"),
 );
-const ManagerLoginPage = lazy(
-  () => import("../../features/auth/login/ManagerLoginPage.jsx"),
+const SellerLoginPage = lazy(
+  () => import("../../features/auth/login/SellerLoginPage.jsx"),
 );
 const RegisterPage = lazy(
   () => import("../../features/auth/register/RegisterPage.jsx"),
 );
-const ManagerRegisterPage = lazy(
-  () => import("../../features/auth/manager-register/ManagerRegisterPage.jsx"),
-);
-const ManagerPendingPage = lazy(
-  () => import("../../features/auth/manager-pending/ManagerPendingPage.jsx"),
+const SellerRegisterPage = lazy(
+  () => import("../../features/auth/seller-register/SellerRegisterPage.jsx"),
 );
 const ForgotPasswordPage = lazy(
   () => import("../../features/auth/forgot-password/ForgotPasswordPage.jsx"),
@@ -68,8 +65,39 @@ const EditListingPage = lazy(
 const ManageListingsPage = lazy(
   () => import("../../features/admin/manage-listings/ManageListingsPage.jsx"),
 );
-const ManagersPage = lazy(
-  () => import("../../features/admin/managers/ManagersPage.jsx"),
+const SellersPage = lazy(
+  () => import("../../features/admin/sellers/SellersPage.jsx"),
+);
+const VerificationPage = lazy(
+  () => import("../../features/seller/VerificationPage.jsx"),
+);
+const SellerCreateListingGate = lazy(
+  () => import("../../features/seller/SellerCreateListingGate.jsx"),
+);
+const SellerProfilePage = lazy(() =>
+  import("../../features/seller/SellerPages.jsx").then((m) => ({
+    default: m.SellerProfilePage,
+  })),
+);
+const SellerMembershipPage = lazy(() =>
+  import("../../features/seller/SellerPages.jsx").then((m) => ({
+    default: m.SellerMembershipPage,
+  })),
+);
+const SellerPaymentsPage = lazy(() =>
+  import("../../features/seller/SellerPages.jsx").then((m) => ({
+    default: m.SellerPaymentsPage,
+  })),
+);
+const SellerNotificationsPage = lazy(() =>
+  import("../../features/seller/SellerPages.jsx").then((m) => ({
+    default: m.SellerNotificationsPage,
+  })),
+);
+const SellerSettingsPage = lazy(() =>
+  import("../../features/seller/SellerPages.jsx").then((m) => ({
+    default: m.SellerSettingsPage,
+  })),
 );
 
 const AuctionListPage = lazy(
@@ -87,12 +115,12 @@ const RedirectToListings = () => {
   return <Navigate to={`/listings${location.search}`} replace />;
 };
 
-// The protected pages (dashboard, listings, profile) are shared by both
-// roles, but under DIFFERENT URL prefixes, guarded by RoleRoute:
-//   /admin/*   -> superadmin only, login at /admin/login
-//   /manager/* -> manager only,    login at /manager/login
-// Managers never get the /admin/managers page. The backend still
+// Protected areas under DIFFERENT URL prefixes, guarded by RoleRoute:
+//   /admin/*  -> superadmin only, login at /admin/login
+//   /seller/* -> seller only,     login at /seller/login
+// Sellers never get the /admin/sellers page. The backend still
 // enforces this with requireRole("superadmin") — RoleRoute is UX only.
+// Legacy /manager/* URLs redirect to their /seller/* equivalents.
 // NOTE: the routes are written out twice on purpose, as direct <Route>
 // children. React Router does not reliably flatten a <Route> list passed
 // through a fragment variable, so sharing them via a variable risks the
@@ -189,43 +217,39 @@ export const AppRouter = () => (
             </GuestOnlyRoute>
           }
         />
-        {/* Manager only */}
+        {/* Seller only */}
         <Route
-          path="/manager/login"
+          path="/seller/login"
           element={
             <GuestOnlyRoute>
-              {withSuspense(<ManagerLoginPage />)}
+              {withSuspense(<SellerLoginPage />)}
             </GuestOnlyRoute>
           }
         />
         <Route
-          path="/manager/register"
+          path="/seller/register"
           element={
             <GuestOnlyRoute>
-              {withSuspense(<ManagerRegisterPage />)}
+              {withSuspense(<SellerRegisterPage />)}
             </GuestOnlyRoute>
           }
         />
         <Route
-          path="/manager/pending"
+          path="/seller/forgot-password"
           element={
             <GuestOnlyRoute>
-              {withSuspense(<ManagerPendingPage />)}
+              {withSuspense(<ForgotPasswordPage isSeller />)}
             </GuestOnlyRoute>
           }
         />
-        <Route
-          path="/manager/forgot-password"
-          element={
-            <GuestOnlyRoute>
-              {withSuspense(<ForgotPasswordPage isManager />)}
-            </GuestOnlyRoute>
-          }
-        />
-        {/* Old manager-register URL — redirect, do not break bookmarks */}
+        {/* Legacy manager URLs — redirect, do not break bookmarks */}
+        <Route path="/manager/login" element={<Navigate to="/seller/login" replace />} />
+        <Route path="/manager/register" element={<Navigate to="/seller/register" replace />} />
+        <Route path="/manager/pending" element={<Navigate to="/seller/login" replace />} />
+        <Route path="/manager/forgot-password" element={<Navigate to="/seller/forgot-password" replace />} />
         <Route
           path="/admin/register-manager"
-          element={<Navigate to="/manager/register" replace />}
+          element={<Navigate to="/seller/register" replace />}
         />
       </Route>
 
@@ -259,24 +283,26 @@ export const AppRouter = () => (
         />
         <Route path="profile" element={withSuspense(<ProfilePage />)} />
         <Route
-          path="managers"
+          path="sellers"
           element={
             <SuperAdminOnlyRoute>
-              {withSuspense(<ManagersPage />)}
+              {withSuspense(<SellersPage />)}
             </SuperAdminOnlyRoute>
           }
         />
+        <Route path="managers" element={<Navigate to="/admin/sellers" replace />} />
       </Route>
 
-      {/* ── Protected: manager area (no managers page) ───────────────── */}
+      {/* ── Protected: seller area ─────────────────────────────────── */}
       <Route
-        path="/manager"
+        path="/seller"
         element={
-          <RoleRoute allowedRoles={["manager"]} loginPath="/manager/login">
+          <RoleRoute allowedRoles={["seller"]} loginPath="/seller/login">
             <AdminLayout />
           </RoleRoute>
         }
       >
+        <Route index element={<Navigate to="/seller/dashboard" replace />} />
         <Route path="dashboard" element={withSuspense(<DashboardPage />)} />
         <Route path="listings" element={withSuspense(<ManageListingsPage />)} />
         <Route
@@ -290,14 +316,23 @@ export const AppRouter = () => (
         />
         <Route
           path="listings/create"
-          element={withSuspense(<CreateListingPage />)}
+          element={withSuspense(<SellerCreateListingGate />)}
         />
         <Route
           path="listings/:id/edit"
           element={withSuspense(<EditListingPage />)}
         />
-        <Route path="profile" element={withSuspense(<ProfilePage />)} />
+        <Route path="profile" element={withSuspense(<SellerProfilePage />)} />
+        <Route path="verification" element={withSuspense(<VerificationPage />)} />
+        <Route path="membership" element={withSuspense(<SellerMembershipPage />)} />
+        <Route path="payments" element={withSuspense(<SellerPaymentsPage />)} />
+        <Route path="notifications" element={withSuspense(<SellerNotificationsPage />)} />
+        <Route path="settings" element={withSuspense(<SellerSettingsPage />)} />
       </Route>
+
+      {/* Legacy manager area — redirect every old URL to /seller/* */}
+      <Route path="/manager/*" element={<Navigate to="/seller/dashboard" replace />} />
+      <Route path="/manager" element={<Navigate to="/seller/dashboard" replace />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

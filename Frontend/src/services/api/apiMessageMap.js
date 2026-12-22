@@ -30,7 +30,6 @@ export const EXACT = {
   "Please verify your email before logging in": "verifyEmailFirst",
   "You do not have permission to perform this action": "forbidden",
   "Admin not found": "adminNotFound",
-  "Manager not found": "managerNotFound",
   "Car not found": "carNotFound",
   "Listing creation was not found": "listingRequestNotFound",
   "An account with this email already exists": "emailExists",
@@ -52,7 +51,7 @@ export const EXACT = {
   // Raised client-side by services/cars/carsApi.js (waitForCreationStatus)
   "Listing creation is taking longer than expected. Check Manage Listings before trying again.":
     "creationSlow",
-  // Messages introduced by the security/session/manager-scope fixes.
+  // Messages introduced by the security/session/seller-scope fixes.
   "Route not found": "routeNotFound",
   "Admin email has not been verified": "emailNotVerified",
   "Access token has been revoked": "sessionExpired",
@@ -63,6 +62,39 @@ export const EXACT = {
   "Refresh token is not valid for this session": "refreshSessionMismatch",
   "You can only manage your own listings": "ownListingsOnly",
   "Registration could not be completed with these details": "registrationFailed",
+  "Seller not found": "sellerNotFound",
+  "Your seller account is not verified yet. Complete your seller profile to get verified and start publishing vehicles.":
+    "sellerNotVerified",
+  "Google sign-in failed. Please try again.": "googleFailed",
+  "Google sign-in is not configured yet. Please use email and password.":
+    "googleNotConfigured",
+  "Your Google email is not verified. Please verify it with Google and try again.":
+    "googleEmailUnverified",
+  "This email belongs to an admin account. Please use the admin sign-in.":
+    "googleAdminEmail",
+  "This email is already linked to a different Google account.":
+    "googleAlreadyLinked",
+  "Your seller account is already verified.": "alreadyVerifiedSeller",
+  "Your verification is already pending review.": "verificationPending",
+  "A reason is required when rejecting or requesting more information.":
+    "reasonRequired",
+  "A reason is required when rejecting a listing.": "reasonRequired",
+  "Invalid verification decision": "invalidDecision",
+  "Invalid listing review decision": "invalidDecision",
+  "Document not found": "documentNotFound",
+  "Invalid document type. Only PDF, JPEG, PNG and WEBP documents are allowed.":
+    "invalidDocumentType",
+  "Document too large. Maximum size is 5MB per document.": "documentTooLarge",
+  "Too many documents. Maximum is 3 documents.": "tooManyDocuments",
+  "The document upload was not in the expected format.": "documentUploadFormat",
+  "This account uses Google sign-in and has no password yet.":
+    "googleOnlyNoPassword",
+  "This account already has a password. Use change password instead.":
+    "alreadyHasPassword",
+  "Too many seller registration requests. Please try again later.":
+    "sellerRegistrationRate",
+  "Your account has been deactivated. Please contact the main admin.":
+    "accountDeactivated",
 };
 
 // [regex, key, params-from-match]
@@ -94,7 +126,6 @@ export const PATTERNS = [
   [/^This login is for .+ only\. Please use .+\.$/, "wrongLoginArea", () => ({})],
   [/^Route not found: /, "routeNotFound", () => ({})],
   [/^Too many requests/i, "rateLimited", () => ({})],
-  [/^Manager account created, but the verification email could not be sent/, "managerEmailFailed", () => ({})],
   // The backend sends this as one long sentence; match on its opening.
   [/^We lost the connection to the database/, "dbConnection", () => ({})],
 ];
