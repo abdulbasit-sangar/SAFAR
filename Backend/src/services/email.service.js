@@ -63,35 +63,39 @@ If you did not request a password reset, you can safely ignore this email.`;
   });
 };
 
+export const isEmailConfigured = () =>
+  Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+
 /**
- * Sends the manager registration email-verification OTP.
- * Reuses the same transporter/config as the password-reset email —
+ * Sends the seller registration email-verification code (6 digits,
+ * 10 minutes). Reuses the same transporter/config as password reset —
  * no second email provider or transporter introduced.
  */
-export const sendManagerVerificationOtpEmail = async ({ to, otp }) => {
+export const sendSellerEmailVerificationOtpEmail = async ({ to, otp }) => {
   const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
 
-  const subject = "Salar Motors — Verify Your Manager Account Email";
+  const subject = "Safar — Verify Your Seller Account Email";
 
-  const text = `SALAR MOTORS
-Manager Account Email Verification
+  const text = `SAFAR
+Seller Account Email Verification
 
 Your verification code is:
 
 ${otp}
 
-This code expires in 1 minute.
+Enter this code on the sign-up page to open your seller dashboard.
+This code expires in 10 minutes.
 
-If you did not request a manager account, you can safely ignore this email.`;
+If you did not request a seller account, you can safely ignore this email.`;
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1a1a1a;">
-      <p style="letter-spacing: 2px; font-size: 12px; text-transform: uppercase; color: #a67c3d; margin-bottom: 4px;">Salar Motors</p>
-      <h2 style="margin-top: 0;">Verify Your Manager Account Email</h2>
+      <p style="letter-spacing: 2px; font-size: 12px; text-transform: uppercase; color: #2563eb; margin-bottom: 4px;">Safar</p>
+      <h2 style="margin-top: 0;">Verify Your Seller Account Email</h2>
       <p>Your verification code is:</p>
       <p style="font-size: 32px; font-weight: bold; letter-spacing: 6px; margin: 16px 0;">${otp}</p>
-      <p style="color: #555;">This code expires in 1 minute.</p>
-      <p style="color: #888; font-size: 13px;">If you did not request a manager account, you can safely ignore this email.</p>
+      <p style="color: #555;">Enter this code on the sign-up page to open your seller dashboard. This code expires in 10 minutes.</p>
+      <p style="color: #888; font-size: 13px;">If you did not request a seller account, you can safely ignore this email.</p>
     </div>
   `;
 
@@ -103,6 +107,10 @@ If you did not request a manager account, you can safely ignore this email.`;
     html,
   });
 };
+
+// Legacy name kept for any existing importers.
+export const sendManagerVerificationOtpEmail =
+  sendSellerEmailVerificationOtpEmail;
 
 /**
  * Generic decision/notification email (seller verification, listing

@@ -24,6 +24,11 @@ const { default: ActivityLog } = await import(
   "../src/models/activityLog.model.js"
 );
 const sellerService = await import("../src/services/seller.service.js");
+const emailCodeService = await import("../src/services/emailCode.service.js");
+const { default: EmailVerificationOtp } = await import(
+  "../src/models/emailVerificationOtp.model.js"
+);
+const { hashSecret } = await import("../src/utils/otpUtils.js");
 const googleAuth = await import("../src/services/googleAuth.service.js");
 const authService = await import("../src/services/auth.service.js");
 const carService = await import("../src/services/car.service.js");
@@ -82,26 +87,150 @@ const mockNotifyDeps = () => {
 
 // ─── Registration ──────────────────────────────────────────────────────
 
-test("seller registration creates an active unverified seller, never an admin", async () => {
+const mockEmailCodeStore = (existing = null) => {
+  const store = { existing, created: null };
+  mock.method(EmailVerificationOtp, "findOne", () => query(store.existing));
+  mock.method(EmailVerificationOtp, "deleteMany", async () => ({}));
+  mock.method(EmailVerificationOtp, "create", async (doc) => {
+    store.created = { ...doc, createdAt: new Date(), async save() { return this; } };
+    store.existing = store.created;
+    return store.created;
+  });
+  return store;
+};
+
+test("seller registration emails a code and issues NO session until verified", async () => {
   mock.method(Admin, "findOne", () => query(null));
   let created;
   mock.method(Admin, "create", async (doc) => {
     created = doc;
     return makeSeller(doc);
   });
-  const session = await sellerService.registerSellerService({
-    name: "New Seller",
-    email: "New@Test.local",
-    password: "password123",
-    role: "superadmin", // must be ignored
-  });
+  const store = mockEmailCodeStore();
+  const sent = [];
+  const result = await sellerService.registerSellerService(
+    {
+      name: "New Seller",
+      email: "New@Test.local",
+      password: "password123",
+      role: "superadmin", // must be ignored
+    },
+    { sendEmail: async (mail) => sent.push(mail) },
+  );
   assert.equal(created.role, "seller");
   assert.equal(created.isActive, true);
   assert.equal(created.verificationStatus, "unverified");
   assert.equal(created.email, "new@test.local");
+  assert.equal(created.emailVerified, false);
+  assert.equal(created.emailVerificationPending, true);
+  assert.equal(result.emailVerificationRequired, true);
+  assert.equal(result.codeSent, true);
+  assert.equal(result.accessToken, undefined);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "new@test.local");
+  assert.match(sent[0].otp, /^\d{6}$/);
+  // Stored hashed, never plaintext; ~10 minute expiry.
+  assert.equal(store.created.otpHash, hashSecret(sent[0].otp));
+  assert.notEqual(store.created.otpHash, sent[0].otp);
+  const ttl = store.created.expiresAt.getTime() - Date.now();
+  assert.ok(ttl > 9 * 60 * 1000 && ttl <= 10 * 60 * 1000);
+});
+
+test("correct email code activates the seller and opens a session", async () => {
+  const seller = makeSeller({
+    emailVerified: false,
+    emailVerificationPending: true,
+  });
+  mock.method(Admin, "findOne", () => query(seller));
+  mockEmailCodeStore({
+    adminId: seller._id,
+    otpHash: hashSecret("123456"),
+    expiresAt: new Date(Date.now() + 60 * 1000),
+    attempts: 0,
+    used: false,
+    createdAt: new Date(),
+    async save() { return this; },
+  });
+  const session = await sellerService.verifySellerEmailService({
+    email: seller.email,
+    code: "123456",
+  });
+  assert.equal(seller.emailVerified, true);
+  assert.equal(seller.emailVerificationPending, false);
   assert.ok(session.accessToken);
-  assert.ok(session.refreshToken);
-  assert.equal(session.admin.role, "seller");
+  assert.equal(session.admin.verificationStatus, "unverified");
+});
+
+test("wrong and expired email codes are rejected; attempts are counted", async () => {
+  const seller = makeSeller({
+    emailVerified: false,
+    emailVerificationPending: true,
+  });
+  mock.method(Admin, "findOne", () => query(seller));
+  const record = {
+    adminId: seller._id,
+    otpHash: hashSecret("123456"),
+    expiresAt: new Date(Date.now() + 60 * 1000),
+    attempts: 0,
+    used: false,
+    createdAt: new Date(),
+    async save() { return this; },
+  };
+  mockEmailCodeStore(record);
+  await assert.rejects(
+    sellerService.verifySellerEmailService({ email: seller.email, code: "000000" }),
+    (err) => err.statusCode === 400,
+  );
+  assert.equal(record.attempts, 1);
+  assert.equal(seller.emailVerificationPending, true);
+
+  record.expiresAt = new Date(Date.now() - 1000);
+  await assert.rejects(
+    sellerService.verifySellerEmailService({ email: seller.email, code: "123456" }),
+    (err) => err.statusCode === 400,
+  );
+});
+
+test("resend inside the cooldown sends nothing but answers generically", async () => {
+  const seller = makeSeller({
+    emailVerified: false,
+    emailVerificationPending: true,
+  });
+  mock.method(Admin, "findOne", () => query(seller));
+  mockEmailCodeStore({
+    adminId: seller._id,
+    otpHash: hashSecret("123456"),
+    expiresAt: new Date(Date.now() + 9 * 60 * 1000),
+    attempts: 0,
+    used: false,
+    createdAt: new Date(), // just sent
+    async save() { return this; },
+  });
+  const sent = [];
+  const result = await emailCodeService.resendSellerEmailCodeService(
+    { email: seller.email },
+    { sendEmail: async (mail) => sent.push(mail) },
+  );
+  assert.equal(sent.length, 0);
+  assert.match(result.message, /verification code has been sent/);
+});
+
+test("pending email-code seller cannot log in; existing seller is not locked out", async () => {
+  const pending = makeSeller({
+    emailVerified: false,
+    emailVerificationPending: true,
+  });
+  mock.method(Admin, "findOne", () => query(pending));
+  mock.method(Admin, "updateOne", async () => ({}));
+  mockEmailCodeStore(null);
+  await assert.rejects(
+    authService.loginAdminService({
+      email: pending.email,
+      password: "password123",
+      expectedRole: "seller",
+    }),
+    (err) => err.statusCode === 403 && err.code === "EMAIL_NOT_VERIFIED",
+  );
 });
 
 test("seller registration rejects a duplicate email generically", async () => {
@@ -116,7 +245,7 @@ test("seller registration rejects a duplicate email generically", async () => {
   );
 });
 
-test("unverified seller can log in (dashboard access is not gated)", async () => {
+test("existing unverified seller (no pending email code) can still log in", async () => {
   const seller = makeSeller({ emailVerified: false });
   mock.method(Admin, "findOne", () => query(seller));
   mock.method(Admin, "updateOne", async () => ({}));
@@ -395,4 +524,40 @@ test("admin listing review: reject needs reason, approve publishes", async () =>
   );
   assert.equal(rejected.reviewStatus, "rejected");
   assert.equal(rejected.reviewReason, "Photos do not match the vehicle");
+});
+
+test("toPublicJSON carries verificationStatus so /me shows verified", () => {
+  const doc = new Admin({
+    username: "Verified Seller",
+    email: "verified@test.local",
+    role: "seller",
+    emailVerified: true,
+    verificationStatus: "verified",
+    avatarUrl: "https://example.com/a.png",
+    phone: "+93770000000",
+    city: "Herat",
+    province: "Herat",
+    sellerType: "individual",
+  });
+  const pub = doc.toPublicJSON();
+  assert.equal(pub.verificationStatus, "verified");
+  assert.equal(pub.role, "seller");
+  assert.equal(pub.avatarUrl, "https://example.com/a.png");
+  assert.equal(pub.city, "Herat");
+  assert.equal(pub.emailVerified, true);
+  assert.equal(pub.password, undefined);
+
+  // Existing seller created before the email-code flow: no pending
+  // flag, so email counts as verified and login is never blocked.
+  const legacy = new Admin({
+    username: "Legacy Seller",
+    email: "legacy@test.local",
+    role: "manager",
+    emailVerified: false,
+    verificationStatus: "verified",
+  });
+  const legacyPub = legacy.toPublicJSON();
+  assert.equal(legacyPub.role, "seller");
+  assert.equal(legacyPub.emailVerified, true);
+  assert.equal(legacyPub.verificationStatus, "verified");
 });

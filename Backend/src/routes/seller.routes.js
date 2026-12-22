@@ -1,6 +1,8 @@
 import { Router } from "express";
 import {
   registerSeller,
+  verifySellerEmail,
+  resendSellerEmailCode,
   loginSeller,
   refreshSellerToken,
   logoutSeller,
@@ -32,6 +34,8 @@ import { verifyJWT, requireRole } from "../middlewares/auth.middleware.js";
 import { uploadSellerDocuments } from "../middlewares/documentUpload.middleware.js";
 import {
   validateRegisterSeller,
+  validateEmailCode,
+  validateResendEmailCode,
   validateSellerProfile,
   validateVerificationDecision,
   validateSetPassword,
@@ -56,8 +60,11 @@ const router = Router();
 const sellerOnly = [verifyJWT, requireRole("seller")];
 const superadminOnly = [verifyJWT, requireRole("superadmin")];
 
-// Public seller auth — registration needs no admin approval.
+// Public seller auth — registration needs no admin approval, but the
+// emailed code must be confirmed before a dashboard session is issued.
 router.post("/register", managerRegisterLimiter, validateRegisterSeller, registerSeller);
+router.post("/verify-email", otpVerifyLimiter, validateEmailCode, verifySellerEmail);
+router.post("/resend-email-code", otpResendLimiter, validateResendEmailCode, resendSellerEmailCode);
 router.post("/login", authLimiter, validateLogin, loginSeller);
 router.get("/google/status", googleStatus);
 router.get("/google/start", googleStart);

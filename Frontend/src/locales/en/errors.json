@@ -81,6 +81,9 @@
     "documentUploadFormat": "The document upload was not in the expected format.",
     "googleOnlyNoPassword": "This account uses Google sign-in and has no password yet.",
     "alreadyHasPassword": "This account already has a password. Use change password instead.",
-    "sellerRegistrationRate": "Too many seller registration requests. Please try again later."
+    "sellerRegistrationRate": "Too many seller registration requests. Please try again later.",
+    "emailCodeUnavailable": "Email verification is not available right now. Please try again later or contact support.",
+    "emailCodeSent": "If this email needs verification, a verification code has been sent.",
+    "emailCodeResendWait": "Please wait before requesting another code."
   }
 }

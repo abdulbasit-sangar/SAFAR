@@ -9,6 +9,7 @@ import {
   safeCompareHashes,
 } from "../utils/otpUtils.js";
 import { sendPasswordResetOtpEmail } from "./email.service.js";
+import { sendSellerEmailCode } from "./emailCode.service.js";
 
 const OTP_TTL_MS = 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
@@ -91,6 +92,24 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
     );
   }
 
+  // New email/password sellers must confirm the emailed code before
+  // any dashboard session. Password is already proven at this point,
+  // so sending a fresh code (cooldown-respecting) and naming the state
+  // leaks nothing. Existing sellers have no pending flag and pass.
+  if (effectiveRole(admin.role) === "seller" && admin.emailVerificationPending) {
+    try {
+      await sendSellerEmailCode(admin);
+    } catch (err) {
+      console.error(`[email-code] login code failed: ${err.message}`);
+    }
+    throw new ApiError(
+      403,
+      "Please verify your email before logging in.",
+      [],
+      "EMAIL_NOT_VERIFIED",
+    );
+  }
+
   if (!admin.isActive) {
     // Sellers are active from registration; inactive means deactivated
     // by admin. Legacy managers who were never activated stay pending.
@@ -108,6 +127,8 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
   // (they were already superadmin-activated under the old flow).
   if (admin.role === "manager") {
     admin.role = "seller";
+    admin.emailVerified = true;
+    admin.emailVerificationPending = false;
     if (!admin.verificationStatus || admin.verificationStatus === "unverified") {
       admin.verificationStatus = "verified";
     }
@@ -178,11 +199,17 @@ export const refreshAccessTokenService = async (incomingRefreshToken, expectedRo
       "ROLE_MISMATCH",
     );
   }
-  if (!admin.isActive || (!admin.emailVerified && effectiveRole(admin.role) !== "seller")) {
+  if (
+    !admin.isActive ||
+    (!admin.emailVerified && effectiveRole(admin.role) !== "seller") ||
+    admin.emailVerificationPending
+  ) {
     throw new ApiError(401, "Refresh token has been revoked");
   }
   if (admin.role === "manager") {
     admin.role = "seller";
+    admin.emailVerified = true;
+    admin.emailVerificationPending = false;
     if (!admin.verificationStatus || admin.verificationStatus === "unverified") {
       admin.verificationStatus = "verified";
     }

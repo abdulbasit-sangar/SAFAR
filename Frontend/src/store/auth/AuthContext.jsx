@@ -112,6 +112,34 @@ const useRoleSession = ({ session, api }) => {
     setStatus(me ? "authenticated" : "guest");
   }, []);
 
+  // Re-read the profile from the backend. Verification decisions happen
+  // in the ADMIN's session, so a seller who stays signed in must pick
+  // up the new status without a manual re-login: callers refresh on
+  // dashboard/banner mount, and the provider refreshes on tab focus.
+  const refreshUser = useCallback(async () => {
+    try {
+      const me = await api.me();
+      setUser(me);
+      setStatus("authenticated");
+      return me;
+    } catch {
+      return null;
+    }
+  }, [api]);
+
+  useEffect(() => {
+    if (status !== "authenticated") return undefined;
+    const refresh = () => {
+      if (document.visibilityState === "visible") refreshUser();
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [status, refreshUser]);
+
   return useMemo(
     () => ({
       user,
@@ -121,8 +149,9 @@ const useRoleSession = ({ session, api }) => {
       login,
       logout,
       syncUser,
+      refreshUser,
     }),
-    [user, status, login, logout, syncUser],
+    [user, status, login, logout, syncUser, refreshUser],
   );
 };
 
@@ -199,6 +228,8 @@ export const useAuth = () => {
       loginSeller: ctx.seller.login,
       loginManager: ctx.seller.login,
       syncSeller: ctx.seller.syncUser,
+      refreshUser: session.refreshUser,
+      refreshSeller: ctx.seller.refreshUser,
       // Legacy login() kept for existing callers: it is now superadmin-only.
       login: ctx.superadmin.login,
       register,

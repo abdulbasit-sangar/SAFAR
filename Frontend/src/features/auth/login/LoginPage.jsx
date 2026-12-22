@@ -19,6 +19,7 @@ import {
 import { parseApiError } from "../../../services/api/client.js";
 import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons.jsx";
 import { GoogleButton } from "../shared/GoogleButton.jsx";
+import { EmailCodeForm } from "../shared/EmailCodeForm.jsx";
 
 // Shared login form, used by both areas through thin wrappers:
 //   AdminLoginPage  -> expectedRole="superadmin", dashboard "/admin/dashboard"
@@ -37,7 +38,7 @@ export default function LoginPage({
 }) {
   const { t } = useTranslation("auth");
   const { t: tSeller } = useTranslation("seller");
-  const { loginAs } = useAuth();
+  const { loginAs, syncSeller } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -51,6 +52,8 @@ export default function LoginPage({
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // Seller whose email code is still owed: { email } shows code entry.
+  const [codeStep, setCodeStep] = useState(null);
 
   const updateField = (key) => (e) => {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -75,7 +78,13 @@ export default function LoginPage({
       const redirectTo = fromArea === expectedRole ? fromPath : (me?.role === "seller" ? "/seller/dashboard" : "/admin/dashboard");
       navigate(redirectTo || dashboard, { replace: true });
     } catch (err) {
-      void getAuthErrorCode(err);
+      // Correct password but email code still owed: backend sent a
+      // fresh code — go straight to code entry, then the dashboard.
+      if (isSeller && getAuthErrorCode(err) === "EMAIL_NOT_VERIFIED") {
+        setCodeStep({ email: form.email.trim().toLowerCase() });
+        toast.success(tSeller("auth.emailCode.sentToast"));
+        return;
+      }
       const parsed = parseApiError(err);
       setFormError(parsed.errors.length ? parsed.errors : [parsed.message]);
       toast.error(parsed.message);
@@ -93,6 +102,20 @@ export default function LoginPage({
       />
 
       <AuthCardPanel>
+        {isSeller && codeStep ? (
+          <EmailCodeForm
+            email={codeStep.email}
+            notice={tSeller("auth.emailCode.sentNotice", {
+              email: codeStep.email,
+            })}
+            onVerified={(me) => {
+              syncSeller(me);
+              toast.success(t("login.success"));
+              navigate("/seller/dashboard", { replace: true });
+            }}
+          />
+        ) : (
+          <>
         <div className="space-y-4">
           {isSeller && <GoogleButton />}
           {isSeller && googleError && (
@@ -150,6 +173,8 @@ export default function LoginPage({
             {t("common.signIn")}
           </Button>
         </form>
+          </>
+        )}
       </AuthCardPanel>
 
       {isSeller ? (

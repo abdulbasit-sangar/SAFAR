@@ -13,13 +13,15 @@ import {
   AuthFootnote,
 } from "../shared/AuthCard.jsx";
 import { GoogleButton } from "../shared/GoogleButton.jsx";
+import { EmailCodeForm } from "../shared/EmailCodeForm.jsx";
 import { registerSeller } from "../../../services/auth/authApi.js";
 import { parseApiError } from "../../../services/api/client.js";
 import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons.jsx";
 
 // Route: /seller/register — name + email + password, or Google.
-// No admin approval to create the account: the seller lands in the
-// dashboard immediately (unverified until profile verification).
+// Email/password: a 6-digit code is emailed and must be entered before
+// the dashboard opens. Google emails are already verified by Google.
+// Seller-profile verification afterwards gates publishing.
 export default function SellerRegisterPage() {
   const { t } = useTranslation("seller");
   const { t: tAuth } = useTranslation("auth");
@@ -36,6 +38,8 @@ export default function SellerRegisterPage() {
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // After sign-up: { email, codeSent } while the emailed code is owed.
+  const [codeStep, setCodeStep] = useState(null);
 
   const updateField = (key) => (e) => {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -59,15 +63,17 @@ export default function SellerRegisterPage() {
 
     setSubmitting(true);
     try {
-      const me = await registerSeller({
+      const result = await registerSeller({
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
         confirmPassword: form.confirmPassword,
       });
-      syncSeller(me);
-      toast.success(t("auth.accountCreated"));
-      navigate("/seller/dashboard", { replace: true });
+      setCodeStep({
+        email: result.email || form.email.trim().toLowerCase(),
+        codeSent: result.codeSent !== false,
+      });
+      toast.success(t("auth.emailCode.sentToast"));
     } catch (err) {
       const parsed = parseApiError(err);
       setFormError(parsed.errors.length ? parsed.errors : [parsed.message]);
@@ -85,6 +91,22 @@ export default function SellerRegisterPage() {
         subtitle={t("auth.signUpSubtitle")}
       />
       <AuthCardPanel>
+        {codeStep ? (
+          <EmailCodeForm
+            email={codeStep.email}
+            notice={
+              codeStep.codeSent
+                ? t("auth.emailCode.sentNotice", { email: codeStep.email })
+                : t("auth.emailCode.sendFailedNotice")
+            }
+            onVerified={(me) => {
+              syncSeller(me);
+              toast.success(t("auth.accountCreated"));
+              navigate("/seller/dashboard", { replace: true });
+            }}
+          />
+        ) : (
+          <>
         <GoogleButton />
         <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
           <AuthFormError messages={formError} />
@@ -143,6 +165,8 @@ export default function SellerRegisterPage() {
             {t("auth.signUp")}
           </Button>
         </form>
+          </>
+        )}
       </AuthCardPanel>
       <AuthFootnote>
         {t("auth.alreadyHaveAccount")}{" "}

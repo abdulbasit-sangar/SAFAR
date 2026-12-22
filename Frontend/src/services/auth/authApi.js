@@ -102,9 +102,9 @@ export const fetchSellerMe = async () => {
 
 // ─── Seller registration (public, seller-area pages) ───────
 
-// POST /api/sellers/register — public. Creates an ACTIVE but
-// unverified seller and signs them in immediately; verification gates
-// publishing, not account access.
+// POST /api/sellers/register — public. Creates the seller account and
+// emails a 6-digit code; NO session is issued until the code is
+// confirmed via verifySellerEmail below.
 export const registerSeller = async ({
   username,
   name,
@@ -118,10 +118,29 @@ export const registerSeller = async ({
     password,
     confirmPassword,
   });
+  return data.data; // { emailVerificationRequired, email, codeSent }
+};
+export const registerManager = registerSeller;
+
+// POST /api/sellers/verify-email — public. Correct code activates the
+// account and returns the dashboard session.
+export const verifySellerEmail = async ({ email, code }) => {
+  const { data } = await sellerSession.instance.post("/sellers/verify-email", {
+    email,
+    code,
+  });
   sellerSession.setAccessToken(data.data.accessToken);
   return data.data.admin;
 };
-export const registerManager = registerSeller;
+
+// POST /api/sellers/resend-email-code — public, generic response.
+export const resendSellerEmailCode = async ({ email }) => {
+  const { data } = await sellerSession.instance.post(
+    "/sellers/resend-email-code",
+    { email },
+  );
+  return data.data;
+};
 
 // ─── Seller management (superadmin only) ───────────────────────────────────
 

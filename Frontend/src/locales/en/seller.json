@@ -34,7 +34,20 @@
     "passwordsDoNotMatch": "Passwords do not match.",
     "googleFailed": "Google sign-in failed. Please try again or use email and password.",
     "googleAdminEmail": "This email belongs to an admin account. Please use the admin sign-in.",
-    "googleNotConfigured": "Google sign-in is not configured yet. Please use email and password."
+    "googleNotConfigured": "Google sign-in is not configured yet. Please use email and password.",
+    "emailCode": {
+      "title": "Verify Your Email",
+      "subtitle": "Enter the 6-digit code we sent to {{email}} to open your seller dashboard.",
+      "sentNotice": "We sent a verification code to {{email}}. Paste it below — it expires in 10 minutes.",
+      "sendFailedNotice": "Your account was created, but the code could not be emailed yet. Please use Resend code below.",
+      "sentToast": "Verification code sent to your email.",
+      "verify": "Verify & Open Dashboard",
+      "resent": "A new verification code has been sent to your email.",
+      "noCode": "Didn't receive the code?",
+      "resend": "Resend code",
+      "resendIn": "Resend in {{seconds}}s",
+      "digitLabel": "Verification code digit {{index}}"
+    }
   },
   "verification": {
     "eyebrow": "Seller Verification",
@@ -80,7 +93,8 @@
       "verified": "Verified",
       "rejected": "Rejected",
       "needs_info": "More Info Needed"
-    }
+    },
+    "verifiedMessage": "Your seller account is verified. You can now create listings."
   },
   "profile": {
     "eyebrow": "Seller",

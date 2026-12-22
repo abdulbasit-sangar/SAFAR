@@ -48,6 +48,27 @@ const decisionSchema = Joi.object({
 });
 export const validateVerificationDecision = validate(decisionSchema);
 
+const emailCodeSchema = Joi.object({
+  email: Joi.string().email().lowercase().trim().required().messages({
+    "string.email": "Please provide a valid email address",
+    "any.required": "Email is required",
+  }),
+  code: Joi.string().length(6).pattern(/^\d+$/).required().messages({
+    "string.length": "Verification code must be 6 digits",
+    "string.pattern.base": "Verification code must be 6 digits",
+    "any.required": "Verification code is required",
+  }),
+});
+export const validateEmailCode = validate(emailCodeSchema);
+
+const resendEmailCodeSchema = Joi.object({
+  email: Joi.string().email().lowercase().trim().required().messages({
+    "string.email": "Please provide a valid email address",
+    "any.required": "Email is required",
+  }),
+});
+export const validateResendEmailCode = validate(resendEmailCodeSchema);
+
 const setPasswordSchema = Joi.object({
   newPassword: Joi.string().min(8).max(128).required().messages({
     "string.min": "New password must be at least 8 characters",

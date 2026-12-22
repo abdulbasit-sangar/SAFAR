@@ -14,11 +14,16 @@ export const GoogleIcon = ({ className = "h-5 w-5" }) => (
 );
 
 // Continue with Google — full-page redirect into the backend OAuth
-// authorization-code flow. Hidden entirely when the deployment has no
-// Google credentials configured (backend reports enabled:false).
+// authorization-code flow. ALWAYS visible on seller sign-up/sign-in.
+// When the deployment has no Google credentials yet (backend reports
+// enabled:false) clicking shows a clear message instead of leaving
+// the page; if the status check itself fails, the link still goes to
+// the backend start endpoint, which redirects back with a message
+// when unconfigured.
 export const GoogleButton = () => {
   const { t } = useTranslation("seller");
   const [enabled, setEnabled] = useState(null);
+  const [showUnavailable, setShowUnavailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,24 +32,38 @@ export const GoogleButton = () => {
         if (!cancelled) setEnabled(Boolean(value));
       })
       .catch(() => {
-        if (!cancelled) setEnabled(false);
+        if (!cancelled) setEnabled(null);
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (!enabled) return null;
+  const handleClick = (event) => {
+    if (enabled === false) {
+      event.preventDefault();
+      setShowUnavailable(true);
+    }
+  };
 
   return (
     <div className="space-y-4">
       <a
         href={`${BASE_URL}/sellers/google/start`}
+        onClick={handleClick}
         className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-card bg-white text-sm font-semibold text-[#252722] shadow-sm transition-colors hover:bg-[#F8F7F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
       >
         <GoogleIcon />
         <span>{t("auth.continueWithGoogle")}</span>
       </a>
+      {showUnavailable && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm font-medium text-bone dark:border-amber-500/30 dark:bg-amber-500/10"
+        >
+          {t("auth.googleNotConfigured")}
+        </p>
+      )}
       <div className="flex items-center gap-3" aria-hidden="true">
         <span className="h-px flex-1 bg-card" />
         <span className="text-xs uppercase tracking-wider text-ash">

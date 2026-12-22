@@ -91,6 +91,15 @@ const adminSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    // True ONLY for new email/password seller registrations that still
+    // owe the 6-digit email code. Existing accounts (created before the
+    // code flow, legacy managers, superadmin, Google sellers) never have
+    // this set, so they are treated as email-verified and never locked
+    // out. Cleared when the code is confirmed (or Google links).
+    emailVerificationPending: {
+      type: Boolean,
+      default: false,
+    },
     // SECURITY FIX: refreshToken now stores ONLY a SHA-256 hash of the
     // refresh token (see auth.service.js). Field name is kept so existing
     // `.select("+refreshToken")` calls keep working. All existing
@@ -156,13 +165,37 @@ adminSchema.methods.effectiveRole = function () {
 };
 
 adminSchema.methods.toPublicJSON = function () {
+  const role = this.effectiveRole();
   return {
     _id: this._id,
     username: this.username,
     email: this.email,
-    role: this.role,
+    role,
     isActive: this.isActive,
-    emailVerified: this.emailVerified,
+    // Existing sellers/managers predate the email-code flow: unless a
+    // code is explicitly pending, their email counts as verified.
+    emailVerified:
+      role === "superadmin"
+        ? this.emailVerified
+        : Boolean(this.emailVerified || !this.emailVerificationPending),
+    emailVerificationPending: Boolean(this.emailVerificationPending),
+    // Seller profile + verification state. The dashboard banner, the
+    // Create Listing gate and My Profile all read these from /me and
+    // from login/register responses — omitting them made verified
+    // sellers look unverified forever (frontend defaulted the status).
+    avatarUrl: this.avatarUrl || "",
+    phone: this.phone || "",
+    address: this.address || "",
+    city: this.city || "",
+    province: this.province || "",
+    sellerType: this.sellerType || "",
+    businessName: this.businessName || "",
+    businessDetails: this.businessDetails || "",
+    authProviders: this.authProviders || ["password"],
+    verificationStatus: this.verificationStatus || "unverified",
+    verificationDecisionReason: this.verificationDecisionReason || "",
+    verificationSubmittedAt: this.verificationSubmittedAt || null,
+    verificationReviewedAt: this.verificationReviewedAt || null,
     lastLogin: this.lastLogin,
     createdAt: this.createdAt,
   };

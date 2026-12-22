@@ -95,6 +95,11 @@ export const EXACT = {
     "sellerRegistrationRate",
   "Your account has been deactivated. Please contact the main admin.":
     "accountDeactivated",
+  "Email verification is not available right now. Please try again later or contact support.":
+    "emailCodeUnavailable",
+  "If this email needs verification, a verification code has been sent.":
+    "emailCodeSent",
+  "Please wait before requesting another code.": "emailCodeResendWait",
 };
 
 // [regex, key, params-from-match]

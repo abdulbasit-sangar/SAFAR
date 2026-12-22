@@ -11,6 +11,7 @@ import {
 } from "../services/auth.service.js";
 import {
   registerSellerService,
+  verifySellerEmailService,
   googleSellerService,
   updateSellerProfileService,
   submitVerificationService,
@@ -33,6 +34,7 @@ import {
   exchangeGoogleCode,
   verifyGoogleIdToken,
 } from "../services/googleAuth.service.js";
+import { resendSellerEmailCodeService } from "../services/emailCode.service.js";
 import Admin from "../models/admin.model.js";
 
 const SELLER_COOKIE = () => refreshCookieNameForRole("seller");
@@ -45,10 +47,34 @@ const sendSession = (res, status, { admin, accessToken, refreshToken }, message)
     .cookie(SELLER_COOKIE(), refreshToken, cookieOptions)
     .json(new ApiResponse(status, { admin, accessToken }, message));
 
-// POST /api/sellers/register — public, immediate dashboard access.
+// POST /api/sellers/register — public. Creates the account and emails
+// a 6-digit code; NO session until the code is confirmed.
 export const registerSeller = asyncHandler(async (req, res) => {
-  const session = await registerSellerService(req.body);
-  return sendSession(res, 201, session, "Seller account created successfully");
+  const result = await registerSellerService(req.body);
+  return res
+    .status(201)
+    .json(
+      new ApiResponse(
+        201,
+        result,
+        result.codeSent
+          ? "Verification code sent to your email"
+          : "Seller account created. Please request a verification code.",
+      ),
+    );
+});
+
+// POST /api/sellers/verify-email — public. Correct code activates the
+// account and opens the seller dashboard (session issued here).
+export const verifySellerEmail = asyncHandler(async (req, res) => {
+  const session = await verifySellerEmailService(req.body);
+  return sendSession(res, 200, session, "Email verified successfully");
+});
+
+// POST /api/sellers/resend-email-code — public, generic response.
+export const resendSellerEmailCode = asyncHandler(async (req, res) => {
+  const result = await resendSellerEmailCodeService(req.body);
+  return res.status(200).json(new ApiResponse(200, {}, result.message));
 });
 
 // POST /api/sellers/login — sellers (incl. legacy managers) only.
@@ -104,7 +130,9 @@ export const googleStatus = asyncHandler(async (req, res) => {
 // GET /api/sellers/google/start
 export const googleStart = asyncHandler(async (req, res) => {
   if (!isGoogleAuthConfigured()) {
-    throw new ApiError(503, "Google sign-in is not configured yet. Please use email and password.");
+    // The button is always visible; land back on sign-in with a clear
+    // message instead of a raw JSON error page.
+    return res.redirect(`${frontendUrl()}/seller/login?error=google_not_configured`);
   }
   const state = createOAuthState();
   res.cookie(STATE_COOKIE, hashOAuthState(state), stateCookieOptions);

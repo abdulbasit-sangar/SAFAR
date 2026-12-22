@@ -7,6 +7,10 @@ import { ApiError } from "../utils/apiHelpers.js";
 import { generateTokenPair } from "../utils/tokenUtils.js";
 import { hashSecret } from "../utils/otpUtils.js";
 import { notifyUser, notifySuperadmins, logActivity } from "./notification.service.js";
+import {
+  sendSellerEmailCode,
+  verifySellerEmailCodeService,
+} from "./emailCode.service.js";
 
 // Sellers live in the Admin collection with role "seller" (legacy
 // "manager" accounts are the same people — see admin.model.js). This
@@ -29,10 +33,15 @@ export const issueSellerSession = async (seller) => {
 };
 
 // ─── Registration (email/password) ─────────────────────────────────────
-// No admin approval to CREATE an account: the seller is active
-// immediately and lands in the dashboard unverified. Publishing is what
-// verification gates (enforced in car creation).
-export const registerSellerService = async ({ username, name, email, password }) => {
+// No admin approval to CREATE an account, but the email must be proven
+// first: registration creates the seller with emailVerificationPending,
+// emails a 6-digit code, and issues NO session. Confirming the code
+// (verifySellerEmailService below) opens the dashboard. Seller-profile
+// verification then gates publishing, as before.
+export const registerSellerService = async (
+  { username, name, email, password },
+  deps = {},
+) => {
   const displayName = (name || username || "").trim();
   const normalizedEmail = String(email).trim().toLowerCase();
   const existing = await Admin.findOne({ email: normalizedEmail });
@@ -49,6 +58,7 @@ export const registerSellerService = async ({ username, name, email, password })
       role: "seller", // hard-coded: registration can never create an admin
       authProviders: ["password"],
       emailVerified: false,
+      emailVerificationPending: true,
       isActive: true,
       verificationStatus: "unverified",
     });
@@ -58,6 +68,27 @@ export const registerSellerService = async ({ username, name, email, password })
     }
     throw err;
   }
+  // The account exists either way; if the mail cannot go out (SMTP
+  // down / not configured in production) say so honestly via codeSent
+  // instead of pretending — the seller can resend from the code step,
+  // and signing in routes them back to it.
+  let codeSent = false;
+  try {
+    const result = await sendSellerEmailCode(seller, deps);
+    codeSent = result.sent || result.skippedCooldown;
+  } catch (err) {
+    console.error(`[email-code] registration code failed: ${err.message}`);
+  }
+  return {
+    emailVerificationRequired: true,
+    email: seller.email,
+    codeSent,
+  };
+};
+
+// ─── Email-code confirmation -> dashboard session ──────────────────────
+export const verifySellerEmailService = async ({ email, code }) => {
+  const seller = await verifySellerEmailCodeService({ email, code });
   return issueSellerSession(seller);
 };
 
@@ -100,6 +131,7 @@ export const googleSellerService = async ({ googleId, email, name, avatarUrl }) 
         role: "seller",
         authProviders: ["google"],
         emailVerified: true, // Google verified it (claim checked earlier)
+        emailVerificationPending: false,
         isActive: true,
         verificationStatus: "unverified",
       });
@@ -122,7 +154,9 @@ export const googleSellerService = async ({ googleId, email, name, avatarUrl }) 
       seller.verificationStatus = "verified";
     }
   }
+  // Google proved this email, so a pending email code is satisfied too.
   seller.emailVerified = true;
+  seller.emailVerificationPending = false;
   if (avatarUrl && !seller.avatarUrl) seller.avatarUrl = avatarUrl;
   if (name && (!seller.username || seller.username === seller.email.split("@")[0])) {
     seller.username = name.slice(0, 80);

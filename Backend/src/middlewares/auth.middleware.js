@@ -43,11 +43,19 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
   if (!admin.isActive) {
     throw new ApiError(403, "Admin account has been deactivated");
   }
-  // Sellers may use their dashboard before email verification (seller
-  // verification is the publishing gate, not account access). Admins
-  // and legacy managers keep the strict check.
   if (!admin.emailVerified && admin.role === "superadmin") {
     throw new ApiError(403, "Admin email has not been verified");
+  }
+  // A seller who still owes the email code gets no dashboard access.
+  // (No session is issued before the code, so this is defense in depth.
+  // Existing sellers have no pending flag and are unaffected.)
+  if (admin.emailVerificationPending) {
+    throw new ApiError(
+      403,
+      "Please verify your email before logging in.",
+      [],
+      "EMAIL_NOT_VERIFIED",
+    );
   }
   // tokenVersion defaults to 0 (see the Admin model) for accounts created
   // before this fix.

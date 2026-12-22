@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../store/auth/AuthContext.jsx";
@@ -12,7 +13,14 @@ import {
 // exact next step for their state.
 export const VerificationBanner = () => {
   const { t } = useTranslation("seller");
-  const { admin } = useAuth();
+  const { admin, refreshSeller } = useAuth();
+
+  // Admin may have decided since this session loaded — always re-read
+  // the status when the banner appears (focus refresh also covers it).
+  useEffect(() => {
+    refreshSeller?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!admin || admin.role !== "seller") return null;
   const status = admin.verificationStatus || "unverified";
 
@@ -21,7 +29,7 @@ export const VerificationBanner = () => {
       <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-signal/30 bg-signal/10 px-4 py-3 sm:mx-6 lg:mx-8">
         <CheckCircleIcon className="h-5 w-5 shrink-0 text-signal-dark" aria-hidden="true" />
         <p className="text-sm font-semibold text-bone">
-          {t("verification.verifiedBadge")}
+          {t("verification.verifiedMessage")}
           <span className="ms-2 font-normal text-ash">
             {t("verification.verifiedNote")}
           </span>
