@@ -9,6 +9,8 @@
     "fromDubaiToHerat": "From Dubai to Herat",
     "favorites": "Favorites",
     "account": "Account",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
     "favoritesCount": "Favorites ({{count}})",
     "searchVehicles": "Search vehicles",
     "openMenu": "Open menu",

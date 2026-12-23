@@ -11,6 +11,8 @@ import {
   HeartIcon,
   ChevronDownIcon,
   UserIcon,
+  SignInIcon,
+  SignUpIcon,
 } from "../../shared/components/icons.jsx";
 import { useSellerAuth } from "../../store/auth/AuthContext.jsx";
 import {
@@ -146,6 +148,30 @@ const FavoritesIconLink = ({ count }) => {
 const AccountLink = ({ drawer = false, onNavigate }) => {
   const { t } = useTranslation("layout");
   const { isAuthenticated } = useSellerAuth();
+  // Logged-out hover dropdown (Sign in / Sign up), desktop only — same
+  // mechanism as OnTheWayDropdown below. Signed-in sellers and the
+  // mobile drawer keep the plain link exactly as before.
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  const location = useLocation();
+
+  useEscapeKey(() => setOpen(false), open);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleClickOutside = (event) => {
+      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open]);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname, location.search]);
 
   if (drawer) {
     return (
@@ -160,11 +186,13 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
     );
   }
 
-  return (
+  const accountLink = (
     <NavLink
       to={isAuthenticated ? "/seller/dashboard" : "/seller/login"}
       aria-label={t("nav.account")}
       title={t("nav.account")}
+      aria-haspopup={isAuthenticated ? undefined : "true"}
+      aria-expanded={isAuthenticated ? undefined : open}
       className={({ isActive }) =>
         clsx(
           "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium transition-colors hover:bg-graphite-100 sm:h-10 lg:h-9",
@@ -175,6 +203,54 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
       <UserIcon className="h-5 w-5 shrink-0 text-current lg:h-[18px] lg:w-[18px]" aria-hidden="true" />
       <span className="hidden xl:inline">{t("nav.account")}</span>
     </NavLink>
+  );
+
+  if (isAuthenticated) return accountLink;
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative shrink-0"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
+    >
+      {accountLink}
+
+      <div
+        className={clsx(
+          "absolute end-0 top-full z-50 mt-2 hidden w-52 origin-top rounded-2xl glass-panel-strong p-2 shadow-2xl transition-all duration-200 before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-[''] lg:block",
+          open
+            ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none -translate-y-1 scale-95 opacity-0",
+        )}
+        role="menu"
+      >
+        <NavLink
+          to="/seller/login"
+          role="menuitem"
+          onClick={() => setOpen(false)}
+          className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
+        >
+          <SignInIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{t("nav.signIn")}</span>
+        </NavLink>
+        <NavLink
+          to="/seller/register"
+          role="menuitem"
+          onClick={() => setOpen(false)}
+          className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
+        >
+          <SignUpIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{t("nav.signUp")}</span>
+        </NavLink>
+      </div>
+    </div>
   );
 };
 
@@ -362,11 +438,11 @@ export const Navbar = () => {
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Full-width navbar — edge to edge, no floating pill. */}
       <div className="glass-nav">
-        <div className="container-listing flex h-[62px] items-center justify-between gap-2 sm:h-[66px] sm:gap-3 lg:h-[60px] lg:gap-3">
+        <div className="container-listing flex h-[54px] items-start justify-between gap-2 pt-[13px] sm:h-[58px] sm:gap-3 lg:h-[52px] lg:gap-3 lg:pt-[12px]">
             {/* Logo */}
             <NavLink
               to="/"
-              className="flex shrink-0 items-center self-center"
+              className="mt-1 flex shrink-0 items-center self-start lg:mt-0"
               onClick={() => setOpen(false)}
             >
               <img

@@ -102,6 +102,8 @@ import {
   Hash,
   Sun,
   Moon,
+  LogIn,
+  UserPlus,
 } from "lucide-react";
 
 const STROKE = 1.75;
@@ -170,6 +172,8 @@ export const PlusIcon = colored(Plus, "text-icon");
 export const DashboardIcon = colored(LayoutDashboard, "text-icon");
 export const UsersIcon = colored(Users, "text-icon");
 export const UserIcon = colored(User, "text-icon");
+export const SignInIcon = colored(LogIn, "text-icon-accent"); // account dropdown
+export const SignUpIcon = colored(UserPlus, "text-icon-accent"); // account dropdown
 export const SlidersIcon = colored(SlidersHorizontal, "text-icon-secondary");
 // transmission spec icon — closest Lucide equivalent to a mechanical gear
 export const GearIcon = colored(Cog, "text-icon");
