@@ -46,12 +46,16 @@ const ON_THE_WAY_LINKS = [
 
 const navLinkClass = ({ isActive }) =>
   clsx(
-    "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm lg:text-[13px] font-medium transition-colors py-1",
-    // Clean brand-blue underline under the selected tab, identical on
-    // every desktop tab (CategoryNavLink and the On the Way trigger both
-    // use this class). Inactive tabs keep the bar at opacity 0 so the
-    // layout never shifts when the active tab changes.
-    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brass after:transition-opacity after:duration-200",
+    // Full navbar height with the text vertically centred, so the
+    // underline below sits flush with the navbar's lower line instead
+    // of floating under the text.
+    "relative inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap text-sm lg:text-[13px] font-medium transition-colors",
+    // Clean brand-blue underline aligned with the navbar's bottom
+    // edge, identical on every desktop tab (CategoryNavLink and the
+    // On the Way trigger both use this class). Inactive tabs keep the
+    // bar at opacity 0 so the layout never shifts when the active tab
+    // changes.
+    "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brass after:transition-opacity after:duration-200",
     isActive
       ? "text-brass-dark after:opacity-100"
       : "text-ash hover:text-bone after:opacity-0",
@@ -205,7 +209,7 @@ const OnTheWayDropdown = () => {
   return (
     <div
       ref={containerRef}
-      className="relative shrink-0"
+      className="relative flex shrink-0 items-stretch"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
@@ -378,7 +382,7 @@ export const Navbar = () => {
             </NavLink>
 
             {/* Desktop Navigation */}
-            <nav className="hidden items-center justify-center gap-5 lg:flex xl:gap-6">
+            <nav className="hidden items-stretch justify-center gap-5 self-stretch lg:flex xl:gap-6">
               {NAV_LINKS.map((link) =>
                 link.to === "/" ? (
                   <NavLink

@@ -6,12 +6,13 @@ import { getTheme, toggleTheme, THEME_EVENT, THEMES } from "../theme/theme.js";
 
 /**
  * ThemeToggle — light/dark mode switch. Rendered in the navbar (and the
- * admin header). A slider-style toggle: a track with a round knob that
- * slides to the end in dark mode and back in light mode, carrying the
- * sun/moon glyph inside the knob. The choice persists in localStorage
- * and follows the OS preference until the user picks explicitly.
- * Only the presentation changed — the theme-switching behaviour
- * (toggleTheme / THEME_EVENT) is exactly as before.
+ * admin header). A single round icon button matching the navbar's other
+ * icon buttons (search / favorites): it shows the moon in light mode
+ * and the sun in dark mode, and tapping it switches. The choice
+ * persists in localStorage and follows the OS preference until the
+ * user picks explicitly. Only the presentation changed — the
+ * theme-switching behaviour (toggleTheme / THEME_EVENT) is exactly as
+ * before.
  */
 export const ThemeToggle = ({ className = "" }) => {
   const { t } = useTranslation("layout");
@@ -28,35 +29,23 @@ export const ThemeToggle = ({ className = "" }) => {
   }, []);
 
   const dark = theme === THEMES.DARK;
+  const Icon = dark ? SunIcon : MoonIcon;
   return (
     <button
       type="button"
-      role="switch"
-      aria-checked={dark}
+      aria-pressed={dark}
       onClick={toggleTheme}
       aria-label={t(dark ? "nav.themeLight" : "nav.themeDark")}
       title={t(dark ? "nav.themeLight" : "nav.themeDark")}
       className={clsx(
-        "theme-toggle-btn relative flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200",
-        dark
-          ? "bg-brass"
-          : "bg-graphite-100 hover:bg-graphite-800",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass",
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass sm:h-10 sm:w-10 lg:h-9 lg:w-9",
         className,
       )}
     >
-      <span
+      <Icon
+        className="h-5 w-5 lg:h-[18px] lg:w-[18px]"
         aria-hidden="true"
-        className={clsx(
-          "theme-toggle-knob grid h-5 w-5 place-items-center rounded-full bg-white text-brass-dark shadow transition-transform duration-200",
-          dark
-  ? "translate-x-[20px] rtl:-translate-x-[20px]"
-  : "translate-x-[2px] rtl:-translate-x-[2px]",dark ? "translate-x-[20px]" : "translate-x-[2px]",
-        )}
-      >
-        <SunIcon className="theme-icon theme-icon-sun h-3.5 w-3.5" />
-        <MoonIcon className="theme-icon theme-icon-moon h-3.5 w-3.5" />
-      </span>
+      />
     </button>
   );
 };

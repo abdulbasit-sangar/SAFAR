@@ -31,6 +31,7 @@ import { useCarOptions } from "../../../shared/hooks/useCarOptions.js";
 import { SearchableSelect } from "../../../shared/components/SearchableSelect.jsx";
 import {
   CarFrontIcon,
+  ChevronDownIcon,
   FilterIcon,
   CloseIcon,
   SearchIcon,
@@ -686,39 +687,32 @@ const categorySubtitle = fixedProvince
         onClose={() => setMobilePanelOpen(false)}
         title={t("results.filterAndSort")}
       >
-        {/* Sorting controls first, then every filter field below. The
+        {/* Sorting dropdown first, then every filter field below. The
             picked sort is pending until Apply, exactly like the fields. */}
         <div className="shrink-0 border-b border-card px-4 py-4 sm:px-5">
-          <p
-            id="filter-sort-label"
-            className="mb-2 text-xs font-semibold uppercase tracking-wider text-ash"
+          <label
+            htmlFor="filter-sort"
+            className="mb-2 block text-xs font-semibold uppercase tracking-wider text-ash"
           >
             {t("results.sortLabel")}
-          </p>
-          <div
-            role="radiogroup"
-            aria-labelledby="filter-sort-label"
-            className="grid grid-cols-2 gap-2"
-          >
-            {[{ value: "newest" }, ...SORT_OPTIONS].map((option) => {
-              const selected = pendingSort === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setPendingSort(option.value)}
-                  className={
-                    selected
-                      ? "flex h-10 items-center justify-center rounded-md border border-brass bg-brass/10 px-2 text-center text-xs font-semibold text-brass-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40 sm:text-[13px]"
-                      : "flex h-10 items-center justify-center rounded-md border border-card bg-white/70 px-2 text-center text-xs font-medium text-bone transition-colors hover:border-brass/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40 sm:text-[13px]"
-                  }
-                >
+          </label>
+          <div className="relative">
+            <select
+              id="filter-sort"
+              value={pendingSort}
+              onChange={(event) => setPendingSort(event.target.value)}
+              className="h-11 w-full appearance-none rounded-md border border-card bg-white/70 px-3 pe-9 text-sm font-medium text-bone shadow-sm outline-none transition-all focus:border-brass focus:ring-2 focus:ring-brass/40"
+            >
+              {[{ value: "newest" }, ...SORT_OPTIONS].map((option) => (
+                <option key={option.value} value={option.value}>
                   {label("sort", option.value)}
-                </button>
-              );
-            })}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon
+              className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
