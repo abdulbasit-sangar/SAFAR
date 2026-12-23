@@ -89,6 +89,7 @@ import {
   Languages,
   Layers,
   Filter,
+  RotateCcw,
   LayoutGrid,
   Compass,
   Anchor,
@@ -156,6 +157,7 @@ export const ArrowRightIcon = ({ className = "", ...props }) => (
 export const LanguagesIcon = colored(Languages, "text-icon");
 export const LayersIcon = colored(Layers, "text-icon");
 export const FilterIcon = colored(Filter, "text-icon-accent");
+export const ResetIcon = colored(RotateCcw, "text-icon"); // filter footer reset
 export const CompassIcon = colored(Compass, "text-icon"); // On the way
 export const ContainerIcon = colored(Container, "text-icon"); // America → Herat
 export const AnchorIcon = colored(Anchor, "text-icon"); // Dubai → Herat

@@ -15,6 +15,7 @@ import {
   LayersIcon,
   MapPinIcon,
   PaletteIcon,
+  ResetIcon,
 } from "../../../shared/components/icons.jsx";
 import { CAR_COLOR_OPTIONS } from "../../../shared/constants/carColors.js";
 import { useCarOptions } from "../../../shared/hooks/useCarOptions.js";
@@ -612,10 +613,10 @@ export const FilterPanel = ({
           className="
             flex
             h-11
-            flex-1
-            items-center
-            justify-center
-            rounded-xl
+flex-1
+items-center
+justify-center
+rounded-md
             bg-brass
             px-4
             text-sm
@@ -636,9 +637,13 @@ export const FilterPanel = ({
           type="button"
           onClick={handleReset}
           className="
+            flex
             h-11
             shrink-0
-            rounded-xl
+            items-center
+            justify-center
+            gap-2
+            rounded-md
             border
             border-card
             bg-white
@@ -654,6 +659,7 @@ export const FilterPanel = ({
             focus-visible:ring-brass/40
           "
         >
+          <ResetIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
           {t("filters.reset")}
         </button>
       </div>
