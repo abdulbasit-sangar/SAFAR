@@ -29,14 +29,22 @@ const FilterSection = ({
   valueLabel = "",
   open,
   onToggle,
+  // `disabled` rows (Model before a Brand is chosen) stay displayed
+  // but the header itself is not clickable or focusable, and the row
+  // cannot expand, until the row is enabled.
+  disabled = false,
   children,
 }) => (
   <div className="border-b border-card last:border-b-0">
     <button
       type="button"
       onClick={onToggle}
+      disabled={disabled}
       aria-expanded={open}
-      className="flex w-full items-center gap-3 rounded-sm py-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40"
+      className={clsx(
+        "flex w-full items-center gap-3 rounded-sm py-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40",
+        disabled && "cursor-not-allowed",
+      )}
     >
       <Icon
         className={clsx(
@@ -60,7 +68,12 @@ const FilterSection = ({
         aria-hidden="true"
       />
     </button>
-    {open && <div className="pb-4 ps-8">{children}</div>}
+    {/* No bottom padding here: dropdown rows render a zero-height
+    anchor (panel is fixed), so padding would only make the row
+    jump taller on expand and shift the rows below. Fields with
+    real visible height (Registration input) carry their own
+    bottom margin instead. */}
+{open && <div className="ps-8">{children}</div>}
   </div>
 );
 
@@ -129,6 +142,12 @@ export const FilterPanel = ({
     if (section === "year") setYearStep("min");
     setOpenSection((current) => (current === section ? "" : section));
   };
+
+  // Clearing the Brand re-blocks the Model row (see its `disabled`
+  // header below) — collapse it too if it was open.
+  useEffect(() => {
+    if (!values.brand && openSection === "model") setOpenSection("");
+  }, [values.brand, openSection]);
 
   // One click on a row opens its control directly: dropdown rows pass
   // `autoOpen` to their SearchableSelect, and the Registration text
@@ -285,7 +304,7 @@ export const FilterPanel = ({
             update("registrationNumber", event.target.value)
           }
           placeholder={t("filters.registrationNumberPlaceholder")}
-          className="h-11 w-full rounded-md border border-card bg-white/70 px-3 text-sm font-medium text-bone shadow-sm outline-none transition-all placeholder:text-ash/70 focus:border-brass focus:ring-2 focus:ring-brass/40"
+          className="mb-4 h-11 w-full rounded-md border border-card bg-white/70 px-3 text-sm font-medium text-bone shadow-sm outline-none transition-all placeholder:text-ash/70 focus:border-brass focus:ring-2 focus:ring-brass/40"
         />
       </FilterSection>
 
@@ -314,37 +333,42 @@ export const FilterPanel = ({
         />
       </FilterSection>
 
-      {/* Model appears only after a Brand is chosen — no blocked or
-          disabled field is ever displayed. Clearing the Brand hides
-          it again (and clears the model value, as before). */}
-      {values.brand && (
-        <FilterSection
-          icon={LayersIcon}
-          title={t("filters.model")}
-          valueLabel={values.model}
-          open={openSection === "model"}
-          onToggle={() => toggleSection("model")}
-        >
-          <SearchableSelect
-            id="filter-model"
-            label={t("filters.model")}
-            labelClassName="sr-only"
-            value={values.model}
-            onChange={(model) => update("model", model)}
-            options={(options?.modelsByBrand?.[values.brand] ?? []).map(
-              (model) => ({
-                value: model,
-                label: model,
-              }),
-            )}
-            placeholder={t("filters.anyModel")}
-            compact
-            autoOpen
-            hideTrigger
-            onClose={() => collapseSection("model")}
-          />
-        </FilterSection>
-      )}
+      {/* Model is always displayed but not clickable until a Brand
+          is chosen: the disabled header cannot expand the row.
+          Selecting a Brand makes it clickable again; clearing the
+          Brand blocks it again, collapses it if open, and clears the
+          model value, as before. */}
+      <FilterSection
+        icon={LayersIcon}
+        title={t("filters.model")}
+        valueLabel={values.model}
+        open={openSection === "model"}
+        onToggle={() => toggleSection("model")}
+        disabled={!values.brand}
+      >
+        <SearchableSelect
+          id="filter-model"
+          label={t("filters.model")}
+          labelClassName="sr-only"
+          value={values.model}
+          onChange={(model) => update("model", model)}
+          options={(options?.modelsByBrand?.[values.brand] ?? []).map(
+            (model) => ({
+              value: model,
+              label: model,
+            }),
+          )}
+          placeholder={t("filters.anyModel")}
+          disabled={!values.brand || optionsLoading}
+          disabledLabel={
+            !values.brand ? t("filters.selectBrandFirst") : undefined
+          }
+          compact
+          autoOpen
+          hideTrigger
+          onClose={() => collapseSection("model")}
+        />
+      </FilterSection>
 
       {fixedProvince ? (
         // Category tab: location is predefined and read-only, so the

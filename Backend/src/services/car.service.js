@@ -123,6 +123,34 @@ const SORT_MAP = {
   sale_time: { saleTime: 1, _id: 1 },
 };
 
+// Combined sort support: the Filter & Sort drawer can pick a price sort
+// AND the mileage sort together, sent as one comma-separated value
+// (e.g. "price_asc,mileage_low" = price first, then mileage). Single
+// values behave exactly as before; unknown parts are ignored and an
+// empty/invalid value falls back to newest, so old links keep working.
+const resolveSortOption = (sortParam) => {
+  const parts = String(sortParam || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part, index, all) => SORT_MAP[part] && all.indexOf(part) === index)
+    .slice(0, 3);
+
+  if (parts.length === 0) return SORT_MAP.newest;
+  if (parts.length === 1) return SORT_MAP[parts[0]];
+
+  const combined = {};
+  for (const part of parts) {
+    for (const [field, direction] of Object.entries(SORT_MAP[part])) {
+      if (field !== "_id" && !(field in combined)) {
+        combined[field] = direction;
+      }
+    }
+  }
+  // One _id tie-breaker at the end, direction from the first criterion.
+  combined._id = SORT_MAP[parts[0]]._id;
+  return combined;
+};
+
 const buildPagination = (page, limit, total, hasNextPage) => ({
   page,
   limit,
@@ -365,7 +393,7 @@ export const createCarService = async (
 // ─────────────────────────────────────────────────────────────────────────────
 export const getAllCarsService = async (query = {}, includeHidden = false, admin = null) => {
   const { page, limit, skip } = parsePagination(query);
-  const sortOption = SORT_MAP[query.sort] || SORT_MAP.newest;
+  const sortOption = resolveSortOption(query.sort);
   const filter = includeHidden
     ? {}
     : { isHidden: false, featured: { $ne: true }, ...NOT_USA_AUCTION, ...PUBLIC_REVIEW_FILTER };
@@ -662,7 +690,7 @@ export const filterCarsService = async (query = {}) => {
   } = query;
 
   const { page, limit, skip } = parsePagination(query);
-  const sortOption = SORT_MAP[query.sort] || SORT_MAP.newest;
+  const sortOption = resolveSortOption(query.sort);
   // Excludes featured/sponsored cars — same "exactly one category" rule as
   // getAllCarsService (see comment there for the full bug explanation).
   const filter = {

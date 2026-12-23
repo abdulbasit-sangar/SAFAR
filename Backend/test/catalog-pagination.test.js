@@ -238,6 +238,56 @@ test("all sort options keep their _id tie-breaker", async () => {
   }
 });
 
+test("combined price + mileage sort merges criteria in order", async () => {
+  const { queries } = installCarMocks(makeDocs(5));
+  await getAllCarsService({
+    page: 1,
+    limit: 5,
+    sort: "price_asc,mileage_low",
+  });
+  assert.deepEqual(queries[0]._sort, { price: 1, mileage: 1, _id: 1 });
+
+  queries.length = 0;
+  await getAllCarsService({
+    page: 1,
+    limit: 5,
+    sort: "price_desc,mileage_low",
+  });
+  assert.deepEqual(queries[0]._sort, { price: -1, mileage: 1, _id: -1 });
+
+  // Unknown parts are ignored; a fully invalid value falls back to newest.
+  queries.length = 0;
+  await getAllCarsService({ page: 1, limit: 5, sort: "bogus,mileage_low" });
+  assert.deepEqual(queries[0]._sort, { mileage: 1, _id: 1 });
+
+  queries.length = 0;
+  await getAllCarsService({ page: 1, limit: 5, sort: "bogus" });
+  assert.deepEqual(queries[0]._sort, { createdAt: -1, _id: -1 });
+});
+
+test("combined sort orders by price first, then mileage", async () => {
+  const docs = makeDocs(4);
+  docs[0].price = 100; docs[0].mileage = 9000;
+  docs[1].price = 100; docs[1].mileage = 3000;
+  docs[2].price = 50;  docs[2].mileage = 8000;
+  docs[3].price = 200; docs[3].mileage = 1000;
+  installCarMocks(docs);
+  const res = await filterCarsService({
+    sort: "price_asc,mileage_low",
+    page: 1,
+    limit: 10,
+  });
+  assert.deepEqual(
+    res.cars.map((c) => [c.price, c.mileage]),
+    [
+      [50, 8000],
+      [100, 3000],
+      [100, 9000],
+      [200, 1000],
+    ],
+  );
+});
+
 test("price_asc actually returns ascending prices", async () => {
   installCarMocks(makeDocs(15));
   const res = await getAllCarsService({ page: 1, limit: 15, sort: "price_asc" });

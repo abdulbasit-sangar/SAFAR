@@ -40,14 +40,30 @@ import {
 } from "../../../shared/components/icons.jsx";
 
 // The only three sort options offered in the Filter & Sort drawer,
-// each shown as a selectable row with its own clear icon. Values map
-// to the backend SORT_MAP exactly as before; the default order
-// (newest, or sale time on the USA page) applies when none is picked.
+// shown as selectable chips in one row, each with its own clear icon.
+// The two price options are mutually exclusive; Mileage is a separate
+// criterion and toggles independently alongside either price option.
+// Both picked = one combined backend sort ("price_asc,mileage_low":
+// price first, then mileage). Values map to the backend SORT_MAP
+// exactly as before; the default order (newest, or sale time on the
+// USA page) applies when none is picked.
 const SORT_ROW_OPTIONS = [
-  { value: "price_asc", Icon: PriceLowToHighIcon },
-  { value: "price_desc", Icon: PriceHighToLowIcon },
-  { value: "mileage_low", Icon: MileageLowToHighIcon },
+  { value: "price_asc", kind: "price", Icon: PriceLowToHighIcon },
+  { value: "price_desc", kind: "price", Icon: PriceHighToLowIcon },
+  { value: "mileage_low", kind: "mileage", Icon: MileageLowToHighIcon },
 ];
+
+// Split a (possibly combined) sort value into its price and mileage
+// parts. Legacy single values (newest / sale_time / …) select no chip.
+const parseSortSelection = (sortValue) => {
+  const parts = String(sortValue || "").split(",");
+  return {
+    priceSort:
+      parts.find((part) => part === "price_asc" || part === "price_desc") ||
+      "",
+    mileageSort: parts.includes("mileage_low"),
+  };
+};
 
 const LIMIT = 12;
 const SPONSORED_LIMIT = 20;
@@ -199,8 +215,20 @@ export default function FilterResultsPage({
 
   // Sort picked inside the combined Filter & Sort drawer. Like the filter
   // fields, it waits in pending state and is written to the URL only on
-  // Apply, so closing the drawer changes nothing.
-  const [pendingSort, setPendingSort] = useState(sort);
+  // Apply, so closing the drawer changes nothing. Price and mileage are
+  // tracked separately: price options exclude each other, mileage
+  // toggles on its own alongside either of them.
+  const [pendingPriceSort, setPendingPriceSort] = useState(
+    () => parseSortSelection(sort).priceSort,
+  );
+  const [pendingMileageSort, setPendingMileageSort] = useState(
+    () => parseSortSelection(sort).mileageSort,
+  );
+  const syncPendingSort = () => {
+    const selection = parseSortSelection(sort);
+    setPendingPriceSort(selection.priceSort);
+    setPendingMileageSort(selection.mileageSort);
+  };
 
   // Inline filters (Make / Model / Year / Fuel Type / Transmission /
   // Body Type / Engine Type, on All Cars and every category page).
@@ -588,30 +616,34 @@ const categorySubtitle = fixedProvince
             />
           </div>
 
-          {/* Model appears only after a Make is chosen — no blocked
-              or disabled field is ever displayed. */}
-          {pendingFilters.brand && (
-            <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
-              <SearchableSelect
-                id="inline-model"
-                label={t("filters.model")}
-                labelClassName="sr-only"
-                value={pendingFilters.model}
-                onChange={(model) => updatePending("model", model)}
-                onClear={() => clearInlineField("model")}
-                showClearButton
-                compact
-                options={modelOptions}
-                placeholder={inlinePlaceholder("filters.anyModel")}
-                disabled={carOptionsLoading || !!carOptionsError}
-                disabledLabel={
-                  carOptionsError
-                    ? t("filters.optionsUnavailable")
+          {/* Model is always displayed, disabled until a Make is
+              chosen; clearing the Make disables it again. */}
+          <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
+            <SearchableSelect
+              id="inline-model"
+              label={t("filters.model")}
+              labelClassName="sr-only"
+              value={pendingFilters.model}
+              onChange={(model) => updatePending("model", model)}
+              onClear={() => clearInlineField("model")}
+              showClearButton
+              compact
+              options={modelOptions}
+              placeholder={inlinePlaceholder("filters.anyModel")}
+              disabled={
+                !pendingFilters.brand ||
+                carOptionsLoading ||
+                !!carOptionsError
+              }
+              disabledLabel={
+                carOptionsError
+                  ? t("filters.optionsUnavailable")
+                  : !pendingFilters.brand
+                    ? t("filters.selectBrandFirst")
                     : undefined
-                }
-              />
-            </div>
-          )}
+              }
+            />
+          </div>
 
           {!fixedProvince && (
             <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
@@ -677,7 +709,7 @@ const categorySubtitle = fixedProvince
           <button
             type="button"
             onClick={() => {
-              setPendingSort(sort);
+              syncPendingSort();
               setMobilePanelOpen(true);
             }}
             className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm"
@@ -699,36 +731,50 @@ const categorySubtitle = fixedProvince
       >
         <FilterPanel
           sortSection={
-            // Three sort options as selectable icon rows at the top of
-            // the drawer fields. The picked sort is pending until
-            // Apply, exactly like the fields; picking the selected
-            // row again returns to the default order.
+            // Three sort chips in one row at the top of the drawer
+            // fields. Price Low/High exclude each other; Mileage
+            // toggles independently alongside either. The picked
+            // sort is pending until Apply, exactly like the fields;
+            // tapping a selected chip deselects it.
             <div className="border-b border-card py-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ash">
                 {t("results.sortLabel")}
               </p>
-              <div role="radiogroup" aria-label={t("results.sortLabel")} className="flex flex-col gap-1.5">
-                {SORT_ROW_OPTIONS.map(({ value, Icon }) => {
-                  const selected = pendingSort === value;
+              <div
+                role="group"
+                aria-label={t("results.sortLabel")}
+                className="flex items-stretch gap-1.5"
+              >
+                {SORT_ROW_OPTIONS.map(({ value, kind, Icon }) => {
+                  const selected =
+                    kind === "price"
+                      ? pendingPriceSort === value
+                      : pendingMileageSort;
                   return (
                     <button
                       key={value}
                       type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() =>
-                        setPendingSort(selected ? defaultSort : value)
-                      }
+                      aria-pressed={selected}
+                      onClick={() => {
+                        if (kind === "price") {
+                          setPendingPriceSort(selected ? "" : value);
+                        } else {
+                          setPendingMileageSort((current) => !current);
+                        }
+                      }}
                       className={
                         selected
-                          ? "flex w-full items-center gap-3 rounded-xl border border-brass bg-brass/12 px-3.5 py-2.5 text-start text-sm font-semibold text-brass-dark transition-colors"
-                          : "flex w-full items-center gap-3 rounded-xl border border-card px-3.5 py-2.5 text-start text-sm font-medium text-bone transition-colors hover:border-brass/40 hover:bg-brass/8"
+                          ? "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg border border-brass bg-brass/12 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-brass-dark transition-colors"
+                          : "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg border border-card px-1.5 py-2 text-center text-[11px] font-medium leading-tight text-bone transition-colors hover:border-brass/40 hover:bg-brass/8"
                       }
                     >
-                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      <span className="flex-1">{label("sort", value)}</span>
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0">{label("sort", value)}</span>
                       {selected && (
-                        <CheckIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <CheckIcon
+                          className="absolute end-1 top-1 h-3 w-3 shrink-0"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   );
@@ -741,13 +787,20 @@ const categorySubtitle = fixedProvince
           onApply={(values) =>
             applyFilters({
               ...values,
-              // The default sort stays out of the URL exactly as the
-              // old sort control left it.
-              sort: pendingSort === defaultSort ? "" : pendingSort,
+              // Combined price + mileage travels as one comma value
+              // ("price_asc,mileage_low"); no chip picked = default
+              // order, which stays out of the URL exactly as before.
+              sort: [
+                pendingPriceSort,
+                pendingMileageSort ? "mileage_low" : "",
+              ]
+                .filter(Boolean)
+                .join(","),
             })
           }
           onReset={() => {
-            setPendingSort(defaultSort);
+            setPendingPriceSort("");
+            setPendingMileageSort(false);
             resetFilters();
           }}
         />

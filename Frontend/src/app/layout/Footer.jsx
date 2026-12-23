@@ -150,12 +150,12 @@ export const Footer = () => {
             <img
               src={logoLight}
               alt="Safar"
-              className="logo-light h-12 w-auto object-contain"
+              className="logo-light h-9 w-auto object-contain sm:h-10"
             />
             <img
               src={logoDark}
               alt="Safar"
-              className="logo-dark h-12 w-auto object-contain"
+              className="logo-dark h-9 w-auto object-contain sm:h-10"
             />
           </Link>
 
@@ -185,19 +185,6 @@ export const Footer = () => {
             </div>
           </div>
 
-          {/* Language — placed here in the main footer, with the same
-              fair spacing as the rest of the column, instead of down
-              in the bottom bar. No tone prop: the default styling uses
-              the theme-flipping text tokens, so it stays readable in
-              both light and dark mode (tone="light" uses fixed dark
-              text and would vanish on the dark-mode footer). w-fit
-              keeps the pill sized to its content instead of stretching
-              across the column. */}
-          <LanguageSwitcher
-            className="w-fit"
-            menuAlign="start"
-            showLabelOnMobile
-          />
         </div>
 
         {/* Quick Navigation Links (Col 6-8) — plain text rows: no
@@ -260,6 +247,23 @@ export const Footer = () => {
                 </span>
               </span>
             </a>
+          </div>
+
+          {/* Language — in the empty space on the right side of the
+              desktop footer, aligned to the inline-end edge. The menu
+              opens upward (menuPlacement="up") and its end edge lines
+              up with the button, so it is never cut off at the bottom
+              or sides of the viewport. On mobile it sits below the
+              contact rows, aligned to the start like the rest of the
+              column. No tone prop: default theme-flipping tokens stay
+              readable in light and dark mode. */}
+          <div className="mt-6 flex lg:justify-end">
+            <LanguageSwitcher
+              className="w-fit"
+              menuAlign="end"
+              menuPlacement="up"
+              showLabelOnMobile
+            />
           </div>
         </div>
       </div>

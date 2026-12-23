@@ -243,7 +243,7 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
 
       <div
         className={clsx(
-          "absolute end-0 top-full z-50 mt-2 w-52 origin-top rounded-2xl glass-panel-strong p-2 shadow-2xl transition-all duration-200 before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']",
+          "absolute end-0 top-full z-50 mt-1.5 w-44 origin-top rounded-xl glass-panel-strong p-1.5 shadow-xl transition-all duration-200 before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']",
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none -translate-y-1 scale-95 opacity-0",
@@ -254,18 +254,18 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
           to="/seller/login"
           role="menuitem"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
-          <SignInIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <SignInIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
           <span>{t("nav.signIn")}</span>
         </NavLink>
         <NavLink
           to="/seller/register"
           role="menuitem"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
-          <SignUpIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <SignUpIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
           <span>{t("nav.signUp")}</span>
         </NavLink>
       </div>
@@ -279,9 +279,14 @@ const OnTheWayDropdown = () => {
   const containerRef = useRef(null);
   const location = useLocation();
 
-  const isActive = ON_THE_WAY_LINKS.some((link) =>
+  // The tab shows the selected item's own name (e.g. "From America
+  // to Herat") with the active underline; with neither selected it
+  // shows "On the Way" inactive. Derived from the route, so refresh,
+  // back/forward and deep links all show the right name.
+  const activeLink = ON_THE_WAY_LINKS.find((link) =>
     isCategoryActive(location, link.to),
   );
+  const isActive = Boolean(activeLink);
 
   useEscapeKey(() => setOpen(false), open);
 
@@ -315,7 +320,7 @@ const OnTheWayDropdown = () => {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <span>{t("nav.onTheWay")}</span>
+        <span className="max-w-[9rem] truncate xl:max-w-none">{activeLink ? t(activeLink.labelKey) : t("nav.onTheWay")}</span>
         <ChevronDownIcon
           className={clsx(
             "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
@@ -326,7 +331,7 @@ const OnTheWayDropdown = () => {
 
       <div
         className={clsx(
-          "absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-2xl glass-panel-strong p-2 shadow-2xl transition-all duration-200 origin-top before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']",
+          "absolute left-1/2 top-full z-50 mt-1.5 w-56 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl glass-panel-strong p-1.5 shadow-xl transition-all duration-200 origin-top before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']",
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none -translate-y-1 scale-95 opacity-0",
@@ -341,7 +346,7 @@ const OnTheWayDropdown = () => {
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
               clsx(
-                "flex items-center rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
                   ? "bg-brass/12 text-brass-dark"
                   : "text-bone hover:bg-graphite-100",
@@ -359,9 +364,10 @@ const MobileOnTheWaySection = ({ onNavigate }) => {
   const [expanded, setExpanded] = useState(false);
   const location = useLocation();
 
-  const isActive = ON_THE_WAY_LINKS.some((link) =>
+  const activeLink = ON_THE_WAY_LINKS.find((link) =>
     isCategoryActive(location, link.to),
   );
+  const isActive = Boolean(activeLink);
 
   return (
     <div>
@@ -371,7 +377,7 @@ const MobileOnTheWaySection = ({ onNavigate }) => {
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
       >
-        <span>{t("nav.onTheWay")}</span>
+        <span>{activeLink ? t(activeLink.labelKey) : t("nav.onTheWay")}</span>
 
         <ChevronDownIcon
           className={clsx(

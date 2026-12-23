@@ -36,6 +36,10 @@ export const LanguageSwitcher = ({
   // button on mobile (default false).
   menuAlign = "end",
   showLabelOnMobile = false,
+  // menuPlacement="up": the dropdown opens above the button — for the
+  // footer selector, so the menu is never cut off at the bottom of
+  // the page. Default "down" keeps navbar/admin behaviour unchanged.
+  menuPlacement = "down",
 }) => {
   const { t } = useTranslation("common");
   const { language, languages, setLanguage } = useLanguage();
@@ -204,7 +208,8 @@ export const LanguageSwitcher = ({
           role="listbox"
           aria-label={t("language.label")}
           className={clsx(
-            "absolute top-full z-[70] mt-2 w-40 max-w-[calc(100vw-2rem)] rounded-2xl glass-panel-strong p-1.5 shadow-2xl",
+            "absolute z-[70] w-36 max-w-[calc(100vw-2rem)] rounded-xl glass-panel-strong p-1 shadow-xl",
+            menuPlacement === "up" ? "bottom-full mb-1.5" : "top-full mt-1.5",
             menuAlign === "start" ? "start-0" : "end-0",
           )}
         >
@@ -225,7 +230,7 @@ export const LanguageSwitcher = ({
                   onClick={() => choose(l.code)}
                   onKeyDown={(event) => onOptionKeyDown(event, index)}
                   className={clsx(
-                    "flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brass/40",
+                    "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brass/40",
                     selected
                       ? "bg-brass/12 text-brass-dark"
                       : "text-bone hover:bg-graphite-100",
