@@ -51,7 +51,7 @@ const navLinkClass = ({ isActive }) =>
     // Full navbar height with the text vertically centred, so the
     // underline below sits flush with the navbar's lower line instead
     // of floating under the text.
-    "relative inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap text-sm lg:text-[13px] font-medium transition-colors",
+    "relative inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap text-sm lg:text-xs xl:text-[13px] 2xl:text-sm font-medium transition-colors",
     // Clean brand-blue underline aligned with the navbar's bottom
     // edge, identical on every desktop tab (CategoryNavLink and the
     // On the Way trigger both use this class). Inactive tabs keep the
@@ -148,9 +148,11 @@ const FavoritesIconLink = ({ count }) => {
 const AccountLink = ({ drawer = false, onNavigate }) => {
   const { t } = useTranslation("layout");
   const { isAuthenticated } = useSellerAuth();
-  // Logged-out hover dropdown (Sign in / Sign up), desktop only — same
-  // mechanism as OnTheWayDropdown below. Signed-in sellers and the
-  // mobile drawer keep the plain link exactly as before.
+  // Logged-out Sign in / Sign up dropdown — same mechanism as
+  // OnTheWayDropdown below. Hover/focus opens it on desktop; tapping
+  // toggles it on touch screens. Clicking the Account icon itself
+  // never navigates anywhere when logged out. Signed-in sellers and
+  // the mobile drawer keep the plain link exactly as before.
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
   const location = useLocation();
@@ -165,8 +167,12 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
     };
 
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
 
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -193,6 +199,19 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
       title={t("nav.account")}
       aria-haspopup={isAuthenticated ? undefined : "true"}
       aria-expanded={isAuthenticated ? undefined : open}
+      onClick={
+        isAuthenticated
+          ? undefined
+          : (event) => {
+              // Never open an account window from the icon itself:
+              // hover/focus shows the dropdown on desktop, a tap
+              // toggles it on touch screens (no hover there).
+              event.preventDefault();
+              if (window.matchMedia?.("(hover: none)").matches) {
+                setOpen((value) => !value);
+              }
+            }
+      }
       className={({ isActive }) =>
         clsx(
           "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium transition-colors hover:bg-graphite-100 sm:h-10 lg:h-9",
@@ -224,7 +243,7 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
 
       <div
         className={clsx(
-          "absolute end-0 top-full z-50 mt-2 hidden w-52 origin-top rounded-2xl glass-panel-strong p-2 shadow-2xl transition-all duration-200 before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-[''] lg:block",
+          "absolute end-0 top-full z-50 mt-2 w-52 origin-top rounded-2xl glass-panel-strong p-2 shadow-2xl transition-all duration-200 before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']",
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none -translate-y-1 scale-95 opacity-0",
@@ -438,7 +457,7 @@ export const Navbar = () => {
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Full-width navbar — edge to edge, no floating pill. */}
       <div className="glass-nav">
-        <div className="container-listing flex h-[54px] items-start justify-between gap-2 pt-[13px] sm:h-[58px] sm:gap-3 lg:h-[52px] lg:gap-3 lg:pt-[12px]">
+        <div className="container-listing flex h-[50px] items-start justify-between gap-2 pt-[10px] sm:h-[58px] sm:gap-3 sm:pt-[13px] lg:h-[52px] lg:gap-3 lg:pt-[12px]">
             {/* Logo */}
             <NavLink
               to="/"
@@ -448,17 +467,17 @@ export const Navbar = () => {
               <img
                 src={logoLight}
                 alt={t("nav.logoAlt")}
-                className="logo-light h-7 w-auto object-contain sm:h-8 lg:h-9"
+                className="logo-light h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
               />
               <img
                 src={logoDark}
                 alt={t("nav.logoAlt")}
-                className="logo-dark h-7 w-auto object-contain sm:h-8 lg:h-9"
+                className="logo-dark h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
               />
             </NavLink>
 
             {/* Desktop Navigation */}
-            <nav className="hidden items-stretch justify-center gap-5 self-stretch lg:flex xl:gap-6">
+            <nav className="hidden items-stretch justify-center gap-3 self-stretch lg:flex xl:gap-5 2xl:gap-6">
               {NAV_LINKS.map((link) =>
                 link.to === "/" ? (
                   <NavLink
@@ -484,11 +503,10 @@ export const Navbar = () => {
 
             {/* Search, Language, Account, Favorites, and Mobile Menu */}
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-              {/* Desktop search field: noticeably wide, and it expands
-                  further toward the nav tabs on focus. The right cluster
-                  is anchored at the inline end, so the field grows from
-                  right to left in LTR and mirrors correctly in RTL.
-                  Submitting reuses the existing search behaviour. */}
+              {/* Desktop search field: constant width per breakpoint,
+                  stepping down with the rest of the navbar so items
+                  never merge or overlap at narrower widths. Submitting
+                  reuses the existing search behaviour. */}
               <form
                 onSubmit={handleSearchSubmit}
                 className="relative me-1 hidden shrink-0 lg:block"
@@ -507,7 +525,7 @@ export const Navbar = () => {
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
                   placeholder={t("nav.searchPlaceholder")}
-                 className="h-9 w-72 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-96 2xl:w-[28rem]"
+                 className="h-9 w-40 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-64 2xl:w-96"
                 />
               </form>
 

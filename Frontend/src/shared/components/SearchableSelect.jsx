@@ -1,9 +1,9 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { SearchIcon, ChevronDownIcon, CheckIcon, CloseIcon } from "./icons.jsx";
+import { ChevronDownIcon, CheckIcon, CloseIcon } from "./icons.jsx";
 
 const VISIBLE_ITEM_COUNT = 5;
 const ITEM_ROW_HEIGHT = 40;
@@ -39,8 +39,8 @@ export const SearchableSelect = ({
   // and may flip above exactly as before.
   autoOpen = false,
   // Filter accordion rows: `hideTrigger` removes the placeholder field
-  // entirely — clicking the row shows the dropdown list directly (the
-  // panel's search box stays). `onClose` fires whenever the dropdown
+  // entirely — clicking the row shows the dropdown list directly.
+  // `onClose` fires whenever the dropdown
   // closes ("select" after picking a value, "dismiss" otherwise) so
   // the row can collapse instead of leaving an empty gap. Both opt-in;
   // every other use renders and behaves exactly as before.
@@ -52,24 +52,10 @@ export const SearchableSelect = ({
   const shownDisabledLabel = disabledLabel ?? t("select.loading");
 
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [position, setPosition] = useState(null);
 
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
-  const searchInputRef = useRef(null);
-
-  const filteredOptions = useMemo(() => {
-    const search = query.trim().toLowerCase();
-
-    if (!search) return options;
-
-    return options.filter(
-      (opt) =>
-        String(opt.label).toLowerCase().includes(search) ||
-        String(opt.value).toLowerCase().includes(search),
-    );
-  }, [options, query]);
 
   const selectedOption = options.find((opt) => opt.value === value);
 
@@ -117,7 +103,6 @@ export const SearchableSelect = ({
     if (disabled) return;
 
     updatePosition();
-    setQuery("");
     setOpen(true);
   }, [disabled, updatePosition]);
 
@@ -130,23 +115,15 @@ export const SearchableSelect = ({
   );
 
   // Auto-open once per mount (see `autoOpen` above). If the field is
-  // still disabled (options loading), wait until it enables. The search
-  // box is focused only on fine-pointer devices (desktop) so phones
-  // don't pop the keyboard or jump the scroll position. Selecting a
-  // value, Escape, or an outside click closes the dropdown as usual and
-  // it does not reopen until the field remounts (row re-expanded).
+  // still disabled (options loading), wait until it enables. Selecting
+  // a value, Escape, or an outside click closes the dropdown as usual
+  // and it does not reopen until the field remounts (row re-expanded).
   const autoOpenedRef = useRef(false);
   useEffect(() => {
     if (!autoOpen || disabled || autoOpenedRef.current) return;
 
     autoOpenedRef.current = true;
     openDropdown();
-
-    if (window.matchMedia?.("(pointer: fine)").matches) {
-      requestAnimationFrame(() => {
-        searchInputRef.current?.focus({ preventScroll: true });
-      });
-    }
   }, [autoOpen, disabled, openDropdown]);
 
   useEffect(() => {
@@ -216,8 +193,8 @@ export const SearchableSelect = ({
           {hideTrigger && !disabled ? (
             // Accordion rows: no placeholder field at all — this
             // zero-height anchor only positions the dropdown panel
-            // directly under the row header. The panel itself (with
-            // its search box) is the whole UI. A disabled field
+            // directly under the row header. The panel itself is the
+            // whole UI. A disabled field
             // (options loading, Model before Brand) still renders
             // below so the user sees why nothing opened.
             <div
@@ -360,22 +337,6 @@ export const SearchableSelect = ({
             }}
             className="z-[200] glass-panel-strong rounded-xl overflow-hidden flex flex-col p-0"
           >
-            <div className="shrink-0 border-b border-card p-2">
-              <div className="relative">
-                <SearchIcon className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-icon-secondary" />
-
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={t("select.search")}
-                  aria-label={t("select.search")}
-                  className="w-full h-9 ps-9 pe-3 rounded-lg bg-white/80 border border-card text-sm text-bone placeholder:text-ash/70 focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20"
-                />
-              </div>
-            </div>
-
             <ul
               className="m-0 list-none overflow-y-auto p-0"
               style={{
@@ -405,8 +366,8 @@ export const SearchableSelect = ({
                 </li>
               )}
 
-              {filteredOptions.length ? (
-                filteredOptions.map((opt) => (
+              {options.length ? (
+                options.map((opt) => (
                   <li key={opt.value}>
                     <button
                       type="button"

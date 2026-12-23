@@ -29,9 +29,6 @@ const FilterSection = ({
   valueLabel = "",
   open,
   onToggle,
-  // `blocked` only changes the header cursor (Model before a brand is
-  // chosen): the row still expands on click exactly as before.
-  blocked = false,
   children,
 }) => (
   <div className="border-b border-card last:border-b-0">
@@ -39,10 +36,7 @@ const FilterSection = ({
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className={clsx(
-        "flex w-full items-center gap-3 rounded-sm py-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40",
-        blocked && "cursor-not-allowed",
-      )}
+      className="flex w-full items-center gap-3 rounded-sm py-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40"
     >
       <Icon
         className={clsx(
@@ -95,6 +89,9 @@ export const FilterPanel = ({
   fixedProvince = "",
   onApply,
   onReset,
+  // Sort rows rendered at the top of the scrollable fields, so they
+  // scroll with the accordion while Apply/Reset stay fixed below.
+  sortSection = null,
 }) => {
   const { t } = useTranslation("catalog");
   const loadingText = t("select.loading", { ns: "common" });
@@ -215,6 +212,7 @@ export const FilterPanel = ({
     >
       {/* Fields scroll inside the modal; the footer below stays fixed. */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5">
+      {sortSection}
       {optionsError && (
         <div
           role="alert"
@@ -316,37 +314,37 @@ export const FilterPanel = ({
         />
       </FilterSection>
 
-      <FilterSection
-        icon={LayersIcon}
-        title={t("filters.model")}
-        valueLabel={values.model}
-        open={openSection === "model"}
-        onToggle={() => toggleSection("model")}
-        blocked={!values.brand}
-      >
-        <SearchableSelect
-          id="filter-model"
-          label={t("filters.model")}
-          labelClassName="sr-only"
-          value={values.model}
-          onChange={(model) => update("model", model)}
-          options={(options?.modelsByBrand?.[values.brand] ?? []).map(
-            (model) => ({
-              value: model,
-              label: model,
-            }),
-          )}
-          placeholder={
-            values.brand ? t("filters.anyModel") : t("filters.selectBrandFirst")
-          }
-          disabled={!values.brand}
-          disabledLabel={t("filters.selectBrandFirst")}
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("model")}
-        />
-      </FilterSection>
+      {/* Model appears only after a Brand is chosen — no blocked or
+          disabled field is ever displayed. Clearing the Brand hides
+          it again (and clears the model value, as before). */}
+      {values.brand && (
+        <FilterSection
+          icon={LayersIcon}
+          title={t("filters.model")}
+          valueLabel={values.model}
+          open={openSection === "model"}
+          onToggle={() => toggleSection("model")}
+        >
+          <SearchableSelect
+            id="filter-model"
+            label={t("filters.model")}
+            labelClassName="sr-only"
+            value={values.model}
+            onChange={(model) => update("model", model)}
+            options={(options?.modelsByBrand?.[values.brand] ?? []).map(
+              (model) => ({
+                value: model,
+                label: model,
+              }),
+            )}
+            placeholder={t("filters.anyModel")}
+            compact
+            autoOpen
+            hideTrigger
+            onClose={() => collapseSection("model")}
+          />
+        </FilterSection>
+      )}
 
       {fixedProvince ? (
         // Category tab: location is predefined and read-only, so the

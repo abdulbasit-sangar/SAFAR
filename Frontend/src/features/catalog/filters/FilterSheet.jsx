@@ -4,6 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useEscapeKey } from "../../../shared/hooks/useEscapeKey.js";
 import { CloseIcon } from "../../../shared/components/icons.jsx";
 
+// Filter & Sort drawer: full-height panel sliding in from the inline-end
+// side (right in LTR, mirrored in RTL), starting directly below the
+// fixed navbar and extending to the bottom edge with no gaps. The top
+// offsets match the navbar heights exactly (50px mobile, 58px sm,
+// 52px lg — see Navbar.jsx); keep them in sync if the navbar changes.
+const NAVBAR_TOP_OFFSET = "top-[50px] sm:top-[58px] lg:top-[52px]";
+
 export const FilterSheet = ({
   open,
   onClose,
@@ -29,58 +36,35 @@ export const FilterSheet = ({
   return (
     <div
       className={clsx(
-        "fixed inset-0 z-[90] grid place-items-center",
-        "px-3 py-6 sm:px-5 sm:py-10 lg:px-6",
-        "transition-opacity duration-300",
-        open
-          ? "pointer-events-auto opacity-100"
-          : "pointer-events-none opacity-0",
+        "fixed inset-0 z-[90]",
+        open ? "pointer-events-auto" : "pointer-events-none",
       )}
       role="dialog"
       aria-modal="true"
       aria-label={sheetTitle}
       aria-hidden={!open}
     >
-      {/* BACKDROP */}
+      {/* BACKDROP — below the navbar only, so the navbar stays visible
+          and usable above the drawer. */}
       <div
-        className="
-          absolute
-          inset-0
-          bg-graphite-950/65
-          backdrop-blur-sm
-          transition-opacity
-          duration-300
-        "
+        className={clsx(
+          "absolute inset-x-0 bottom-0 bg-graphite-950/65 backdrop-blur-sm transition-opacity duration-300",
+          NAVBAR_TOP_OFFSET,
+          open ? "opacity-100" : "opacity-0",
+        )}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* FILTER CARD */}
+      {/* DRAWER PANEL */}
       <div
+        inert={!open}
         className={clsx(
-          `
-            relative
-            z-10
-            flex
-            w-full
-            max-w-[460px]
-            sm:max-w-[520px]
-            max-h-[min(640px,calc(100dvh-3rem))]
-sm:max-h-[min(680px,calc(100dvh-5rem))]
-            flex-col
-            overflow-hidden
-            rounded-2xl
-            border
-            border-card
-            bg-white
-            shadow-[0_24px_80px_rgba(0,0,0,0.3)]
-            transition-all
-            duration-300
-            ease-[cubic-bezier(0.22,1,0.36,1)]
-          `,
+          "absolute end-0 bottom-0 z-10 flex w-[min(92vw,420px)] flex-col overflow-hidden border-s border-card bg-white shadow-[0_24px_80px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          NAVBAR_TOP_OFFSET,
           open
-            ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-3 scale-[0.98] opacity-0",
+            ? "translate-x-0"
+            : "ltr:translate-x-full rtl:-translate-x-full",
         )}
         onClick={(event) => event.stopPropagation()}
       >
@@ -91,7 +75,7 @@ sm:max-h-[min(680px,calc(100dvh-5rem))]
           onClose={onClose}
         />
 
-        {/* FILTER CONTENT — the panel fills the card, scrolls its own
+        {/* FILTER CONTENT — the panel fills the drawer, scrolls its own
             fields and keeps Apply/Reset fixed at the bottom. */}
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       </div>
@@ -116,7 +100,6 @@ const SheetHeader = ({ title, description, onClose }) => {
       py-3.5
       sm:px-5
       sm:py-4
-      lg:px-6
     "
   >
     <div className="min-w-0">

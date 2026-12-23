@@ -76,7 +76,7 @@ export default function CarDetailsPage() {
 
   if (carLoading) {
     return (
-      <div className="container-listing pb-10 pt-28 sm:pb-14 sm:pt-32">
+      <div className="container-listing pb-10 pt-[66px] sm:pb-14 sm:pt-[74px] lg:pt-[68px]">
         <Skeleton className="h-4 w-24 mb-6" />
         <div className="grid lg:grid-cols-2 gap-10">
           <Skeleton className="aspect-[4/3] sm:aspect-[16/10] w-full rounded-premium-lg" />
@@ -94,7 +94,7 @@ export default function CarDetailsPage() {
     const isNotFound = carError.status === 404;
 
     return (
-      <div className="container-listing pb-16 pt-28 sm:pt-32">
+      <div className="container-listing pb-16 pt-[74px] sm:pt-[82px] lg:pt-[76px]">
         <ErrorState
           title={
             isNotFound
@@ -102,9 +102,7 @@ export default function CarDetailsPage() {
               : t("details.loadErrorTitle")
           }
           description={
-            isNotFound
-              ? t("details.notFoundDescription")
-              : carError.message
+            isNotFound ? t("details.notFoundDescription") : carError.message
           }
           onRetry={isNotFound ? undefined : refetch}
         />
@@ -129,9 +127,7 @@ export default function CarDetailsPage() {
   const location = publicCarLocation(car);
   const isUsa = car.province === LOCATION_USA_AUCTION;
 
-  const expenseTotals = isUsa
-    ? computeExpenseTotals(car.expenses ?? {})
-    : null;
+  const expenseTotals = isUsa ? computeExpenseTotals(car.expenses ?? {}) : null;
 
   const saleTime = isUsa ? formatSaleTime(car.saleTime) : "";
 
@@ -159,9 +155,8 @@ export default function CarDetailsPage() {
 
   return (
     <div>
-      <div className="container-listing pb-8 pt-28 sm:pb-10 sm:pt-32">
+      <div className="container-listing pb-8 pt-[66px] sm:pb-10 sm:pt-[74px] lg:pt-[68px]">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
-
           {/* LEFT COLUMN */}
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -170,15 +165,11 @@ export default function CarDetailsPage() {
             </div>
 
             <div className="relative">
-              <ImageGallery
-                images={car.images}
-                title={carTitle(car)}
-              />
+              <ImageGallery images={car.images} title={carTitle(car)} />
             </div>
 
             {/* COMBINED VEHICLE INFORMATION TABS */}
             <div className="mt-8 glass-panel rounded-premium-lg overflow-hidden">
-
               {/* TAB BUTTONS */}
               <div
                 className="flex border-b border-card overflow-x-auto"
@@ -220,7 +211,6 @@ export default function CarDetailsPage() {
 
               {/* TAB CONTENT */}
               <div className="p-5 sm:p-6">
-
                 {/* SPECIFICATION */}
                 {activeInfoTab === "specification" && (
                   <div
@@ -284,9 +274,7 @@ export default function CarDetailsPage() {
 
                       {car.address && (
                         <div className="flex items-baseline justify-between gap-3">
-                          <dt className="text-ash">
-                            {t("details.address")}
-                          </dt>
+                          <dt className="text-ash">{t("details.address")}</dt>
                           <dd className="font-medium text-bone text-right">
                             {car.address}
                           </dd>
@@ -295,9 +283,7 @@ export default function CarDetailsPage() {
 
                       {car.titleType && (
                         <div className="flex items-baseline justify-between gap-3">
-                          <dt className="text-ash">
-                            {t("details.titleType")}
-                          </dt>
+                          <dt className="text-ash">{t("details.titleType")}</dt>
                           <dd className="font-medium text-bone">
                             {label("titleType", car.titleType)}
                           </dd>
@@ -338,59 +324,54 @@ export default function CarDetailsPage() {
                     </div>
 
                     <div className="space-y-5">
-                      {Object.entries(EXPENSE_GROUPS).map(
-                        ([group, fields]) => {
-                          const lines = fields
-                            .map((field) => ({
-                              field,
-                              amount:
-                                Number(car.expenses?.[group]?.[field]) || 0,
-                            }))
-                            .filter((line) => line.amount > 0);
+                      {Object.entries(EXPENSE_GROUPS).map(([group, fields]) => {
+                        const lines = fields
+                          .map((field) => ({
+                            field,
+                            amount: Number(car.expenses?.[group]?.[field]) || 0,
+                          }))
+                          .filter((line) => line.amount > 0);
 
-                          if (lines.length === 0) return null;
+                        if (lines.length === 0) return null;
 
-                          const groupTotal = lines.reduce(
-                            (sum, line) => sum + line.amount,
-                            0,
-                          );
+                        const groupTotal = lines.reduce(
+                          (sum, line) => sum + line.amount,
+                          0,
+                        );
 
-                          return (
-                            <div key={group} className="space-y-2">
-                              <div className="flex items-baseline justify-between gap-3 border-b border-card pb-2">
-                                <h3 className="text-sm font-semibold text-bone">
-                                  {t(
-                                    `create.expenseGroups.${group}`,
-                                    { ns: "admin" },
-                                  )}
-                                </h3>
+                        return (
+                          <div key={group} className="space-y-2">
+                            <div className="flex items-baseline justify-between gap-3 border-b border-card pb-2">
+                              <h3 className="text-sm font-semibold text-bone">
+                                {t(`create.expenseGroups.${group}`, {
+                                  ns: "admin",
+                                })}
+                              </h3>
 
-                                <span className="font-mono text-sm font-semibold text-brass-dark">
-                                  {formatPrice(groupTotal, "USD")}
+                              <span className="font-mono text-sm font-semibold text-brass-dark">
+                                {formatPrice(groupTotal, "USD")}
+                              </span>
+                            </div>
+
+                            {lines.map(({ field, amount }) => (
+                              <div
+                                key={field}
+                                className="flex items-baseline justify-between gap-3 text-sm"
+                              >
+                                <span className="text-ash">
+                                  {t(`create.expenseFields.${field}`, {
+                                    ns: "admin",
+                                  })}
+                                </span>
+
+                                <span className="font-mono font-medium text-bone">
+                                  {formatPrice(amount, "USD")}
                                 </span>
                               </div>
-
-                              {lines.map(({ field, amount }) => (
-                                <div
-                                  key={field}
-                                  className="flex items-baseline justify-between gap-3 text-sm"
-                                >
-                                  <span className="text-ash">
-                                    {t(
-                                      `create.expenseFields.${field}`,
-                                      { ns: "admin" },
-                                    )}
-                                  </span>
-
-                                  <span className="font-mono font-medium text-bone">
-                                    {formatPrice(amount, "USD")}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          );
-                        },
-                      )}
+                            ))}
+                          </div>
+                        );
+                      })}
 
                       {car.expenses?.expenseNotes && (
                         <p className="text-sm leading-relaxed text-ash whitespace-pre-line">
@@ -404,10 +385,7 @@ export default function CarDetailsPage() {
                         </span>
 
                         <span className="font-mono text-base font-semibold text-brass-dark">
-                          {formatPrice(
-                            expenseTotals.totalEstimatedCost,
-                            "USD",
-                          )}
+                          {formatPrice(expenseTotals.totalEstimatedCost, "USD")}
                         </span>
                       </div>
                     </div>
@@ -427,9 +405,7 @@ export default function CarDetailsPage() {
               )}
 
               {car.featured && (
-                <Badge variant="brass">
-                  {t("details.featured")}
-                </Badge>
+                <Badge variant="brass">{t("details.featured")}</Badge>
               )}
             </div>
 

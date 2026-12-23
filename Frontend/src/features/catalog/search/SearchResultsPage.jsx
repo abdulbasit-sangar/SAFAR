@@ -82,7 +82,7 @@ export default function SearchResultsPage() {
   const [searchParams] = useSearchParams();
   const keyword = searchParams.get("keyword") || "";
   return (
-    <div className="container-listing pb-10 pt-28 sm:pb-14 sm:pt-32">
+    <div className="container-listing pb-10 pt-[66px] sm:pb-14 sm:pt-[74px] lg:pt-[68px]">
 
       <h1 className="font-display text-2xl sm:text-3xl font-medium text-bone mb-6">
 

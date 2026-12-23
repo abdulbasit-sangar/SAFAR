@@ -8,7 +8,6 @@ import { useAsyncData } from "../../../shared/hooks/useAsyncData.js";
 import {
   fetchFeaturedCars,
   filterCars,
-  SORT_OPTIONS,
 } from "../../../services/cars/carsApi.js";
 import {
   CarCard,
@@ -31,11 +30,24 @@ import { useCarOptions } from "../../../shared/hooks/useCarOptions.js";
 import { SearchableSelect } from "../../../shared/components/SearchableSelect.jsx";
 import {
   CarFrontIcon,
-  ChevronDownIcon,
+  CheckIcon,
   FilterIcon,
   CloseIcon,
+  MileageLowToHighIcon,
+  PriceHighToLowIcon,
+  PriceLowToHighIcon,
   SearchIcon,
 } from "../../../shared/components/icons.jsx";
+
+// The only three sort options offered in the Filter & Sort drawer,
+// each shown as a selectable row with its own clear icon. Values map
+// to the backend SORT_MAP exactly as before; the default order
+// (newest, or sale time on the USA page) applies when none is picked.
+const SORT_ROW_OPTIONS = [
+  { value: "price_asc", Icon: PriceLowToHighIcon },
+  { value: "price_desc", Icon: PriceHighToLowIcon },
+  { value: "mileage_low", Icon: MileageLowToHighIcon },
+];
 
 const LIMIT = 12;
 const SPONSORED_LIMIT = 20;
@@ -185,9 +197,9 @@ export default function FilterResultsPage({
 
   const sort = searchParams.get("sort") || defaultSort;
 
-  // Sort picked inside the combined Filter & Sort modal. Like the filter
+  // Sort picked inside the combined Filter & Sort drawer. Like the filter
   // fields, it waits in pending state and is written to the URL only on
-  // Apply, so closing the modal changes nothing.
+  // Apply, so closing the drawer changes nothing.
   const [pendingSort, setPendingSort] = useState(sort);
 
   // Inline filters (Make / Model / Year / Fuel Type / Transmission /
@@ -512,8 +524,8 @@ const categorySubtitle = fixedProvince
   }, [listedCars, fixedProvince, sponsoredCars]);
 
   return (
-    <div className="container-listing py-10 sm:py-14">
-      <div className="relative z-10 mb-8 pt-16 sm:pt-20">
+    <div className="container-listing pb-10 pt-[66px] sm:pb-14 sm:pt-[74px] lg:pt-[68px]">
+      <div className="relative z-10 mb-8">
         {categoryTitle && (
           <section
             aria-labelledby="category-title"
@@ -576,32 +588,30 @@ const categorySubtitle = fixedProvince
             />
           </div>
 
-          <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
-            <SearchableSelect
-              id="inline-model"
-              label={t("filters.model")}
-              labelClassName="sr-only"
-              value={pendingFilters.model}
-              onChange={(model) => updatePending("model", model)}
-              onClear={() => clearInlineField("model")}
-              showClearButton
-              compact
-              options={modelOptions}
-              placeholder={inlinePlaceholder("filters.anyModel")}
-              disabled={
-                !pendingFilters.brand ||
-                carOptionsLoading ||
-                !!carOptionsError
-              }
-              disabledLabel={
-                carOptionsError
-                  ? t("filters.optionsUnavailable")
-                  : pendingFilters.brand
-                    ? undefined
-                    : t("filters.selectBrandFirst")
-              }
-            />
-          </div>
+          {/* Model appears only after a Make is chosen — no blocked
+              or disabled field is ever displayed. */}
+          {pendingFilters.brand && (
+            <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
+              <SearchableSelect
+                id="inline-model"
+                label={t("filters.model")}
+                labelClassName="sr-only"
+                value={pendingFilters.model}
+                onChange={(model) => updatePending("model", model)}
+                onClear={() => clearInlineField("model")}
+                showClearButton
+                compact
+                options={modelOptions}
+                placeholder={inlinePlaceholder("filters.anyModel")}
+                disabled={carOptionsLoading || !!carOptionsError}
+                disabledLabel={
+                  carOptionsError
+                    ? t("filters.optionsUnavailable")
+                    : undefined
+                }
+              />
+            </div>
+          )}
 
           {!fixedProvince && (
             <div className="w-[calc(50%-0.25rem)] sm:min-w-32 sm:flex-1 lg:min-w-36 xl:min-w-0">
@@ -687,47 +697,53 @@ const categorySubtitle = fixedProvince
         onClose={() => setMobilePanelOpen(false)}
         title={t("results.filterAndSort")}
       >
-        {/* Sorting dropdown first, then every filter field below. The
-            picked sort is pending until Apply, exactly like the fields. */}
-        <div className="shrink-0 border-b border-card px-4 py-4 sm:px-5">
-          <label
-            htmlFor="filter-sort"
-            className="mb-2 block text-xs font-semibold uppercase tracking-wider text-ash"
-          >
-            {t("results.sortLabel")}
-          </label>
-          <div className="relative">
-            <select
-              id="filter-sort"
-              value={pendingSort}
-              onChange={(event) => setPendingSort(event.target.value)}
-              className="h-11 w-full appearance-none rounded-md border border-card bg-white/70 px-3 pe-9 text-sm font-medium text-bone shadow-sm outline-none transition-all focus:border-brass focus:ring-2 focus:ring-brass/40"
-            >
-              {[{ value: "newest" }, ...SORT_OPTIONS].map((option) => (
-                <option key={option.value} value={option.value}>
-                  {label("sort", option.value)}
-                </option>
-              ))}
-            </select>
-            <ChevronDownIcon
-              className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash"
-              aria-hidden="true"
-            />
-          </div>
-        </div>
-
         <FilterPanel
+          sortSection={
+            // Three sort options as selectable icon rows at the top of
+            // the drawer fields. The picked sort is pending until
+            // Apply, exactly like the fields; picking the selected
+            // row again returns to the default order.
+            <div className="border-b border-card py-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ash">
+                {t("results.sortLabel")}
+              </p>
+              <div role="radiogroup" aria-label={t("results.sortLabel")} className="flex flex-col gap-1.5">
+                {SORT_ROW_OPTIONS.map(({ value, Icon }) => {
+                  const selected = pendingSort === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() =>
+                        setPendingSort(selected ? defaultSort : value)
+                      }
+                      className={
+                        selected
+                          ? "flex w-full items-center gap-3 rounded-xl border border-brass bg-brass/12 px-3.5 py-2.5 text-start text-sm font-semibold text-brass-dark transition-colors"
+                          : "flex w-full items-center gap-3 rounded-xl border border-card px-3.5 py-2.5 text-start text-sm font-medium text-bone transition-colors hover:border-brass/40 hover:bg-brass/8"
+                      }
+                    >
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <span className="flex-1">{label("sort", value)}</span>
+                      {selected && (
+                        <CheckIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          }
           initialValues={filters}
           fixedProvince={fixedProvince}
           onApply={(values) =>
             applyFilters({
               ...values,
-              // "Newest first" is the default sort, so it stays out of
-              // the URL exactly as the old sort control left it.
-              sort:
-                pendingSort === "newest" && defaultSort === "newest"
-                  ? ""
-                  : pendingSort,
+              // The default sort stays out of the URL exactly as the
+              // old sort control left it.
+              sort: pendingSort === defaultSort ? "" : pendingSort,
             })
           }
           onReset={() => {
