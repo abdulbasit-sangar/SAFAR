@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useOptionLabel } from "../../../i18n/optionLabels.js";
@@ -102,6 +102,20 @@ export const FilterPanel = ({
   const [openSection, setOpenSection] = useState("");
   const toggleSection = (section) =>
     setOpenSection((current) => (current === section ? "" : section));
+
+  // One click on a row opens its control directly: dropdown rows pass
+  // `autoOpen` to their SearchableSelect, and the Registration text
+  // field is focused on expand — desktop only, so phones don't pop the
+  // keyboard or jump the scroll position.
+  const registrationInputRef = useRef(null);
+  useEffect(() => {
+    if (openSection !== "registrationNumber") return;
+    if (!window.matchMedia?.("(pointer: fine)").matches) return;
+
+    requestAnimationFrame(() => {
+      registrationInputRef.current?.focus({ preventScroll: true });
+    });
+  }, [openSection]);
 
   // The listings page drives its filters from the URL, so a reset (or chip
   // removal) done outside this panel must clear these fields too — the
@@ -234,6 +248,7 @@ export const FilterPanel = ({
           {t("filters.registrationNumber")}
         </label>
         <input
+          ref={registrationInputRef}
           id="filter-registration-number"
           type="text"
           dir="ltr"
@@ -265,6 +280,7 @@ export const FilterPanel = ({
           placeholder={optionsLoading ? loadingText : t("filters.anyBrand")}
           disabled={optionsLoading}
           compact
+          autoOpen
         />
       </FilterSection>
 
@@ -293,6 +309,7 @@ export const FilterPanel = ({
           disabled={!values.brand}
           disabledLabel={t("filters.selectBrandFirst")}
           compact
+          autoOpen
         />
       </FilterSection>
 
@@ -330,6 +347,7 @@ export const FilterPanel = ({
             placeholder={optionsLoading ? loadingText : t("filters.anyLocation")}
             disabled={optionsLoading}
             compact
+            autoOpen
           />
         </FilterSection>
       )}
@@ -355,6 +373,7 @@ export const FilterPanel = ({
           }))}
           placeholder={t("filters.anyColor")}
           compact
+          autoOpen
         />
       </FilterSection>
 
@@ -377,6 +396,7 @@ export const FilterPanel = ({
           placeholder={optionsLoading ? loadingText : t("filters.anyFuelType")}
           disabled={optionsLoading}
           compact
+          autoOpen
         />
       </FilterSection>
 
@@ -403,6 +423,7 @@ export const FilterPanel = ({
           }
           disabled={optionsLoading}
           compact
+          autoOpen
         />
       </FilterSection>
 
@@ -425,6 +446,7 @@ export const FilterPanel = ({
           placeholder={optionsLoading ? loadingText : t("filters.anyBodyType")}
           disabled={optionsLoading}
           compact
+          autoOpen
         />
       </FilterSection>
 
@@ -453,6 +475,7 @@ export const FilterPanel = ({
           }
           disabled={optionsLoading}
           compact
+          autoOpen
         />
       </FilterSection>
 
@@ -476,6 +499,7 @@ export const FilterPanel = ({
             placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
             disabled={optionsLoading}
             compact
+            autoOpen
           />
 
           <SearchableSelect

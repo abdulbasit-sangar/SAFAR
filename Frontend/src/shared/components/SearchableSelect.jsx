@@ -31,6 +31,11 @@ export const SearchableSelect = ({
   compact = false,
   showClearButton = false,
   onClear,
+  // Filter accordion rows: `autoOpen` opens the dropdown as soon as the
+  // field appears, so one click on the row header expands the row AND
+  // opens the dropdown — no second click on the field itself. Opt-in;
+  // every other use opens on trigger click exactly as before.
+  autoOpen = false,
 }) => {
   const { t } = useTranslation();
   const shownPlaceholder = placeholder ?? t("select.any");
@@ -90,15 +95,35 @@ export const SearchableSelect = ({
     });
   }, []);
 
-  const openDropdown = () => {
+  const openDropdown = useCallback(() => {
     if (disabled) return;
 
     updatePosition();
     setQuery("");
     setOpen(true);
-  };
+  }, [disabled, updatePosition]);
 
   const closeDropdown = () => setOpen(false);
+
+  // Auto-open once per mount (see `autoOpen` above). If the field is
+  // still disabled (options loading), wait until it enables. The search
+  // box is focused only on fine-pointer devices (desktop) so phones
+  // don't pop the keyboard or jump the scroll position. Selecting a
+  // value, Escape, or an outside click closes the dropdown as usual and
+  // it does not reopen until the field remounts (row re-expanded).
+  const autoOpenedRef = useRef(false);
+  useEffect(() => {
+    if (!autoOpen || disabled || autoOpenedRef.current) return;
+
+    autoOpenedRef.current = true;
+    openDropdown();
+
+    if (window.matchMedia?.("(pointer: fine)").matches) {
+      requestAnimationFrame(() => {
+        searchInputRef.current?.focus({ preventScroll: true });
+      });
+    }
+  }, [autoOpen, disabled, openDropdown]);
 
   useEffect(() => {
     if (!open) return undefined;
