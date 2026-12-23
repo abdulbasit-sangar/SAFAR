@@ -100,8 +100,32 @@ export const FilterPanel = ({
   // Which accordion row is expanded (one at a time, all closed first —
   // the value hint on each row shows what is already set).
   const [openSection, setOpenSection] = useState("");
-  const toggleSection = (section) =>
+  // Year picks Min first, then Max, inside the same open row.
+  const [yearStep, setYearStep] = useState("min");
+
+  // Clicking a row shows its dropdown directly (no placeholder
+  // field), so when that dropdown closes — value picked, Escape, or
+  // outside click — the row collapses too, leaving no empty gap.
+  // Clicking the open row's own header closes the dropdown first
+  // (outside click) and the header click lands right after; remember
+  // the collapse briefly so that click doesn't reopen the row.
+  const dropdownCloseRef = useRef({ section: "", at: 0 });
+  const collapseSection = (section) => {
+    dropdownCloseRef.current = { section, at: Date.now() };
+    setOpenSection((current) => (current === section ? "" : current));
+  };
+  const toggleSection = (section) => {
+    const lastClose = dropdownCloseRef.current;
+    if (
+      lastClose.section === section &&
+      Date.now() - lastClose.at < 300
+    ) {
+      return;
+    }
+
+    if (section === "year") setYearStep("min");
     setOpenSection((current) => (current === section ? "" : section));
+  };
 
   // One click on a row opens its control directly: dropdown rows pass
   // `autoOpen` to their SearchableSelect, and the Registration text
@@ -281,6 +305,8 @@ export const FilterPanel = ({
           disabled={optionsLoading}
           compact
           autoOpen
+          hideTrigger
+          onClose={() => collapseSection("brand")}
         />
       </FilterSection>
 
@@ -310,6 +336,8 @@ export const FilterPanel = ({
           disabledLabel={t("filters.selectBrandFirst")}
           compact
           autoOpen
+          hideTrigger
+          onClose={() => collapseSection("model")}
         />
       </FilterSection>
 
@@ -348,6 +376,8 @@ export const FilterPanel = ({
             disabled={optionsLoading}
             compact
             autoOpen
+            hideTrigger
+            onClose={() => collapseSection("location")}
           />
         </FilterSection>
       )}
@@ -374,6 +404,8 @@ export const FilterPanel = ({
           placeholder={t("filters.anyColor")}
           compact
           autoOpen
+          hideTrigger
+          onClose={() => collapseSection("color")}
         />
       </FilterSection>
 
@@ -397,6 +429,8 @@ export const FilterPanel = ({
           disabled={optionsLoading}
           compact
           autoOpen
+          hideTrigger
+          onClose={() => collapseSection("fuelType")}
         />
       </FilterSection>
 
@@ -424,6 +458,8 @@ export const FilterPanel = ({
           disabled={optionsLoading}
           compact
           autoOpen
+          hideTrigger
+          onClose={() => collapseSection("transmission")}
         />
       </FilterSection>
 
@@ -447,6 +483,8 @@ export const FilterPanel = ({
           disabled={optionsLoading}
           compact
           autoOpen
+          hideTrigger
+          onClose={() => collapseSection("bodyType")}
         />
       </FilterSection>
 
@@ -476,6 +514,8 @@ export const FilterPanel = ({
           disabled={optionsLoading}
           compact
           autoOpen
+          hideTrigger
+          onClose={() => collapseSection("engineCC")}
         />
       </FilterSection>
 
@@ -490,7 +530,11 @@ export const FilterPanel = ({
         open={openSection === "year"}
         onToggle={() => toggleSection("year")}
       >
-        <div className="grid w-full grid-cols-2 gap-3">
+        {/* Min first, then Max, in the same open row: picking Min
+            swaps straight to the Max dropdown (full width, same
+            position, label shows which year is being picked);
+            picking Max — or dismissing either — collapses the row. */}
+        {yearStep === "min" ? (
           <SearchableSelect
             label={t("filters.minYear")}
             value={values.minYear}
@@ -500,8 +544,17 @@ export const FilterPanel = ({
             disabled={optionsLoading}
             compact
             autoOpen
+            hideTrigger
+            onClose={(reason) => {
+              if (reason === "select") {
+                setYearStep("max");
+              } else {
+                setYearStep("min");
+                collapseSection("year");
+              }
+            }}
           />
-
+        ) : (
           <SearchableSelect
             label={t("filters.maxYear")}
             value={values.maxYear}
@@ -510,8 +563,14 @@ export const FilterPanel = ({
             placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
             disabled={optionsLoading}
             compact
+            autoOpen
+            hideTrigger
+            onClose={() => {
+              setYearStep("min");
+              collapseSection("year");
+            }}
           />
-        </div>
+        )}
       </FilterSection>
 
 

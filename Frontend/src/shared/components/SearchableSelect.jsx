@@ -36,6 +36,14 @@ export const SearchableSelect = ({
   // opens the dropdown — no second click on the field itself. Opt-in;
   // every other use opens on trigger click exactly as before.
   autoOpen = false,
+  // Filter accordion rows: `hideTrigger` removes the placeholder field
+  // entirely — clicking the row shows the dropdown list directly (the
+  // panel's search box stays). `onClose` fires whenever the dropdown
+  // closes ("select" after picking a value, "dismiss" otherwise) so
+  // the row can collapse instead of leaving an empty gap. Both opt-in;
+  // every other use renders and behaves exactly as before.
+  hideTrigger = false,
+  onClose,
 }) => {
   const { t } = useTranslation();
   const shownPlaceholder = placeholder ?? t("select.any");
@@ -103,7 +111,13 @@ export const SearchableSelect = ({
     setOpen(true);
   }, [disabled, updatePosition]);
 
-  const closeDropdown = () => setOpen(false);
+  const closeDropdown = useCallback(
+    (reason = "dismiss") => {
+      setOpen(false);
+      onClose?.(reason);
+    },
+    [onClose],
+  );
 
   // Auto-open once per mount (see `autoOpen` above). If the field is
   // still disabled (options loading), wait until it enables. The search
@@ -156,11 +170,11 @@ export const SearchableSelect = ({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open, updatePosition]);
+  }, [open, updatePosition, closeDropdown]);
 
   const handleSelect = (nextValue) => {
     onChange(nextValue);
-    closeDropdown();
+    closeDropdown("select");
   };
 
   const triggerCommonProps = {
@@ -189,60 +203,75 @@ export const SearchableSelect = ({
             </label>
           )}
 
-          <div className="relative">
-            <button
-              {...triggerCommonProps}
-              className={clsx(
-                "w-full px-3.5 flex items-center justify-between gap-2 bg-white/70 border border-card",
-                compact
-                  ? "h-11 rounded-md text-sm transition-colors backdrop-blur-sm"
-                  : "h-12 rounded-xl text-sm transition-colors backdrop-blur-sm",
-                "focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20 focus:bg-white",
-                disabled
-                  ? "cursor-not-allowed opacity-70"
-                  : "hover:border-brass/50",
-                error &&
-                  "border-danger focus:border-danger focus:ring-danger/20",
-              )}
-            >
-              <span
-                className={clsx(
-                  "truncate text-start",
-                  selectedOption ? "text-bone" : "text-ash",
-                  showClearButton &&
-                    selectedOption &&
-                    !disabled &&
-                    "pe-9",
-                )}
-              >
-                {disabled
-                  ? shownDisabledLabel
-                  : selectedOption
-                    ? selectedOption.label
-                    : shownPlaceholder}
-              </span>
-
-              <ChevronDownIcon
-                className={clsx(
-                  "h-4 w-4 text-ash shrink-0 transition-transform duration-200",
-                  open && "rotate-180",
-                )}
-              />
-            </button>
-
-            {showClearButton && selectedOption && !disabled && (
+          {hideTrigger && !disabled ? (
+            // Accordion rows: no placeholder field at all — this
+            // zero-height anchor only positions the dropdown panel
+            // directly under the row header. The panel itself (with
+            // its search box) is the whole UI. A disabled field
+            // (options loading, Model before Brand) still renders
+            // below so the user sees why nothing opened.
+            <div
+              ref={triggerRef}
+              id={id}
+              aria-hidden="true"
+              className="h-0"
+            />
+          ) : (
+            <div className="relative">
               <button
-                type="button"
-                onClick={() =>
-                  onClear ? onClear() : onChange("")
-                }
-                aria-label={t("select.clear")}
-                className="absolute end-9 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ash transition-colors hover:bg-graphite-950/5 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40"
+                {...triggerCommonProps}
+                className={clsx(
+                  "w-full px-3.5 flex items-center justify-between gap-2 bg-white/70 border border-card",
+                  compact
+                    ? "h-11 rounded-md text-sm transition-colors backdrop-blur-sm"
+                    : "h-12 rounded-xl text-sm transition-colors backdrop-blur-sm",
+                  "focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20 focus:bg-white",
+                  disabled
+                    ? "cursor-not-allowed opacity-70"
+                    : "hover:border-brass/50",
+                  error &&
+                    "border-danger focus:border-danger focus:ring-danger/20",
+                )}
               >
-                <CloseIcon className="h-3.5 w-3.5" />
+                <span
+                  className={clsx(
+                    "truncate text-start",
+                    selectedOption ? "text-bone" : "text-ash",
+                    showClearButton &&
+                      selectedOption &&
+                      !disabled &&
+                      "pe-9",
+                  )}
+                >
+                  {disabled
+                    ? shownDisabledLabel
+                    : selectedOption
+                      ? selectedOption.label
+                      : shownPlaceholder}
+                </span>
+
+                <ChevronDownIcon
+                  className={clsx(
+                    "h-4 w-4 text-ash shrink-0 transition-transform duration-200",
+                    open && "rotate-180",
+                  )}
+                />
               </button>
-            )}
-          </div>
+
+              {showClearButton && selectedOption && !disabled && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onClear ? onClear() : onChange("")
+                  }
+                  aria-label={t("select.clear")}
+                  className="absolute end-9 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ash transition-colors hover:bg-graphite-950/5 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40"
+                >
+                  <CloseIcon className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
         </>
       )}
 
