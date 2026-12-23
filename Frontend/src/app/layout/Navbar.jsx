@@ -457,7 +457,7 @@ export const Navbar = () => {
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Full-width navbar — edge to edge, no floating pill. */}
       <div className="glass-nav">
-        <div className="container-listing flex h-[50px] items-start justify-between gap-2 pt-[10px] sm:h-[58px] sm:gap-3 sm:pt-[13px] lg:h-[52px] lg:gap-3 lg:pt-[12px]">
+        <div className="container-listing flex h-[56px] items-start justify-between gap-2 pt-[10px] sm:h-[64px] sm:gap-3 sm:pt-[13px] lg:h-[58px] lg:gap-3 lg:pt-[12px]">
             {/* Logo */}
             <NavLink
               to="/"
@@ -525,7 +525,7 @@ export const Navbar = () => {
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
                   placeholder={t("nav.searchPlaceholder")}
-                 className="h-9 w-40 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-64 2xl:w-96"
+                className="h-10 w-40 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-64 2xl:w-96"
                 />
               </form>
 
