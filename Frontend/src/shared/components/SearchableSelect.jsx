@@ -33,8 +33,10 @@ export const SearchableSelect = ({
   onClear,
   // Filter accordion rows: `autoOpen` opens the dropdown as soon as the
   // field appears, so one click on the row header expands the row AND
-  // opens the dropdown — no second click on the field itself. Opt-in;
-  // every other use opens on trigger click exactly as before.
+  // opens the dropdown — no second click on the field itself. These
+  // dropdowns also always open below the row, never above it (see
+  // updatePosition). Opt-in; every other use opens on trigger click
+  // and may flip above exactly as before.
   autoOpen = false,
   // Filter accordion rows: `hideTrigger` removes the placeholder field
   // entirely — clicking the row shows the dropdown list directly (the
@@ -78,13 +80,21 @@ export const SearchableSelect = ({
     const desiredHeight = 340;
     const spaceBelow = window.innerHeight - rect.bottom - 12;
     const spaceAbove = rect.top - 12;
+    // Filter accordion rows (`autoOpen`) always display the dropdown
+    // below the row — never flip above it. If space below is short,
+    // the panel height is capped to that space (no 120px floor) and
+    // the option list scrolls inside the panel instead.
     const openBelow =
-      spaceBelow >= desiredHeight || spaceBelow >= spaceAbove;
+      autoOpen ||
+      spaceBelow >= desiredHeight ||
+      spaceBelow >= spaceAbove;
 
     const availableSpace = openBelow ? spaceBelow : spaceAbove;
     const maxHeight = Math.min(
       desiredHeight,
-      Math.max(120, availableSpace),
+      autoOpen
+        ? Math.max(0, availableSpace)
+        : Math.max(120, availableSpace),
     );
 
     const width = Math.min(rect.width, window.innerWidth - 24);
@@ -101,7 +111,7 @@ export const SearchableSelect = ({
       width,
       maxHeight,
     });
-  }, []);
+  }, [autoOpen]);
 
   const openDropdown = useCallback(() => {
     if (disabled) return;

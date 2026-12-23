@@ -29,6 +29,9 @@ const FilterSection = ({
   valueLabel = "",
   open,
   onToggle,
+  // `blocked` only changes the header cursor (Model before a brand is
+  // chosen): the row still expands on click exactly as before.
+  blocked = false,
   children,
 }) => (
   <div className="border-b border-card last:border-b-0">
@@ -36,7 +39,10 @@ const FilterSection = ({
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className="flex w-full items-center gap-3 rounded-sm py-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40"
+      className={clsx(
+        "flex w-full items-center gap-3 rounded-sm py-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40",
+        blocked && "cursor-not-allowed",
+      )}
     >
       <Icon
         className={clsx(
@@ -316,6 +322,7 @@ export const FilterPanel = ({
         valueLabel={values.model}
         open={openSection === "model"}
         onToggle={() => toggleSection("model")}
+        blocked={!values.brand}
       >
         <SearchableSelect
           id="filter-model"
