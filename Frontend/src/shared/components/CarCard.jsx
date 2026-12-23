@@ -158,7 +158,7 @@ export const CarCard = ({
       to={`/cars/${car._id}`}
       className={clsx(
         "group flex h-full flex-col overflow-hidden",
-        compact ? "rounded-lg" : "rounded-xl",
+        compact ? "rounded-md" : "rounded-lg",
         "border border-card bg-card",
         premium && "border-brass/20",
         "shadow-card",

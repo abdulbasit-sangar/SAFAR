@@ -127,6 +127,7 @@
   },
   "results": {
     "filters": "نور فلټرونه",
+    "filterAndSort": "فلټر او ترتیب",
     "sortLabel": "د اعلانونو ترتیب",
     "sortOptions": "د ترتیب اختیارونه",
     "sortButton": "ترتیب",

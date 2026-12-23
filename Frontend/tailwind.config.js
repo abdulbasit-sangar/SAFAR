@@ -76,10 +76,10 @@ export default {
       boxShadow: {
         tag: "0 1px 0 0 rgba(242,239,233,0.06) inset",
         lift: "0 12px 32px -12px rgba(15,23,42,0.28)",
-        card: "0 1px 3px rgba(15,23,42,0.05), 0 4px 16px rgba(15,23,42,0.06)",
+        card: "0 1px 2px rgba(15,23,42,0.04), 0 2px 8px rgba(15,23,42,0.04)",
         "card-hover":
-          "0 12px 32px rgba(15,23,42,0.10), 0 2px 8px rgba(15,23,42,0.05)",
-        premium: "0 4px 24px rgba(15,23,42,0.10)",
+          "0 6px 18px rgba(15,23,42,0.08), 0 1px 4px rgba(15,23,42,0.04)",
+        premium: "0 2px 12px rgba(15,23,42,0.07)",
         glass: "0 12px 40px -12px rgba(15,23,42,0.18)",
       },
       backdropBlur: {

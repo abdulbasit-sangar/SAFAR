@@ -32,7 +32,6 @@ import { SearchableSelect } from "../../../shared/components/SearchableSelect.js
 import {
   CarFrontIcon,
   FilterIcon,
-  ChevronDownIcon,
   CloseIcon,
   SearchIcon,
 } from "../../../shared/components/icons.jsx";
@@ -41,7 +40,7 @@ const LIMIT = 12;
 const SPONSORED_LIMIT = 20;
 
 const CompactCardSkeleton = () => (
-  <div className="overflow-hidden rounded-xl border border-card bg-card shadow-card">
+  <div className="overflow-hidden rounded-lg border border-card bg-card shadow-card">
     <Skeleton className="aspect-[16/10] w-full rounded-none" />
     <div className="space-y-2.5 p-3.5 sm:p-4">
       <Skeleton className="h-5 w-2/5" />
@@ -184,6 +183,11 @@ export default function FilterResultsPage({
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
 
   const sort = searchParams.get("sort") || defaultSort;
+
+  // Sort picked inside the combined Filter & Sort modal. Like the filter
+  // fields, it waits in pending state and is written to the URL only on
+  // Apply, so closing the modal changes nothing.
+  const [pendingSort, setPendingSort] = useState(sort);
 
   // Inline filters (Make / Model / Year / Fuel Type / Transmission /
   // Body Type / Engine Type, on All Cars and every category page).
@@ -473,19 +477,6 @@ const categorySubtitle = fixedProvince
     window.scrollTo({ top: 0 });
   };
 
-  const handleSortChange = (value) => {
-    const params = new URLSearchParams(searchParams);
-
-    if (!value || value === "newest") {
-      params.delete("sort");
-    } else {
-      params.set("sort", value);
-    }
-
-    params.delete("page");
-    setSearchParams(params);
-    window.scrollTo({ top: 0 });
-  };
 
   const sponsoredCars = useMemo(() => {
     if (!showSponsored) return [];
@@ -674,55 +665,81 @@ const categorySubtitle = fixedProvince
 
           <button
             type="button"
-            onClick={() => setMobilePanelOpen(true)}
+            onClick={() => {
+              setPendingSort(sort);
+              setMobilePanelOpen(true);
+            }}
             className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm"
             >
             <FilterIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
             <span>
-              {t("results.filters")}
+              {t("results.filterAndSort")}
               {activeCount > 0 && ` (${activeCount})`}
             </span>
           </button>
 
-          <label htmlFor="filter-sort" className="sr-only">
-            {t("results.sortLabel")}
-          </label>
-
-<div className="relative w-full shrink-0 sm:w-auto sm:flex-none">
-            <select
-              id="filter-sort"
-              value={sort}
-              onChange={(event) => handleSortChange(event.target.value)}
-              className="peer absolute inset-0 z-10 w-full cursor-pointer opacity-0"
-              aria-label={t("results.sortOptions")}
-            >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {label("sort", option.value)}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-md border border-card bg-white/70 px-3 text-xs font-semibold text-bone shadow-sm backdrop-blur-md transition-all duration-200 hover:border-brass hover:text-brass-dark peer-focus-visible:ring-2 peer-focus-visible:ring-brass/40 sm:min-w-[104px] sm:gap-2 sm:px-4 sm:text-sm"
-            >
-              <span>{t("results.sortButton")}</span>
-              <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-icon-accent sm:h-4 sm:w-4" />
-            </button>
-          </div>
         </div>
       </div>
 
       <FilterSheet
         open={mobilePanelOpen}
         onClose={() => setMobilePanelOpen(false)}
+        title={t("results.filterAndSort")}
       >
+        {/* Sorting controls first, then every filter field below. The
+            picked sort is pending until Apply, exactly like the fields. */}
+        <div className="shrink-0 border-b border-card px-4 py-4 sm:px-5">
+          <p
+            id="filter-sort-label"
+            className="mb-2 text-xs font-semibold uppercase tracking-wider text-ash"
+          >
+            {t("results.sortLabel")}
+          </p>
+          <div
+            role="radiogroup"
+            aria-labelledby="filter-sort-label"
+            className="grid grid-cols-2 gap-2"
+          >
+            {[{ value: "newest" }, ...SORT_OPTIONS].map((option) => {
+              const selected = pendingSort === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setPendingSort(option.value)}
+                  className={
+                    selected
+                      ? "flex h-10 items-center justify-center rounded-md border border-brass bg-brass/10 px-2 text-center text-xs font-semibold text-brass-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40 sm:text-[13px]"
+                      : "flex h-10 items-center justify-center rounded-md border border-card bg-white/70 px-2 text-center text-xs font-medium text-bone transition-colors hover:border-brass/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40 sm:text-[13px]"
+                  }
+                >
+                  {label("sort", option.value)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <FilterPanel
           initialValues={filters}
           fixedProvince={fixedProvince}
-          onApply={applyFilters}
-          onReset={resetFilters}
+          onApply={(values) =>
+            applyFilters({
+              ...values,
+              // "Newest first" is the default sort, so it stays out of
+              // the URL exactly as the old sort control left it.
+              sort:
+                pendingSort === "newest" && defaultSort === "newest"
+                  ? ""
+                  : pendingSort,
+            })
+          }
+          onReset={() => {
+            setPendingSort(defaultSort);
+            resetFilters();
+          }}
         />
       </FilterSheet>
 

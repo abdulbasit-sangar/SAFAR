@@ -10,7 +10,9 @@ import {
   CloseIcon,
   HeartIcon,
   ChevronDownIcon,
+  UserIcon,
 } from "../../shared/components/icons.jsx";
+import { useSellerAuth } from "../../store/auth/AuthContext.jsx";
 import {
   LOCATION_ON_THE_WAY,
   dubaiCarsPath,
@@ -45,9 +47,14 @@ const ON_THE_WAY_LINKS = [
 const navLinkClass = ({ isActive }) =>
   clsx(
     "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm lg:text-[13px] font-medium transition-colors py-1",
+    // Clean brand-blue underline under the selected tab, identical on
+    // every desktop tab (CategoryNavLink and the On the Way trigger both
+    // use this class). Inactive tabs keep the bar at opacity 0 so the
+    // layout never shifts when the active tab changes.
+    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brass after:transition-opacity after:duration-200",
     isActive
-      ? "text-brass-dark"
-      : "text-ash hover:text-bone",
+      ? "text-brass-dark after:opacity-100"
+      : "text-ash hover:text-bone after:opacity-0",
   );
 
 const mobileNavLinkClass = ({ isActive }) =>
@@ -128,6 +135,41 @@ const FavoritesIconLink = ({ count }) => {
         aria-hidden="true"
       />
       <FavoritesBadge count={count} className="absolute -end-0.5 -top-0.5" />
+    </NavLink>
+  );
+};
+
+const AccountLink = ({ drawer = false, onNavigate }) => {
+  const { t } = useTranslation("layout");
+  const { isAuthenticated } = useSellerAuth();
+
+  if (drawer) {
+    return (
+      <NavLink
+        to={isAuthenticated ? "/seller/dashboard" : "/seller/login"}
+        className={mobileNavLinkClass}
+        onClick={onNavigate}
+      >
+        <UserIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+        <span>{t("nav.account")}</span>
+      </NavLink>
+    );
+  }
+
+  return (
+    <NavLink
+      to={isAuthenticated ? "/seller/dashboard" : "/seller/login"}
+      aria-label={t("nav.account")}
+      title={t("nav.account")}
+      className={({ isActive }) =>
+        clsx(
+          "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium transition-colors hover:bg-graphite-100 sm:h-10 lg:h-9",
+          isActive ? "text-brass-dark" : "text-bone",
+        )
+      }
+    >
+      <UserIcon className="h-5 w-5 shrink-0 text-current lg:h-[18px] lg:w-[18px]" aria-hidden="true" />
+      <span className="hidden xl:inline">{t("nav.account")}</span>
     </NavLink>
   );
 };
@@ -360,19 +402,48 @@ export const Navbar = () => {
               <OnTheWayDropdown />
             </nav>
 
-            {/* Search, Language, Favorites, and Mobile Menu */}
+            {/* Search, Language, Account, Favorites, and Mobile Menu */}
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+              {/* Desktop search field: noticeably wide, and it expands
+                  further toward the nav tabs on focus. The right cluster
+                  is anchored at the inline end, so the field grows from
+                  right to left in LTR and mirrors correctly in RTL.
+                  Submitting reuses the existing search behaviour. */}
+              <form
+                onSubmit={handleSearchSubmit}
+                className="relative me-1 hidden shrink-0 lg:block"
+                role="search"
+              >
+                <label htmlFor="navbar-search-input" className="sr-only">
+                  {t("nav.searchCars")}
+                </label>
+                <SearchIcon
+                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash"
+                  aria-hidden="true"
+                />
+                <input
+                  id="navbar-search-input"
+                  type="search"
+                  value={keyword}
+                  onChange={(event) => setKeyword(event.target.value)}
+                  placeholder={t("nav.searchPlaceholder")}
+                  className="h-9 w-40 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[width,border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:w-56 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-52 xl:focus:w-72 2xl:w-64 2xl:focus:w-80"
+                />
+              </form>
+
               <LanguageSwitcher />
               <ThemeToggle />
 
               <button
                 type="button"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 sm:h-10 sm:w-10 lg:h-9 lg:w-9"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 sm:h-10 sm:w-10 lg:hidden"
                 aria-label={t("nav.searchVehicles")}
                 onClick={() => setSearchOpen(true)}
               >
-                <SearchIcon className="h-[18px] w-[18px] lg:h-[18px] lg:w-[18px]" />
+                <SearchIcon className="h-[18px] w-[18px]" />
               </button>
+
+              <AccountLink />
 
               <FavoritesIconLink count={favoritesCount} />
 
@@ -484,6 +555,8 @@ export const Navbar = () => {
             <MobileOnTheWaySection
               onNavigate={() => setOpen(false)}
             />
+
+            <AccountLink drawer onNavigate={() => setOpen(false)} />
           </div>
 
 

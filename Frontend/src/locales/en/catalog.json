@@ -122,6 +122,7 @@
 },
   "results": {
     "filters": "Filters",
+    "filterAndSort": "Filter & Sort",
     "sortLabel": "Sort listings",
     "sortOptions": "Sort options",
     "sortButton": "Sort",
