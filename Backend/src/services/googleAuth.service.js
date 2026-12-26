@@ -12,7 +12,16 @@ import { ApiError } from "../utils/apiHelpers.js";
 //
 // Required env: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
 // GOOGLE_REDIRECT_URI (exact callback URL registered in Google Cloud).
-// Without them the feature reports itself disabled (button hidden).
+// Without them — or with malformed values — the feature reports itself
+// disabled; the button stays visible and explains on click.
+//
+// Session handoff: the callback does NOT rely on the refresh cookie
+// alone. Frontend and backend live on different hosts in production,
+// so that cookie is third-party and strict browsers block it, which
+// would bounce the seller back to sign-in. Instead the callback
+// redirects to the SPA with a short-lived single-use code; the SPA
+// exchanges it over XHR (same mechanism as email login) and receives
+// the access token in the response body.
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -25,12 +34,44 @@ export const googleConfig = () => ({
   redirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() || "",
 });
 
-export const isGoogleAuthConfigured = () => {
-  const { clientId, clientSecret, redirectUri } = googleConfig();
-  return Boolean(clientId && clientSecret && redirectUri);
+// Strict shape checks so a typo'd value reports "not configured"
+// (clear message + startup warning naming the variable) instead of
+// sending the seller to a Google error page (redirect_uri_mismatch).
+const isValidClientId = (value) =>
+  /^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value);
+
+const isValidRedirectUri = (value) => {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  const isLocalhost = ["localhost", "127.0.0.1"].includes(url.hostname);
+  if (url.protocol !== "https:" && !(isLocalhost && url.protocol === "http:")) {
+    return false;
+  }
+  return url.pathname === "/api/sellers/google/callback" && !url.search && !url.hash;
 };
 
-export const buildGoogleAuthUrl = (state) => {
+export const googleConfigStatus = () => {
+  const { clientId, clientSecret, redirectUri } = googleConfig();
+  const missing = [];
+  const invalid = [];
+  if (!clientId) missing.push("GOOGLE_CLIENT_ID");
+  else if (!isValidClientId(clientId)) invalid.push("GOOGLE_CLIENT_ID");
+  if (!clientSecret) missing.push("GOOGLE_CLIENT_SECRET");
+  else if (clientSecret.length < 10 || /\s/.test(clientSecret)) {
+    invalid.push("GOOGLE_CLIENT_SECRET");
+  }
+  if (!redirectUri) missing.push("GOOGLE_REDIRECT_URI");
+  else if (!isValidRedirectUri(redirectUri)) invalid.push("GOOGLE_REDIRECT_URI");
+  return { enabled: missing.length === 0 && invalid.length === 0, missing, invalid };
+};
+
+export const isGoogleAuthConfigured = () => googleConfigStatus().enabled;
+
+export const buildGoogleAuthUrl = (state, codeChallenge) => {
   const { clientId, redirectUri } = googleConfig();
   const params = new URLSearchParams({
     client_id: clientId,
@@ -40,9 +81,20 @@ export const buildGoogleAuthUrl = (state) => {
     state,
     access_type: "online",
     prompt: "select_account",
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
   });
   return `${GOOGLE_AUTH_URL}?${params.toString()}`;
 };
+
+// PKCE (RFC 7636) on top of the confidential-client secret: even if an
+// authorization code leaks, it cannot be exchanged without the verifier
+// held in the httpOnly cookie set by /google/start.
+export const createCodeVerifier = () =>
+  crypto.randomBytes(32).toString("base64url");
+
+export const codeChallengeFor = (verifier) =>
+  crypto.createHash("sha256").update(String(verifier)).digest("base64url");
 
 export const createOAuthState = () => crypto.randomBytes(32).toString("hex");
 
@@ -56,7 +108,7 @@ export const oauthStateMatches = (state, cookieHash) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
-export const exchangeGoogleCode = async (code, fetchImpl = fetch) => {
+export const exchangeGoogleCode = async (code, codeVerifier, fetchImpl = fetch) => {
   const { clientId, clientSecret, redirectUri } = googleConfig();
   const response = await fetchImpl(GOOGLE_TOKEN_URL, {
     method: "POST",
@@ -67,6 +119,7 @@ export const exchangeGoogleCode = async (code, fetchImpl = fetch) => {
       client_secret: clientSecret,
       redirect_uri: redirectUri,
       grant_type: "authorization_code",
+      code_verifier: codeVerifier,
     }).toString(),
   });
   const data = await response.json().catch(() => ({}));
@@ -150,4 +203,21 @@ export const verifyGoogleIdToken = async (idToken, fetchImpl = fetch) => {
     name: typeof payload.name === "string" ? payload.name.trim() : "",
     avatarUrl: typeof payload.picture === "string" ? payload.picture : "",
   };
+};
+
+// ─── One-time session handoff code ─────────────────────────────────────
+// 256-bit random code, only its SHA-256 hash is stored (on the seller
+// record, 2-minute expiry, cleared on first use). See header comment.
+export const HANDOFF_TTL_MS = 2 * 60 * 1000;
+
+export const createHandoffCode = () => crypto.randomBytes(32).toString("hex");
+
+export const hashHandoffCode = (code) =>
+  crypto.createHash("sha256").update(String(code)).digest("hex");
+
+export const handoffCodeMatches = (code, storedHash) => {
+  if (!code || !storedHash) return false;
+  const a = Buffer.from(hashHandoffCode(code));
+  const b = Buffer.from(String(storedHash));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 };

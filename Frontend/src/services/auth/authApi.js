@@ -302,6 +302,16 @@ export const fetchGoogleStatus = async () => {
   return data.data.enabled;
 };
 
+// POST /api/sellers/google/exchange — trades the one-time handoff code
+// from the OAuth callback redirect for the seller session.
+export const exchangeGoogleHandoff = async (code) => {
+  const { data } = await sellerSession.instance.post("/sellers/google/exchange", {
+    code,
+  });
+  sellerSession.setAccessToken(data.data.accessToken);
+  return data.data.admin;
+};
+
 export const updateSellerProfile = async (changes) => {
   const { data } = await sellerSession.instance.patch("/sellers/profile", changes);
   return data.data.admin;

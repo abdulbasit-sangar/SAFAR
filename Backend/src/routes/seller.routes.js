@@ -10,6 +10,7 @@ import {
   googleStatus,
   googleStart,
   googleCallback,
+  googleExchange,
   updateSellerProfile,
   submitSellerVerification,
   setSellerPassword,
@@ -67,8 +68,9 @@ router.post("/verify-email", otpVerifyLimiter, validateEmailCode, verifySellerEm
 router.post("/resend-email-code", otpResendLimiter, validateResendEmailCode, resendSellerEmailCode);
 router.post("/login", authLimiter, validateLogin, loginSeller);
 router.get("/google/status", googleStatus);
-router.get("/google/start", googleStart);
-router.get("/google/callback", googleCallback);
+router.get("/google/start", authLimiter, googleStart);
+router.get("/google/callback", authLimiter, googleCallback);
+router.post("/google/exchange", authLimiter, googleExchange);
 
 router.post("/forgot-password", otpRequestLimiter, validateForgotPassword, forgotSellerPassword);
 router.post("/resend-otp", otpResendLimiter, validateForgotPassword, resendSellerOtp);

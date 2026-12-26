@@ -44,6 +44,10 @@ const adminSchema = new mongoose.Schema(
     // ─── Seller profile / verification ────────────────────────────────
     avatarUrl: { type: String, trim: true, maxlength: 500 },
     googleId: { type: String, trim: true, select: false },
+    // One-time Google session handoff: only the SHA-256 hash of the
+    // short-lived code is stored; cleared on first exchange.
+    googleHandoffHash: { type: String, select: false },
+    googleHandoffExpiresAt: { type: Date, select: false },
     authProviders: {
       type: [String],
       enum: ["password", "google"],
@@ -100,6 +104,11 @@ const adminSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Set atomically when the one-time welcome email is claimed for
+    // sending (new Google account, or email/password after code
+    // verification). Existing accounts never have it set by sign-in,
+    // and the claim prevents duplicate welcome emails on retries.
+    welcomeEmailSentAt: { type: Date },
     // SECURITY FIX: refreshToken now stores ONLY a SHA-256 hash of the
     // refresh token (see auth.service.js). Field name is kept so existing
     // `.select("+refreshToken")` calls keep working. All existing

@@ -22,6 +22,9 @@ Set ALL of these in your platform dashboard (Render / Railway). Never commit .en
 | `IMAGEKIT_URL_ENDPOINT`    | From ImageKit dashboard                                                                            |
 | `ADMIN_SETUP_TOKEN`        | Long random token used only for initial admin setup                                                |
 | `FRONTEND_URL`             | `https://your-frontend-domain.com` (no trailing slash)                                             |
+| `GOOGLE_CLIENT_ID`         | Google Cloud OAuth Web client ID (`...apps.googleusercontent.com`) — backend service only          |
+| `GOOGLE_CLIENT_SECRET`     | Google Cloud OAuth client secret — backend service only, never in frontend env                     |
+| `GOOGLE_REDIRECT_URI`      | `https://<your-backend-host>/api/sellers/google/callback` — must match Google Cloud exactly        |
 | `IMAGEKIT_ORPHAN_GRACE_MS` | Optional; default `86400000` (24 hours) before an unreferenced `/cars` file is queued for deletion |
 
 ### Generate secure secrets (run locally):
@@ -53,6 +56,17 @@ Run twice — use different values for ACCESS and REFRESH secrets.
 - [ ] API credentials copied to platform env vars (never in code)
 
 ---
+
+## 3b. Google Sign-In (sellers)
+
+- [ ] Google Cloud project created; OAuth consent screen configured (External)
+- [ ] OAuth 2.0 **Web application** client created
+- [ ] Authorized redirect URI registered exactly: `https://<your-backend-host>/api/sellers/google/callback`
+      (plus `http://localhost:5000/api/sellers/google/callback` for local dev)
+- [ ] Authorized JavaScript origin: your frontend origin (no path)
+- [ ] `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` set on the **backend** service only
+- [ ] After deploy: `GET /api/sellers/google/status` returns `{"enabled":true}`
+- [ ] Test: Continue with Google on `/seller/login` lands on the seller dashboard
 
 ## 4. CORS
 

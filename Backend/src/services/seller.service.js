@@ -11,6 +11,7 @@ import {
   sendSellerEmailCode,
   verifySellerEmailCodeService,
 } from "./emailCode.service.js";
+import { sendWelcomeEmailOnce } from "./welcomeEmail.service.js";
 
 // Sellers live in the Admin collection with role "seller" (legacy
 // "manager" accounts are the same people — see admin.model.js). This
@@ -87,8 +88,11 @@ export const registerSellerService = async (
 };
 
 // ─── Email-code confirmation -> dashboard session ──────────────────────
-export const verifySellerEmailService = async ({ email, code }) => {
+export const verifySellerEmailService = async ({ email, code }, deps = {}) => {
   const seller = await verifySellerEmailCodeService({ email, code });
+  // Brand-new email/password account is now verified: one-time welcome
+  // email (claimed atomically; failure never blocks the session).
+  await sendWelcomeEmailOnce(seller, deps);
   return issueSellerSession(seller);
 };
 
@@ -99,7 +103,10 @@ export const verifySellerEmailService = async ({ email, code }) => {
 //  - email of a seller/manager -> link Google to it (password untouched)
 //  - email of the superadmin   -> rejected, never linked, no session
 //  - new email                 -> new unverified seller account
-export const googleSellerService = async ({ googleId, email, name, avatarUrl }) => {
+// Authenticates/links/creates the seller WITHOUT issuing a session.
+// The OAuth callback stores a one-time handoff code on this record;
+// the session is issued when the SPA exchanges that code.
+export const authenticateGoogleSeller = async ({ googleId, email, name, avatarUrl }, deps = {}) => {
   let seller = await Admin.findOne({ googleId }).select("+googleId +refreshToken");
   if (!seller) {
     seller = await Admin.findOne({ email }).select("+googleId +refreshToken");
@@ -141,7 +148,10 @@ export const googleSellerService = async ({ googleId, email, name, avatarUrl }) 
       }
       throw err;
     }
-    return issueSellerSession(seller);
+    // Brand-new Google account: one-time welcome email, immediately.
+    // Existing/linked accounts below never trigger it.
+    await sendWelcomeEmailOnce(seller, deps);
+    return seller;
   }
   if (!seller.isActive) {
     throw new ApiError(403, "Your account has been deactivated. Please contact the main admin.", [], "ACCOUNT_DEACTIVATED");
@@ -157,9 +167,51 @@ export const googleSellerService = async ({ googleId, email, name, avatarUrl }) 
   // Google proved this email, so a pending email code is satisfied too.
   seller.emailVerified = true;
   seller.emailVerificationPending = false;
-  if (avatarUrl && !seller.avatarUrl) seller.avatarUrl = avatarUrl;
+  // Keep the Google profile picture current, without overwriting a
+  // custom avatar the seller uploaded themselves.
+  if (
+    avatarUrl &&
+    (!seller.avatarUrl || seller.avatarUrl.includes("googleusercontent.com"))
+  ) {
+    seller.avatarUrl = avatarUrl;
+  }
   if (name && (!seller.username || seller.username === seller.email.split("@")[0])) {
     seller.username = name.slice(0, 80);
+  }
+  await seller.save({ validateBeforeSave: false });
+  return seller;
+};
+
+export const googleSellerService = async (claims) =>
+  issueSellerSession(await authenticateGoogleSeller(claims));
+
+// Stores the hashed one-time handoff code on the seller record.
+export const createGoogleHandoff = async (seller, codeHash, expiresAt) => {
+  seller.googleHandoffHash = codeHash;
+  seller.googleHandoffExpiresAt = expiresAt;
+  await seller.save({ validateBeforeSave: false });
+};
+
+// Exchanges a handoff code for a full session. Single-use: the stored
+// hash is cleared before the session is issued, expired or replayed
+// codes are rejected with the same generic message.
+export const exchangeGoogleHandoffService = async (code, { hashCode, matches }) => {
+  const fail = () => {
+    throw new ApiError(401, "Google sign-in failed. Please try again.");
+  };
+  if (!code || typeof code !== "string") fail();
+  const seller = await Admin.findOne({ googleHandoffHash: hashCode(code) }).select(
+    "+googleHandoffHash +googleHandoffExpiresAt +refreshToken",
+  );
+  if (!seller || !matches(code, seller.googleHandoffHash)) fail();
+  const expired =
+    !seller.googleHandoffExpiresAt ||
+    seller.googleHandoffExpiresAt.getTime() <= Date.now();
+  seller.googleHandoffHash = undefined;
+  seller.googleHandoffExpiresAt = undefined;
+  if (expired || !seller.isActive || seller.role === "superadmin") {
+    await seller.save({ validateBeforeSave: false });
+    fail();
   }
   return issueSellerSession(seller);
 };

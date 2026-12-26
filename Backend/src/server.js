@@ -19,6 +19,7 @@ import AuctionShipment from "./models/auctionShipment.model.js";
 import Notification from "./models/notification.model.js";
 import ActivityLog from "./models/activityLog.model.js";
 import SellerDocument from "./models/sellerDocument.model.js";
+import { googleConfigStatus } from "./services/googleAuth.service.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -61,6 +62,23 @@ const validateEnvironment = () => {
     );
   }
 
+  // Google sign-in is optional at boot: without valid credentials the
+  // button stays visible but reports not-configured, and email/password
+  // keeps working. Warn in EVERY mode (a live deployment left in
+  // development mode must not fail silently), naming variables only.
+  const googleStatus = googleConfigStatus();
+  if (!googleStatus.enabled) {
+    const problems = [
+      ...googleStatus.missing.map((name) => `${name} missing`),
+      ...googleStatus.invalid.map((name) => `${name} invalid`),
+    ];
+    console.warn(
+      `WARNING: Google sign-in disabled — ${problems.join(", ")}. ` +
+        "Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI " +
+        "on the backend service to enable it.",
+    );
+  }
+
   // Secrets: always checked, not only in production.
   if (process.env.ACCESS_TOKEN_SECRET === process.env.REFRESH_TOKEN_SECRET) {
     throw new Error("ACCESS_TOKEN_SECRET and REFRESH_TOKEN_SECRET must differ");
@@ -90,15 +108,6 @@ const validateEnvironment = () => {
     if (missingSmtp.length > 0) {
       throw new Error(
         `Missing required SMTP environment variables in production: ${missingSmtp.join(", ")}`,
-      );
-    }
-    // Google sign-in is optional at boot: without credentials the
-    // button is hidden and email/password keeps working.
-    const googleVars = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"];
-    const missingGoogle = googleVars.filter((name) => !process.env[name]);
-    if (missingGoogle.length > 0) {
-      console.warn(
-        `WARNING: Google sign-in disabled — missing ${missingGoogle.join(", ")}.`,
       );
     }
     // Warn (don't crash) if TRUST_PROXY isn't set in production: behind a

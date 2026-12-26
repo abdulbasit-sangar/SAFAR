@@ -13,7 +13,9 @@ import {
 import {
   registerSellerService,
   verifySellerEmailService,
-  googleSellerService,
+  authenticateGoogleSeller,
+  createGoogleHandoff,
+  exchangeGoogleHandoffService,
   updateSellerProfileService,
   submitVerificationService,
   listSellersService,
@@ -32,8 +34,14 @@ import {
   createOAuthState,
   hashOAuthState,
   oauthStateMatches,
+  createCodeVerifier,
+  codeChallengeFor,
   exchangeGoogleCode,
   verifyGoogleIdToken,
+  createHandoffCode,
+  hashHandoffCode,
+  handoffCodeMatches,
+  HANDOFF_TTL_MS,
 } from "../services/googleAuth.service.js";
 import { resendSellerEmailCodeService } from "../services/emailCode.service.js";
 import Admin from "../models/admin.model.js";
@@ -110,6 +118,7 @@ export const getSellerMe = asyncHandler(async (req, res) => {
 
 // ─── Google OAuth ──────────────────────────────────────────────────────
 const STATE_COOKIE = "googleOAuthState";
+const VERIFIER_COOKIE = "googleOAuthVerifier";
 const stateCookieOptionsFor = (req) => ({
   httpOnly: true,
   secure: isSecureCookieContext(req),
@@ -120,8 +129,8 @@ const stateCookieOptionsFor = (req) => ({
   path: "/",
 });
 
-// GET /api/sellers/google/status — lets the UI hide the button cleanly
-// when the deployment has no Google credentials configured yet.
+// GET /api/sellers/google/status — the button stays visible either
+// way; enabled:false makes clicking it explain instead of redirecting.
 export const googleStatus = asyncHandler(async (req, res) => {
   return res
     .status(200)
@@ -136,32 +145,61 @@ export const googleStart = asyncHandler(async (req, res) => {
     return res.redirect(`${frontendUrl()}/seller/login?error=google_not_configured`);
   }
   const state = createOAuthState();
+  const verifier = createCodeVerifier();
   res.cookie(STATE_COOKIE, hashOAuthState(state), stateCookieOptionsFor(req));
-  return res.redirect(buildGoogleAuthUrl(state));
+  res.cookie(VERIFIER_COOKIE, verifier, stateCookieOptionsFor(req));
+  return res.redirect(buildGoogleAuthUrl(state, codeChallengeFor(verifier)));
 });
 
 // GET /api/sellers/google/callback?code&state
 export const googleCallback = asyncHandler(async (req, res) => {
   const fail = (code) =>
     res.redirect(`${frontendUrl()}/seller/login?error=${code}`);
+  const verifier = req.cookies?.[VERIFIER_COOKIE];
   res.clearCookie(STATE_COOKIE, stateCookieOptionsFor(req));
+  res.clearCookie(VERIFIER_COOKIE, stateCookieOptionsFor(req));
   if (!isGoogleAuthConfigured()) return fail("google_not_configured");
   const { code, state, error } = req.query;
-  if (error || !code || !oauthStateMatches(state, req.cookies?.[STATE_COOKIE])) {
+  if (
+    error ||
+    !code ||
+    !verifier ||
+    !oauthStateMatches(state, req.cookies?.[STATE_COOKIE])
+  ) {
     return fail("google_failed");
   }
   try {
-    const idToken = await exchangeGoogleCode(String(code));
+    const idToken = await exchangeGoogleCode(String(code), verifier);
     const claims = await verifyGoogleIdToken(idToken);
-    const { refreshToken } = await googleSellerService(claims);
-    // Session rides the httpOnly refresh cookie; the SPA restores the
-    // access token via POST /api/sellers/refresh on load. No token in URL.
-    res.cookie(SELLER_COOKIE(), refreshToken, cookieOptionsFor(req));
-    return res.redirect(`${frontendUrl()}/seller/dashboard`);
+    const seller = await authenticateGoogleSeller(claims);
+    // One-time handoff instead of relying on the cross-host refresh
+    // cookie alone (third-party on split hosts, blocked by strict
+    // browsers): the SPA exchanges this code over XHR and receives
+    // the access token in the body, exactly like email login. The
+    // code is single-use, hashed at rest, and expires in 2 minutes.
+    const handoffCode = createHandoffCode();
+    await createGoogleHandoff(
+      seller,
+      hashHandoffCode(handoffCode),
+      new Date(Date.now() + HANDOFF_TTL_MS),
+    );
+    return res.redirect(
+      `${frontendUrl()}/seller/google/complete?code=${handoffCode}`,
+    );
   } catch (err) {
     console.error(`[google] callback failed: ${err.message}`);
     return fail(err.code === "ROLE_MISMATCH" ? "google_admin_email" : "google_failed");
   }
+});
+
+// POST /api/sellers/google/exchange — SPA trades the one-time handoff
+// code for the session (access token in body + refresh cookie).
+export const googleExchange = asyncHandler(async (req, res) => {
+  const session = await exchangeGoogleHandoffService(req.body?.code, {
+    hashCode: hashHandoffCode,
+    matches: handoffCodeMatches,
+  });
+  return sendSession(req, res, 200, session, "Login successful");
 });
 
 // ─── Profile / verification / notifications ────────────────────────────

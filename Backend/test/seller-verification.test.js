@@ -384,6 +384,93 @@ test("Google sign-in with the superadmin email is rejected, never linked", async
   assert.equal(admin.googleId, undefined);
 });
 
+test("Google config status: missing and malformed values disable sign-in", () => {
+  const saved = {
+    id: process.env.GOOGLE_CLIENT_ID,
+    secret: process.env.GOOGLE_CLIENT_SECRET,
+    uri: process.env.GOOGLE_REDIRECT_URI,
+  };
+  try {
+    assert.equal(googleAuth.googleConfigStatus().enabled, true);
+    delete process.env.GOOGLE_CLIENT_SECRET;
+    let status = googleAuth.googleConfigStatus();
+    assert.equal(status.enabled, false);
+    assert.deepEqual(status.missing, ["GOOGLE_CLIENT_SECRET"]);
+    process.env.GOOGLE_CLIENT_SECRET = saved.secret;
+    process.env.GOOGLE_REDIRECT_URI = "https://example.com/wrong/path";
+    status = googleAuth.googleConfigStatus();
+    assert.equal(status.enabled, false);
+    assert.deepEqual(status.invalid, ["GOOGLE_REDIRECT_URI"]);
+    process.env.GOOGLE_REDIRECT_URI =
+      "http://evil.example.com/api/sellers/google/callback";
+    assert.equal(googleAuth.googleConfigStatus().enabled, false);
+    process.env.GOOGLE_CLIENT_ID = "not-a-google-client-id";
+    process.env.GOOGLE_REDIRECT_URI = saved.uri;
+    assert.deepEqual(googleAuth.googleConfigStatus().invalid, [
+      "GOOGLE_CLIENT_ID",
+    ]);
+  } finally {
+    process.env.GOOGLE_CLIENT_ID = saved.id;
+    process.env.GOOGLE_CLIENT_SECRET = saved.secret;
+    process.env.GOOGLE_REDIRECT_URI = saved.uri;
+  }
+});
+
+test("Google auth URL carries PKCE S256 challenge and state", () => {
+  const verifier = googleAuth.createCodeVerifier();
+  const url = new URL(
+    googleAuth.buildGoogleAuthUrl("state-123", googleAuth.codeChallengeFor(verifier)),
+  );
+  assert.equal(url.searchParams.get("state"), "state-123");
+  assert.equal(url.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(
+    url.searchParams.get("code_challenge"),
+    crypto.createHash("sha256").update(verifier).digest("base64url"),
+  );
+});
+
+test("Google handoff code exchanges once for a session, replay rejected", async () => {
+  const seller = makeSeller({ authProviders: ["google"] });
+  const code = googleAuth.createHandoffCode();
+  await sellerService.createGoogleHandoff(
+    seller,
+    googleAuth.hashHandoffCode(code),
+    new Date(Date.now() + googleAuth.HANDOFF_TTL_MS),
+  );
+  mock.method(Admin, "findOne", () => query(seller));
+  const deps = {
+    hashCode: googleAuth.hashHandoffCode,
+    matches: googleAuth.handoffCodeMatches,
+  };
+  const session = await sellerService.exchangeGoogleHandoffService(code, deps);
+  assert.ok(session.accessToken);
+  assert.equal(session.admin.verificationStatus, "unverified");
+  assert.equal(seller.googleHandoffHash, undefined);
+  await assert.rejects(
+    sellerService.exchangeGoogleHandoffService(code, deps),
+    (err) => err.statusCode === 401,
+  );
+});
+
+test("Expired Google handoff code is rejected and cleared", async () => {
+  const seller = makeSeller({ authProviders: ["google"] });
+  const code = googleAuth.createHandoffCode();
+  await sellerService.createGoogleHandoff(
+    seller,
+    googleAuth.hashHandoffCode(code),
+    new Date(Date.now() - 1000),
+  );
+  mock.method(Admin, "findOne", () => query(seller));
+  await assert.rejects(
+    sellerService.exchangeGoogleHandoffService(code, {
+      hashCode: googleAuth.hashHandoffCode,
+      matches: googleAuth.handoffCodeMatches,
+    }),
+    (err) => err.statusCode === 401,
+  );
+  assert.equal(seller.googleHandoffHash, undefined);
+});
+
 // ─── Verification submission + admin decision ──────────────────────────
 
 test("verification validation requires dealer business name and valid phone", () => {
@@ -560,4 +647,81 @@ test("toPublicJSON carries verificationStatus so /me shows verified", () => {
   assert.equal(legacyPub.role, "seller");
   assert.equal(legacyPub.emailVerified, true);
   assert.equal(legacyPub.verificationStatus, "verified");
+});
+
+// ─── Welcome email (once only) ─────────────────────────────────────────
+const welcomeDeps = (sent) => ({
+  isEmailConfigured: () => true,
+  sendWelcomeEmail: async (mail) => sent.push(mail),
+});
+const mockWelcomeClaim = (seller) => {
+  let claimed = false;
+  mock.method(Admin, "findOneAndUpdate", async () => {
+    if (claimed) return null;
+    claimed = true;
+    seller.welcomeEmailSentAt = new Date();
+    return seller;
+  });
+};
+
+test("new Google account sends welcome email exactly once", async () => {
+  mock.method(Admin, "findOne", () => query(null));
+  let createdSeller;
+  mock.method(Admin, "create", async (doc) => {
+    createdSeller = makeSeller({ ...doc });
+    return createdSeller;
+  });
+  mockWelcomeClaim({ _id: "seller1" });
+  const sent = [];
+  const seller = await sellerService.authenticateGoogleSeller(
+    { googleId: "gw1", email: "welcome@test.local", name: "Welcome User", avatarUrl: "https://lh3.googleusercontent.com/a/photo" },
+    welcomeDeps(sent),
+  );
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "welcome@test.local");
+  assert.equal(sent[0].name, "Welcome User");
+  assert.equal(seller.avatarUrl, "https://lh3.googleusercontent.com/a/photo");
+});
+
+test("existing Google user sign-in sends no welcome email", async () => {
+  const existing = makeSeller({ googleId: "gw2", authProviders: ["google"] });
+  mock.method(Admin, "findOne", () => query(existing));
+  let claims = 0;
+  mock.method(Admin, "findOneAndUpdate", async () => { claims += 1; return existing; });
+  const sent = [];
+  await sellerService.authenticateGoogleSeller(
+    { googleId: "gw2", email: existing.email, name: "Test Seller", avatarUrl: "" },
+    welcomeDeps(sent),
+  );
+  assert.equal(sent.length, 0);
+  assert.equal(claims, 0);
+});
+
+test("email/password welcome email only after verification, once", async () => {
+  const seller = makeSeller({ emailVerified: false, emailVerificationPending: true });
+  mock.method(Admin, "findOne", () => query(seller));
+  mockEmailCodeStore({
+    adminId: seller._id, otpHash: hashSecret("123456"),
+    expiresAt: new Date(Date.now() + 60 * 1000), attempts: 0, used: false,
+    createdAt: new Date(), async save() { return this; },
+  });
+  mockWelcomeClaim(seller);
+  const sent = [];
+  const session = await sellerService.verifySellerEmailService(
+    { email: seller.email, code: "123456" }, welcomeDeps(sent),
+  );
+  assert.ok(session.accessToken);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, seller.email);
+});
+
+test("welcome email failure never blocks Google account creation", async () => {
+  mock.method(Admin, "findOne", () => query(null));
+  mock.method(Admin, "create", async (doc) => makeSeller({ ...doc }));
+  mockWelcomeClaim({ _id: "seller1" });
+  const seller = await sellerService.authenticateGoogleSeller(
+    { googleId: "gw3", email: "fail@test.local", name: "Fail Safe", avatarUrl: "" },
+    { isEmailConfigured: () => true, sendWelcomeEmail: async () => { throw new Error("SMTP down"); } },
+  );
+  assert.equal(seller.email, "fail@test.local");
 });

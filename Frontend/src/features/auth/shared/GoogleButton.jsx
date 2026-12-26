@@ -59,7 +59,7 @@ export const GoogleButton = () => {
       {showUnavailable && (
         <p
           role="status"
-          className="rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm font-medium text-bone dark:border-amber-500/30 dark:bg-amber-500/10"
+          className="rounded-xl border border-card bg-card px-4 py-3 text-sm font-medium text-card"
         >
           {t("auth.googleNotConfigured")}
         </p>

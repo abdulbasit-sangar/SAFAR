@@ -49,6 +49,9 @@ const SellerRegisterPage = lazy(
 const ForgotPasswordPage = lazy(
   () => import("../../features/auth/forgot-password/ForgotPasswordPage.jsx"),
 );
+const GoogleCompletePage = lazy(
+  () => import("../../features/auth/google-complete/GoogleCompletePage.jsx"),
+);
 const ProfilePage = lazy(
   () => import("../../features/auth/profile/ProfilePage.jsx"),
 );
@@ -233,6 +236,10 @@ export const AppRouter = () => (
               {withSuspense(<SellerRegisterPage />)}
             </GuestOnlyRoute>
           }
+        />
+        <Route
+          path="/seller/google/complete"
+          element={withSuspense(<GoogleCompletePage />)}
         />
         <Route
           path="/seller/forgot-password"

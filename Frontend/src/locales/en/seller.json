@@ -35,6 +35,7 @@
     "googleFailed": "Google sign-in failed. Please try again or use email and password.",
     "googleAdminEmail": "This email belongs to an admin account. Please use the admin sign-in.",
     "googleNotConfigured": "Google sign-in is not configured yet. Please use email and password.",
+    "completingGoogleSignIn": "Completing Google sign-in…",
     "emailCode": {
       "title": "Verify Your Email",
       "subtitle": "Enter the 6-digit code we sent to {{email}} to open your seller dashboard.",
