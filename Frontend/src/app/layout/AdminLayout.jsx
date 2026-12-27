@@ -26,14 +26,20 @@ export const AdminLayout = () => {
 
   const handleLogout = async () => {
     const role = admin?.role;
-    await logout();
+    if (role === "seller" || role === "manager") {
+      // Navigate home BEFORE clearing auth state. Clearing it while
+      // still on a protected /seller/* route makes RoleRoute redirect
+      // to /?auth=signin, which auto-opens the Sign In window right
+      // after logout. Leaving the protected area first unmounts the
+      // guard, so logout lands on the public home page, URL clean,
+      // no window. Session clearing itself is unchanged.
+      navigate("/", { replace: true });
+      await logout();
+    } else {
+      await logout();
+      navigate(loginPathForRole(role), { replace: true });
+    }
     toast.success(t("admin.loggedOut"));
-    // Sign out lands on the home page with the modal closed for
-    // sellers; the superadmin returns to the admin login page.
-    navigate(
-      role === "seller" || role === "manager" ? "/" : loginPathForRole(role),
-      { replace: true },
-    );
   };
 
   const closeDrawer = () => setDrawerOpen(false);
