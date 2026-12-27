@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
@@ -22,6 +22,13 @@ import {
   usaAuctionCarsPath,
 } from "../../shared/constants/locations.js";
 import { LanguageSwitcher } from "../../shared/components/LanguageSwitcher.jsx";
+// Lazy so the auth forms stay out of the main bundle until a signed-out
+// visitor actually opens Sign In / Sign Up.
+const AuthModal = lazy(() =>
+  import("../../features/auth/shared/AuthModal.jsx").then((module) => ({
+    default: module.AuthModal,
+  })),
+);
 import { ThemeToggle } from "../../shared/components/ThemeToggle.jsx";
 import logoLight from "../../assets/safarLogo-Light.svg";
 import logoDark from "../../assets/safarLogo-Dark.svg";
@@ -145,7 +152,7 @@ const FavoritesIconLink = ({ count }) => {
   );
 };
 
-const AccountLink = ({ drawer = false, onNavigate }) => {
+const AccountLink = ({ drawer = false, onNavigate, onOpenAuth }) => {
   const { t } = useTranslation("layout");
   const { isAuthenticated } = useSellerAuth();
   // Logged-out Sign in / Sign up dropdown — same mechanism as
@@ -180,15 +187,45 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
   }, [location.pathname, location.search]);
 
   if (drawer) {
+    if (isAuthenticated) {
+      return (
+        <NavLink
+          to="/seller/dashboard"
+          className={mobileNavLinkClass}
+          onClick={onNavigate}
+        >
+          <UserIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+          <span>{t("nav.account")}</span>
+        </NavLink>
+      );
+    }
+    // Signed out: Sign In / Sign Up open the centered auth window
+    // over the current page instead of navigating away.
     return (
-      <NavLink
-        to={isAuthenticated ? "/seller/dashboard" : "/seller/login"}
-        className={mobileNavLinkClass}
-        onClick={onNavigate}
-      >
-        <UserIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
-        <span>{t("nav.account")}</span>
-      </NavLink>
+      <>
+        <button
+          type="button"
+          className={`${mobileNavLinkClass({ isActive: false })} w-full text-start`}
+          onClick={() => {
+            onNavigate?.();
+            onOpenAuth?.("signIn");
+          }}
+        >
+          <SignInIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+          <span>{t("nav.signIn")}</span>
+        </button>
+        <button
+          type="button"
+          className={`${mobileNavLinkClass({ isActive: false })} w-full text-start`}
+          onClick={() => {
+            onNavigate?.();
+            onOpenAuth?.("signUp");
+          }}
+        >
+          <SignUpIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+          <span>{t("nav.signUp")}</span>
+        </button>
+      </>
     );
   }
 
@@ -250,24 +287,30 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
         )}
         role="menu"
       >
-        <NavLink
-          to="/seller/login"
+        <button
+          type="button"
           role="menuitem"
-          onClick={() => setOpen(false)}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
+          onClick={() => {
+            setOpen(false);
+            onOpenAuth?.("signIn");
+          }}
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
           <SignInIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
           <span>{t("nav.signIn")}</span>
-        </NavLink>
-        <NavLink
-          to="/seller/register"
+        </button>
+        <button
+          type="button"
           role="menuitem"
-          onClick={() => setOpen(false)}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
+          onClick={() => {
+            setOpen(false);
+            onOpenAuth?.("signUp");
+          }}
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
           <SignUpIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
           <span>{t("nav.signUp")}</span>
-        </NavLink>
+        </button>
       </div>
     </div>
   );
@@ -420,6 +463,8 @@ export const Navbar = () => {
   const { t } = useTranslation("layout");
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Centered Sign In / Sign Up window: null | "signIn" | "signUp".
+  const [authMode, setAuthMode] = useState(null);
   const [keyword, setKeyword] = useState("");
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
@@ -547,7 +592,7 @@ export const Navbar = () => {
                 <SearchIcon className="h-[18px] w-[18px]" />
               </button>
 
-              <AccountLink />
+              <AccountLink onOpenAuth={setAuthMode} />
 
               <FavoritesIconLink count={favoritesCount} />
 
@@ -660,7 +705,7 @@ export const Navbar = () => {
               onNavigate={() => setOpen(false)}
             />
 
-            <AccountLink drawer onNavigate={() => setOpen(false)} />
+            <AccountLink drawer onNavigate={() => setOpen(false)} onOpenAuth={setAuthMode} />
           </div>
 
 
@@ -726,6 +771,15 @@ export const Navbar = () => {
           </form>
         </div>
       </div>
+      {authMode && (
+        <Suspense fallback={null}>
+          <AuthModal
+            mode={authMode}
+            onModeChange={setAuthMode}
+            onClose={() => setAuthMode(null)}
+          />
+        </Suspense>
+      )}
     </header>
   );
 };

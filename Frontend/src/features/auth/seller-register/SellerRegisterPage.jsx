@@ -22,7 +22,14 @@ import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons.jsx";
 // Email/password: a 6-digit code is emailed and must be entered before
 // the dashboard opens. Google emails are already verified by Google.
 // Seller-profile verification afterwards gates publishing.
-export default function SellerRegisterPage() {
+export default function SellerRegisterPage({
+  // Embedded = inside the centered AuthModal window (same form/logic
+  // as the full page; onSuccess replaces navigation, onSwitchMode
+  // swaps to Sign In inside the window).
+  embedded = false,
+  onSuccess,
+  onSwitchMode,
+} = {}) {
   const { t } = useTranslation("seller");
   const { t: tAuth } = useTranslation("auth");
   const { syncSeller } = useAuth();
@@ -83,12 +90,13 @@ export default function SellerRegisterPage() {
     }
   };
 
-  return (
-    <AuthShell>
+  const content = (
+    <>
       <AuthHeading
         eyebrow={t("auth.eyebrow")}
         title={t("auth.signUpTitle")}
         subtitle={t("auth.signUpSubtitle")}
+        compact={embedded}
       />
       <AuthCardPanel>
         {codeStep ? (
@@ -102,7 +110,8 @@ export default function SellerRegisterPage() {
             onVerified={(me) => {
               syncSeller(me);
               toast.success(t("auth.accountCreated"));
-              navigate("/seller/dashboard", { replace: true });
+              if (onSuccess) onSuccess();
+              else navigate("/seller/dashboard", { replace: true });
             }}
           />
         ) : (
@@ -170,10 +179,26 @@ export default function SellerRegisterPage() {
       </AuthCardPanel>
       <AuthFootnote>
         {t("auth.alreadyHaveAccount")}{" "}
-        <Link to="/seller/login" className="font-medium text-brass-dark hover:underline">
-          {tAuth("common.signIn")}
-        </Link>
+        {onSwitchMode ? (
+          <button
+            type="button"
+            onClick={onSwitchMode}
+            className="font-medium text-brass-dark hover:underline"
+          >
+            {tAuth("common.signIn")}
+          </button>
+        ) : (
+          <Link to="/seller/login" className="font-medium text-brass-dark hover:underline">
+            {tAuth("common.signIn")}
+          </Link>
+        )}
       </AuthFootnote>
-    </AuthShell>
+    </>
+  );
+
+  return embedded ? (
+    <div className="w-full">{content}</div>
+  ) : (
+    <AuthShell>{content}</AuthShell>
   );
 }

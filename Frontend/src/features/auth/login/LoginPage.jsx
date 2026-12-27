@@ -35,6 +35,14 @@ export default function LoginPage({
   expectedRole = "superadmin",
   heading,
   dashboardPath,
+  // Embedded = rendered inside the centered AuthModal window instead
+  // of a full page. Same form/logic; onSuccess replaces navigation,
+  // onSwitchMode swaps to Sign Up inside the window, onClose closes
+  // the window before following the forgot-password link.
+  embedded = false,
+  onSuccess,
+  onSwitchMode,
+  onClose,
 }) {
   const { t } = useTranslation("auth");
   const { t: tSeller } = useTranslation("seller");
@@ -76,7 +84,8 @@ export default function LoginPage({
       const fromPath = location.state?.from?.pathname;
       const fromArea = fromPath?.startsWith("/seller/") ? "seller" : fromPath?.startsWith("/admin/") ? "superadmin" : null;
       const redirectTo = fromArea === expectedRole ? fromPath : (me?.role === "seller" ? "/seller/dashboard" : "/admin/dashboard");
-      navigate(redirectTo || dashboard, { replace: true });
+      if (onSuccess) onSuccess();
+      else navigate(redirectTo || dashboard, { replace: true });
     } catch (err) {
       // Correct password but email code still owed: backend sent a
       // fresh code — go straight to code entry, then the dashboard.
@@ -93,12 +102,13 @@ export default function LoginPage({
     }
   };
 
-  return (
-    <AuthShell>
+  const content = (
+    <>
       <AuthHeading
         eyebrow={heading?.eyebrow || t("login.eyebrow")}
         title={heading?.title || t("login.title")}
         subtitle={heading?.subtitle}
+        compact={embedded}
       />
 
       <AuthCardPanel>
@@ -111,7 +121,8 @@ export default function LoginPage({
             onVerified={(me) => {
               syncSeller(me);
               toast.success(t("login.success"));
-              navigate("/seller/dashboard", { replace: true });
+              if (onSuccess) onSuccess();
+              else navigate("/seller/dashboard", { replace: true });
             }}
           />
         ) : (
@@ -164,7 +175,7 @@ export default function LoginPage({
           </div>
 
           <div className="flex justify-end">
-            <Link to={isSeller ? "/seller/forgot-password" : "/admin/forgot-password"} className="text-xs text-brass-dark hover:underline">
+            <Link to={isSeller ? "/seller/forgot-password" : "/admin/forgot-password"} onClick={onClose} className="text-xs text-brass-dark hover:underline">
               {t("login.forgot")}
             </Link>
           </div>
@@ -180,9 +191,19 @@ export default function LoginPage({
       {isSeller ? (
         <AuthFootnote>
           {tSeller("auth.noAccount")}{" "}
-          <Link to="/seller/register" className="text-brass-dark font-medium hover:underline">
-            {tSeller("auth.signUp")}
-          </Link>
+          {onSwitchMode ? (
+            <button
+              type="button"
+              onClick={onSwitchMode}
+              className="text-brass-dark font-medium hover:underline"
+            >
+              {tSeller("auth.signUp")}
+            </button>
+          ) : (
+            <Link to="/seller/register" className="text-brass-dark font-medium hover:underline">
+              {tSeller("auth.signUp")}
+            </Link>
+          )}
         </AuthFootnote>
       ) : (
         <AuthFootnote>
@@ -192,6 +213,12 @@ export default function LoginPage({
           </Link>
         </AuthFootnote>
       )}
-    </AuthShell>
+    </>
+  );
+
+  return embedded ? (
+    <div className="w-full">{content}</div>
+  ) : (
+    <AuthShell>{content}</AuthShell>
   );
 }

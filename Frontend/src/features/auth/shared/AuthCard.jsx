@@ -11,14 +11,14 @@ export const AuthShell = ({ children }) => (
   </div>
 );
 
-export const AuthHeading = ({ eyebrow, title, subtitle }) => (
-  <div className="text-center mb-8">
+export const AuthHeading = ({ eyebrow, title, subtitle, compact = false }) => (
+  <div className={`text-center ${compact ? "mb-5 px-8" : "mb-8"}`}>
     {eyebrow && (
       <p className="font-mono text-xs text-brass uppercase tracking-widest mb-2">
         {eyebrow}
       </p>
     )}
-    <h1 className="font-display text-4xl font-semibold text-bone">{title}</h1>
+    <h1 className={`font-display font-semibold text-bone ${compact ? "text-3xl" : "text-4xl"}`}>{title}</h1>
     {subtitle && <p className="text-ash text-sm mt-2 leading-relaxed">{subtitle}</p>}
   </div>
 );
