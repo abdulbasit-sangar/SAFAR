@@ -8,35 +8,75 @@ import {
 import { getTheme, THEME_EVENT, THEMES } from "../../../shared/theme/theme.js";
 
 const HERO_IMAGE = "/Images/Slide1.jpg";
-const SLIDE_COUNT = 3;
-const AUTOPLAY_MS = 10000;
+const SLIDE_COUNT = 5;
+const AUTOPLAY_MS = 7000;
 
 const SLIDES = [
   {
+    id: "intro",
     photo: "hero",
     variant: "dark",
     eyebrowKey: "hero.eyebrow",
     titleAKey: "hero.titleA",
     titleBKey: "hero.titleB",
     subtitleKey: "hero.subtitle",
+    ctas: [{ labelKey: "slider.browseCta", to: "/listings" }],
   },
   {
+    id: "imported",
+    photo: "/Images/Banner AFG Imported.jpg",
+    variant: "light",
+    eyebrowKey: "slider.slides.imported.eyebrow",
+    titleKey: "slider.slides.imported.title",
+    subtitleKey: "slider.slides.imported.subtitle",
+    positionClass: "object-center",
+    ctas: [
+      { labelKey: "slider.slides.imported.cta", to: "/imported-cars" },
+    ],
+  },
+  {
+    id: "dubai",
+    photo: "/Images/Slide3.jpg",
+    variant: "dark",
+    eyebrowKey: "slider.slides.dubai.eyebrow",
+    titleKey: "slider.slides.dubai.title",
+    subtitleKey: "slider.slides.dubai.subtitle",
+    positionClass: "object-center",
+    ctas: [{ labelKey: "slider.slides.dubai.cta", to: "/dubai-cars" }],
+  },
+  {
+    id: "upcoming",
     photo: "/Images/Slide2.jpg",
     variant: "light",
-    eyebrowKey: "slider.slides.s2.eyebrow",
-    titleKey: "slider.slides.s2.title",
-    subtitleKey: "slider.slides.s2.subtitle",
+    eyebrowKey: "slider.slides.upcoming.eyebrow",
+    titleKey: "slider.slides.upcoming.title",
+    subtitleKey: "slider.slides.upcoming.subtitle",
     // Phones only: cover crops the sky/sand, not the car. Desktop keeps
     // object-center (see the md: override on the <img> below).
     positionClass: "object-[50%_58%] md:object-center",
+    ctas: [
+      {
+        labelKey: "slider.slides.upcoming.ctaAmerica",
+        to: "/on-the-way/from-america-to-herat",
+      },
+      {
+        labelKey: "slider.slides.upcoming.ctaDubai",
+        to: "/on-the-way/from-dubai-to-herat",
+        secondary: true,
+      },
+    ],
   },
   {
-    photo: "/Images/Slide3.jpg",
+    id: "usa-auction",
+    photo: "/Images/Banner USA auction car.jpg",
     variant: "dark",
-    eyebrowKey: "slider.slides.s3.eyebrow",
-    titleKey: "slider.slides.s3.title",
-    subtitleKey: "slider.slides.s3.subtitle",
+    eyebrowKey: "slider.slides.usaAuction.eyebrow",
+    titleKey: "slider.slides.usaAuction.title",
+    subtitleKey: "slider.slides.usaAuction.subtitle",
     positionClass: "object-center",
+    ctas: [
+      { labelKey: "slider.slides.usaAuction.cta", to: "/usa-auction-cars" },
+    ],
   },
 ];
 
@@ -52,7 +92,7 @@ const TRACK_SLIDES = [
   { ...SLIDES[SLIDE_COUNT - 1], key: "clone-last", clone: true },
   ...SLIDES.map((slide) => ({
     ...slide,
-    key: slide.eyebrowKey,
+    key: slide.id,
     clone: false,
   })),
   { ...SLIDES[0], key: "clone-first", clone: true },
@@ -69,6 +109,8 @@ const VARIANTS = {
     accent: "text-[#93C5FD]",
     subtitle: "text-white/85",
     cta: "bg-graphite-950 text-brand-dark hover:bg-brand-pale",
+    ctaSecondary:
+      "border border-white/50 bg-white/10 text-white hover:bg-white/20",
     dotActive: "bg-white",
     dotIdle: "bg-white/40 hover:bg-white/70",
   },
@@ -82,6 +124,8 @@ const VARIANTS = {
     accent: "text-brand-dark",
     subtitle: "text-ash",
     cta: "bg-brass text-graphite-950 hover:bg-brass-dark",
+    ctaSecondary:
+      "border border-brand/40 bg-white/60 text-brand-dark hover:bg-white",
     dotActive: "bg-brand",
     dotIdle: "bg-brand/30 hover:bg-brand/60",
   },
@@ -106,6 +150,8 @@ const DARK_SITE_LIGHT = {
   accent: "text-[#93C5FD]",
   subtitle: "text-white/85",
   cta: DARK_SITE_CTA,
+  ctaSecondary:
+    "border border-white/50 bg-white/10 text-white hover:bg-white/20",
   dotActive: "bg-white",
   dotIdle: "bg-white/40 hover:bg-white/70",
 };
@@ -115,7 +161,11 @@ const resolveVariant = (slideVariant, isDarkSite) => {
   if (slideVariant === "light") return DARK_SITE_LIGHT;
   // Dark slides in dark mode: same band and text, but the bright blue button
   // — their usual button (bg-graphite-950) turns near-black on the dark band.
-  return { ...VARIANTS[slideVariant], cta: DARK_SITE_CTA };
+  return {
+    ...VARIANTS[slideVariant],
+    cta: DARK_SITE_CTA,
+    ctaSecondary: DARK_SITE_LIGHT.ctaSecondary,
+  };
 };
 
 // Bare arrows sit over photos too, so each glyph carries its own separation:
@@ -163,12 +213,13 @@ const advancePos = (value, delta) => {
 
 export const HomeHeroSlider = () => {
   const { t, i18n } = useTranslation("home");
-  // Track position: 1..3 show the real slides, 0 shows the clone of the
-  // last slide and 4 the clone of the first. The visible slide is
+  // Track position: 1..5 show the real slides, 0 shows the clone of the
+  // last slide and 6 the clone of the first. The visible slide is
   // derived from it, so the dots, arrows and autoplay always agree.
   const [pos, setPos] = useState(1);
   const [instant, setInstant] = useState(false);
   const [theme, setThemeState] = useState(getTheme);
+  const [paused, setPaused] = useState(false);
   const touchStartX = useRef(null);
 
   const isRtl = i18n.dir() === "rtl";
@@ -235,13 +286,15 @@ export const HomeHeroSlider = () => {
       return undefined;
     }
 
+    if (paused) return undefined;
+
     const id = window.setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       setPos((value) => advancePos(value, 1));
     }, AUTOPLAY_MS);
 
     return () => window.clearInterval(id);
-  }, []);
+  }, [paused]);
 
   const handleTouchStart = (event) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -270,6 +323,11 @@ export const HomeHeroSlider = () => {
       className="relative isolate h-[78svh] max-h-[620px] min-h-[560px] overflow-hidden bg-white md:h-[56svh] md:max-h-[520px] md:min-h-[440px]"
       style={{ backgroundColor: isDarkSite ? "#080F1E" : "#FFFFFF" }}
       aria-label={t("hero.eyebrow")}
+      aria-roledescription="carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -301,6 +359,11 @@ export const HomeHeroSlider = () => {
               key={slide.key}
               dir={isRtl ? "rtl" : "ltr"}
               className="relative flex h-full w-full shrink-0 flex-col md:flex-row"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={t("slider.goToSlide", {
+                number: (index + SLIDE_COUNT - 1) % SLIDE_COUNT + 1,
+              })}
               aria-hidden={!isActive}
             >
               <div
@@ -359,6 +422,12 @@ export const HomeHeroSlider = () => {
 
               {/* Text content */}
               <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-6 pb-6 pt-6 text-start sm:px-10 md:px-14 md:py-8 lg:px-16">
+                <p
+                  className={`mb-3 text-[11px] font-bold uppercase tracking-[0.18em] sm:text-xs ${variant.accent}`}
+                >
+                  {t(slide.eyebrowKey)}
+                </p>
+
                 <h1
                   className={`max-w-xl font-display text-2xl font-bold leading-[1.12] sm:text-3xl lg:text-4xl ${variant.heading}`}
                 >
@@ -381,17 +450,22 @@ export const HomeHeroSlider = () => {
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link
-                    to="/listings"
-                    tabIndex={isActive ? undefined : -1}
-                    className={`flex h-9 items-center rounded-lg px-5 text-xs font-semibold shadow-lg transition-colors sm:h-10 sm:px-6 ${variant.cta}`}
-                  >
-                    {t("slider.browseCta")}
-                  </Link>
+                  {slide.ctas.map((cta) => (
+                    <Link
+                      key={cta.to}
+                      to={cta.to}
+                      tabIndex={isActive ? undefined : -1}
+                      className={`flex h-9 items-center rounded-lg px-5 text-xs font-semibold shadow-lg transition-colors sm:h-10 sm:px-6 ${
+                        cta.secondary ? variant.ctaSecondary : variant.cta
+                      }`}
+                    >
+                      {t(cta.labelKey)}
+                    </Link>
+                  ))}
                 </div>
               </div>
 
-              {/* Photo panel — slide 1 only: whole picture, best fit, floating 3D shadow. Slides 2-3: the picture covers the whole panel on every device, so no dark-blue panel background shows at the edges; on phones the crop is biased per slide (see positionClass) so the subject stays in frame; on tablet/desktop they keep the slanted cover panel + vignette exactly as before. */}
+              {/* Photo panel — slide 1 only: whole picture, best fit, floating 3D shadow. Other slides: the picture covers the whole panel on every device, so no dark-blue panel background shows at the edges; on phones the crop is biased per slide (see positionClass) so the subject stays in frame; on tablet/desktop they keep the slanted cover panel + vignette exactly as before. */}
               <div
                 className={
                   isHeroSlide
@@ -399,7 +473,7 @@ export const HomeHeroSlider = () => {
                     : `relative z-10 h-[220px] w-full shrink-0 overflow-hidden bg-[#071128] shadow-[-18px_0_38px_rgba(15,23,42,0.35)] sm:h-[240px] md:h-full md:w-[48%] md:flex-none ${photoClipClass(isRtl)}`
                 }
               >
-                {/* Sophisticated atmospheric depth overlay matching reference image — slides 2-3 only; skipped on slide 1 so the whole 3D picture stays fully visible. */}
+                {/* Sophisticated atmospheric depth overlay matching reference image — non-hero slides only; skipped on slide 1 so the whole 3D picture stays fully visible. */}
                 {!isHeroSlide && (
                   <div
                     className="absolute inset-0 z-10 pointer-events-none"
@@ -478,7 +552,7 @@ export const HomeHeroSlider = () => {
         <div className="flex items-center gap-2">
           {SLIDES.map((slide, index) => (
             <button
-              key={slide.eyebrowKey}
+              key={slide.id}
               type="button"
               aria-label={t("slider.goToSlide", { number: index + 1 })}
               aria-current={index === active}

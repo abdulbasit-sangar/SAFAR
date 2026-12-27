@@ -1,9 +1,9 @@
 {
 "hero": {
     "eyebrow": "SAFAR VEHICLES MARKETPLACE",
-    "titleA": "The World of Imported Cars",
-    "titleB": "All in One Place",
-    "subtitle": "Explore newly imported vehicles and discover cars on their way to Afghanistan, All in one place"
+    "titleA": "Find Your Next Car with",
+    "titleB": "SAFAR",
+    "subtitle": "Explore imported cars, Dubai vehicles, upcoming arrivals, and USA auction cars—all in one place."
   },
 
   "search": {
@@ -97,15 +97,30 @@
     "browseCta": "Browse All Cars",
     "promotedCta": "View Promoted Vehicles",
     "slides": {
-      "s2": {
-        "eyebrow": "ON THE WAY TO HERAT",
-        "title": "Your Next Car Is Already On Its Way",
-        "subtitle": "Follow imported vehicles travelling from America and Dubai to Herat — see them before they arrive."
+      "imported": {
+        "eyebrow": "IMPORTED CARS",
+        "title": "Find Your Next Imported Car",
+        "subtitle": "Explore imported vehicles already available for buyers. Compare prices, specifications, and locations.",
+        "cta": "Explore Imported Cars"
       },
-      "s3": {
-        "eyebrow": "VERIFIED IMPORTS",
-        "title": "Verified Cars. Honest Prices.",
-        "subtitle": "Every listing carries clear specifications, transparent pricing and location details, so you can decide with confidence."
+      "dubai": {
+        "eyebrow": "DUBAI CARS",
+        "title": "Discover Cars Available in Dubai",
+        "subtitle": "Explore vehicles currently located in Dubai and contact sellers for more information.",
+        "cta": "Explore Dubai Cars"
+      },
+      "upcoming": {
+        "eyebrow": "UPCOMING ARRIVALS",
+        "title": "Discover Cars Before They Arrive",
+        "subtitle": "Explore vehicles travelling from America and Dubai to Herat before they arrive.",
+        "ctaAmerica": "From America",
+        "ctaDubai": "From Dubai"
+      },
+      "usaAuction": {
+        "eyebrow": "USA AUCTION SERVICE",
+        "title": "Want a Car from a USA Auction?",
+        "subtitle": "Choose a vehicle, request a quotation, approve your budget, and let SAFAR assist with bidding and shipping.",
+        "cta": "Explore USA Auction Cars"
       }
     }
   },
