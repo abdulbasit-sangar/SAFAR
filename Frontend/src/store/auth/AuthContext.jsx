@@ -27,8 +27,10 @@ export const dashboardPathForRole = (role) =>
     ? "/seller/dashboard"
     : "/admin/dashboard";
 
+// Where a role signs in again: superadmin has a full login page;
+// sellers use the centered modal window opened over the home page.
 export const loginPathForRole = (role) =>
-  role === "seller" || role === "manager" ? "/seller/login" : "/admin/login";
+  role === "seller" || role === "manager" ? "/?auth=signin" : "/admin/login";
 
 // Stable per-role API bundles (module-level so hooks don't re-run).
 const SUPERADMIN_API = {

@@ -13,6 +13,7 @@ import { GuestOnlyRoute } from "./GuestOnlyRoute.jsx";
 import { SuperAdminOnlyRoute } from "./SuperAdminOnlyRoute.jsx";
 import { RoleRoute } from "./RoleRoute.jsx";
 import { RouteLoadingFallback } from "./RouteLoadingFallback.jsx";
+import { AuthModalProvider } from "../../features/auth/shared/AuthModalContext.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
 import {
   LOCATION_DUBAI,
@@ -37,14 +38,8 @@ const FavoritesPage = lazy(
 const AdminLoginPage = lazy(
   () => import("../../features/auth/login/AdminLoginPage.jsx"),
 );
-const SellerLoginPage = lazy(
-  () => import("../../features/auth/login/SellerLoginPage.jsx"),
-);
 const RegisterPage = lazy(
   () => import("../../features/auth/register/RegisterPage.jsx"),
-);
-const SellerRegisterPage = lazy(
-  () => import("../../features/auth/seller-register/SellerRegisterPage.jsx"),
 );
 const ForgotPasswordPage = lazy(
   () => import("../../features/auth/forgot-password/ForgotPasswordPage.jsx"),
@@ -118,9 +113,34 @@ const RedirectToListings = () => {
   return <Navigate to={`/listings${location.search}`} replace />;
 };
 
+// Old seller auth URLs (bookmarks, shared links, backend Google-error
+// redirects): the duplicate full pages are gone, so land on the home
+// page and let AuthModalProvider auto-open the centered window on the
+// right tab. A whitelisted Google error code is carried through so
+// the window shows the localized message. Router state is preserved
+// so a guard's intended page survives as the post-sign-in return.
+const GOOGLE_ERROR_CODES = new Set([
+  "google_failed",
+  "google_admin_email",
+  "google_not_configured",
+]);
+const AuthEntryRedirect = ({ mode }) => {
+  const location = useLocation();
+  const error = new URLSearchParams(location.search).get("error");
+  const params = new URLSearchParams({ auth: mode });
+  if (GOOGLE_ERROR_CODES.has(error)) params.set("error", error);
+  return (
+    <Navigate
+      to={`/?${params.toString()}`}
+      state={location.state}
+      replace
+    />
+  );
+};
+
 // Protected areas under DIFFERENT URL prefixes, guarded by RoleRoute:
 //   /admin/*  -> superadmin only, login at /admin/login
-//   /seller/* -> seller only,     login at /seller/login
+//   /seller/* -> seller only,     sign-in via the centered modal window
 // Sellers never get the /admin/sellers page. The backend still
 // enforces this with requireRole("superadmin") — RoleRoute is UX only.
 // Legacy /manager/* URLs redirect to their /seller/* equivalents.
@@ -131,6 +151,7 @@ const RedirectToListings = () => {
 
 export const AppRouter = () => (
   <BrowserRouter>
+    <AuthModalProvider>
     <Routes>
       {/* ── Public site ─────────────────────────────────────────────── */}
       <Route element={<PublicLayout />}>
@@ -220,22 +241,15 @@ export const AppRouter = () => (
             </GuestOnlyRoute>
           }
         />
-        {/* Seller only */}
+        {/* Seller sign-in/up is the centered modal window only; the
+            old full-page URLs redirect home and open it. */}
         <Route
           path="/seller/login"
-          element={
-            <GuestOnlyRoute>
-              {withSuspense(<SellerLoginPage />)}
-            </GuestOnlyRoute>
-          }
+          element={<AuthEntryRedirect mode="signin" />}
         />
         <Route
           path="/seller/register"
-          element={
-            <GuestOnlyRoute>
-              {withSuspense(<SellerRegisterPage />)}
-            </GuestOnlyRoute>
-          }
+          element={<AuthEntryRedirect mode="signup" />}
         />
         <Route
           path="/seller/google/complete"
@@ -250,13 +264,13 @@ export const AppRouter = () => (
           }
         />
         {/* Legacy manager URLs — redirect, do not break bookmarks */}
-        <Route path="/manager/login" element={<Navigate to="/seller/login" replace />} />
-        <Route path="/manager/register" element={<Navigate to="/seller/register" replace />} />
-        <Route path="/manager/pending" element={<Navigate to="/seller/login" replace />} />
+        <Route path="/manager/login" element={<AuthEntryRedirect mode="signin" />} />
+        <Route path="/manager/register" element={<AuthEntryRedirect mode="signup" />} />
+        <Route path="/manager/pending" element={<AuthEntryRedirect mode="signin" />} />
         <Route path="/manager/forgot-password" element={<Navigate to="/seller/forgot-password" replace />} />
         <Route
           path="/admin/register-manager"
-          element={<Navigate to="/seller/register" replace />}
+          element={<AuthEntryRedirect mode="signup" />}
         />
       </Route>
 
@@ -304,7 +318,7 @@ export const AppRouter = () => (
       <Route
         path="/seller"
         element={
-          <RoleRoute allowedRoles={["seller"]} loginPath="/seller/login">
+          <RoleRoute allowedRoles={["seller"]} loginPath="/?auth=signin">
             <AdminLayout />
           </RoleRoute>
         }
@@ -343,5 +357,6 @@ export const AppRouter = () => (
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </AuthModalProvider>
   </BrowserRouter>
 );

@@ -66,7 +66,8 @@ export default function ForgotPasswordPage({ isSeller = false }) {
         verifyResetOtp: apiVerifyResetOtp,
         resetPassword: apiResetPassword,
       };
-  const loginPath = isSeller ? "/seller/login" : "/admin/login";
+  // Seller sign-in is the centered modal over home; admin keeps its page.
+  const loginPath = isSeller ? "/?auth=signin" : "/admin/login";
 
   // Countdown for OTP expiry display — purely cosmetic, backend is the
   // real source of truth for expiration.

@@ -3,16 +3,18 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useEscapeKey } from "../../../shared/hooks/useEscapeKey.js";
 import { CloseIcon } from "../../../shared/components/icons.jsx";
-import SellerLoginPage from "../login/SellerLoginPage.jsx";
-import SellerRegisterPage from "../seller-register/SellerRegisterPage.jsx";
+import LoginPage from "../login/LoginPage.jsx";
+import SellerSignUpForm from "../seller-register/SellerSignUpForm.jsx";
+import { safeSellerReturnPath } from "../../../shared/utils/authReturnPath.js";
 
-// Centered Sign In / Sign Up window over the current page. The forms
-// are the exact same components as the full /seller/login and
-// /seller/register pages (embedded mode), so validation, Google
-// sign-in, and the email-code step behave identically. Switching
-// between Sign In and Sign Up happens inside the window; the direct
-// routes keep working as full pages for shared links.
-export const AuthModal = ({ mode, onModeChange, onClose }) => {
+// Centered Sign In / Sign Up window over the current page — the only
+// seller auth UI (the duplicate full pages were removed; old
+// /seller/login and /seller/register URLs redirect home and open
+// this window). Validation, Google sign-in, and the email-code step
+// are the shared form logic. Switching between Sign In and Sign Up
+// happens inside the window. On success the seller returns to the
+// validated returnTo page, or the dashboard.
+export const AuthModal = ({ mode, error, returnTo, onModeChange, onClose }) => {
   const { t } = useTranslation("seller");
   const { t: tCommon } = useTranslation("common");
   const navigate = useNavigate();
@@ -48,7 +50,9 @@ export const AuthModal = ({ mode, onModeChange, onClose }) => {
 
   const handleSuccess = () => {
     onClose();
-    navigate("/seller/dashboard", { replace: true });
+    navigate(safeSellerReturnPath(returnTo) || "/seller/dashboard", {
+      replace: true,
+    });
   };
 
   return (
@@ -83,14 +87,21 @@ export const AuthModal = ({ mode, onModeChange, onClose }) => {
         </button>
 
         {mode === "signUp" ? (
-          <SellerRegisterPage
-            embedded
+          <SellerSignUpForm
             onSuccess={handleSuccess}
             onSwitchMode={() => onModeChange("signIn")}
           />
         ) : (
-          <SellerLoginPage
+          <LoginPage
             embedded
+            expectedRole="seller"
+            dashboardPath="/seller/dashboard"
+            initialError={error}
+            heading={{
+              eyebrow: t("auth.eyebrow"),
+              title: t("auth.signInTitle"),
+              subtitle: t("auth.signInSubtitle"),
+            }}
             onSuccess={handleSuccess}
             onSwitchMode={() => onModeChange("signUp")}
             onClose={onClose}

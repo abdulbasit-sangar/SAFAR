@@ -28,7 +28,12 @@ export const AdminLayout = () => {
     const role = admin?.role;
     await logout();
     toast.success(t("admin.loggedOut"));
-    navigate(loginPathForRole(role), { replace: true });
+    // Sign out lands on the home page with the modal closed for
+    // sellers; the superadmin returns to the admin login page.
+    navigate(
+      role === "seller" || role === "manager" ? "/" : loginPathForRole(role),
+      { replace: true },
+    );
   };
 
   const closeDrawer = () => setDrawerOpen(false);

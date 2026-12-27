@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../store/auth/AuthContext.jsx";
 import { useToast } from "../../../store/ui/ToastContext.jsx";
 import { Input } from "../../../shared/components/Input.jsx";
 import { Button } from "../../../shared/components/Button.jsx";
 import {
-  AuthShell,
   AuthHeading,
   AuthCardPanel,
   AuthFormError,
@@ -18,18 +17,14 @@ import { registerSeller } from "../../../services/auth/authApi.js";
 import { parseApiError } from "../../../services/api/client.js";
 import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons.jsx";
 
-// Route: /seller/register — name + email + password, or Google.
-// Email/password: a 6-digit code is emailed and must be entered before
-// the dashboard opens. Google emails are already verified by Google.
-// Seller-profile verification afterwards gates publishing.
-export default function SellerRegisterPage({
-  // Embedded = inside the centered AuthModal window (same form/logic
-  // as the full page; onSuccess replaces navigation, onSwitchMode
-  // swaps to Sign In inside the window).
-  embedded = false,
-  onSuccess,
-  onSwitchMode,
-} = {}) {
+// Sign Up form inside the centered AuthModal window (the duplicate
+// full register page was removed). Name + email + password, or
+// Google. Email/password: a 6-digit code is emailed and must be
+// entered before the dashboard opens. Google emails are already
+// verified by Google. Seller-profile verification afterwards gates
+// publishing. onSuccess replaces navigation; onSwitchMode swaps to
+// Sign In inside the window.
+export default function SellerSignUpForm({ onSuccess, onSwitchMode } = {}) {
   const { t } = useTranslation("seller");
   const { t: tAuth } = useTranslation("auth");
   const { syncSeller } = useAuth();
@@ -96,7 +91,7 @@ export default function SellerRegisterPage({
         eyebrow={t("auth.eyebrow")}
         title={t("auth.signUpTitle")}
         subtitle={t("auth.signUpSubtitle")}
-        compact={embedded}
+        compact
       />
       <AuthCardPanel>
         {codeStep ? (
@@ -179,26 +174,16 @@ export default function SellerRegisterPage({
       </AuthCardPanel>
       <AuthFootnote>
         {t("auth.alreadyHaveAccount")}{" "}
-        {onSwitchMode ? (
-          <button
-            type="button"
-            onClick={onSwitchMode}
-            className="font-medium text-brass-dark hover:underline"
-          >
-            {tAuth("common.signIn")}
-          </button>
-        ) : (
-          <Link to="/seller/login" className="font-medium text-brass-dark hover:underline">
-            {tAuth("common.signIn")}
-          </Link>
-        )}
+        <button
+          type="button"
+          onClick={onSwitchMode}
+          className="font-medium text-brass-dark hover:underline"
+        >
+          {tAuth("common.signIn")}
+        </button>
       </AuthFootnote>
     </>
   );
 
-  return embedded ? (
-    <div className="w-full">{content}</div>
-  ) : (
-    <AuthShell>{content}</AuthShell>
-  );
+  return <div className="w-full">{content}</div>;
 }

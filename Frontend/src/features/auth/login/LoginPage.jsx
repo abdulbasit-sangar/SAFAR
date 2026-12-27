@@ -21,9 +21,11 @@ import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons.jsx";
 import { GoogleButton } from "../shared/GoogleButton.jsx";
 import { EmailCodeForm } from "../shared/EmailCodeForm.jsx";
 
-// Shared login form, used by both areas through thin wrappers:
-//   AdminLoginPage  -> expectedRole="superadmin", dashboard "/admin/dashboard"
-//   SellerLoginPage -> expectedRole="seller",     dashboard "/seller/dashboard"
+// Shared login form:
+//   AdminLoginPage -> expectedRole="superadmin", dashboard "/admin/dashboard"
+//     (full page at /admin/login, untouched)
+//   AuthModal      -> expectedRole="seller", embedded in the centered
+//     Sign In window (the duplicate full seller page was removed)
 // The role is enforced by the BACKEND (loginSuperadmin / loginSeller).
 // This page only routes the user to the right place after the backend
 // answers. Backend codes handled here:
@@ -40,6 +42,7 @@ export default function LoginPage({
   // onSwitchMode swaps to Sign Up inside the window, onClose closes
   // the window before following the forgot-password link.
   embedded = false,
+  initialError = null,
   onSuccess,
   onSwitchMode,
   onClose,
@@ -53,7 +56,8 @@ export default function LoginPage({
 
   const dashboard = dashboardPath || (expectedRole === "seller" ? "/seller/dashboard" : "/admin/dashboard");
   const isSeller = expectedRole === "seller";
-  const googleError = new URLSearchParams(location.search).get("error");
+  const googleError =
+    initialError || new URLSearchParams(location.search).get("error");
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -191,19 +195,13 @@ export default function LoginPage({
       {isSeller ? (
         <AuthFootnote>
           {tSeller("auth.noAccount")}{" "}
-          {onSwitchMode ? (
-            <button
-              type="button"
-              onClick={onSwitchMode}
-              className="text-brass-dark font-medium hover:underline"
-            >
-              {tSeller("auth.signUp")}
-            </button>
-          ) : (
-            <Link to="/seller/register" className="text-brass-dark font-medium hover:underline">
-              {tSeller("auth.signUp")}
-            </Link>
-          )}
+          <button
+            type="button"
+            onClick={onSwitchMode}
+            className="text-brass-dark font-medium hover:underline"
+          >
+            {tSeller("auth.signUp")}
+          </button>
         </AuthFootnote>
       ) : (
         <AuthFootnote>

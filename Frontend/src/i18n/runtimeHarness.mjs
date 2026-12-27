@@ -370,7 +370,7 @@ try {
       Favorites: "/src/features/catalog/favorites/FavoritesPage.jsx",
       Login: "/src/features/auth/login/LoginPage.jsx",
       Register: "/src/features/auth/register/RegisterPage.jsx",
-      SellerRegister: "/src/features/auth/seller-register/SellerRegisterPage.jsx",
+      SellerSignUp: "/src/features/auth/seller-register/SellerSignUpForm.jsx",
       Forgot: "/src/features/auth/forgot-password/ForgotPasswordPage.jsx",
       Dashboard: "/src/features/admin/dashboard/DashboardPage.jsx",
       Sellers: "/src/features/admin/sellers/SellersPage.jsx",

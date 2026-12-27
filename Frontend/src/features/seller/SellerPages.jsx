@@ -290,7 +290,7 @@ export const SellerSettingsPage = () => {
       }
       toast.success(t("settings.passwordChanged"));
       await logout().catch(() => {});
-      navigate("/seller/login", { replace: true });
+      navigate("/?auth=signin", { replace: true });
     } catch (err) {
       setFormError([parseApiError(err).message]);
     } finally {

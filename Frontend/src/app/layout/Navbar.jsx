@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
@@ -22,13 +22,7 @@ import {
   usaAuctionCarsPath,
 } from "../../shared/constants/locations.js";
 import { LanguageSwitcher } from "../../shared/components/LanguageSwitcher.jsx";
-// Lazy so the auth forms stay out of the main bundle until a signed-out
-// visitor actually opens Sign In / Sign Up.
-const AuthModal = lazy(() =>
-  import("../../features/auth/shared/AuthModal.jsx").then((module) => ({
-    default: module.AuthModal,
-  })),
-);
+import { useAuthModal } from "../../features/auth/shared/AuthModalContext.jsx";
 import { ThemeToggle } from "../../shared/components/ThemeToggle.jsx";
 import logoLight from "../../assets/safarLogo-Light.svg";
 import logoDark from "../../assets/safarLogo-Dark.svg";
@@ -152,7 +146,8 @@ const FavoritesIconLink = ({ count }) => {
   );
 };
 
-const AccountLink = ({ drawer = false, onNavigate, onOpenAuth }) => {
+const AccountLink = ({ drawer = false, onNavigate }) => {
+  const { openAuth } = useAuthModal();
   const { t } = useTranslation("layout");
   const { isAuthenticated } = useSellerAuth();
   // Logged-out Sign in / Sign up dropdown — same mechanism as
@@ -208,7 +203,7 @@ const AccountLink = ({ drawer = false, onNavigate, onOpenAuth }) => {
           className={`${mobileNavLinkClass({ isActive: false })} w-full text-start`}
           onClick={() => {
             onNavigate?.();
-            onOpenAuth?.("signIn");
+            openAuth("signIn");
           }}
         >
           <SignInIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
@@ -219,7 +214,7 @@ const AccountLink = ({ drawer = false, onNavigate, onOpenAuth }) => {
           className={`${mobileNavLinkClass({ isActive: false })} w-full text-start`}
           onClick={() => {
             onNavigate?.();
-            onOpenAuth?.("signUp");
+            openAuth("signUp");
           }}
         >
           <SignUpIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
@@ -231,7 +226,7 @@ const AccountLink = ({ drawer = false, onNavigate, onOpenAuth }) => {
 
   const accountLink = (
     <NavLink
-      to={isAuthenticated ? "/seller/dashboard" : "/seller/login"}
+      to={isAuthenticated ? "/seller/dashboard" : "/"}
       aria-label={t("nav.account")}
       title={t("nav.account")}
       aria-haspopup={isAuthenticated ? undefined : "true"}
@@ -292,7 +287,7 @@ const AccountLink = ({ drawer = false, onNavigate, onOpenAuth }) => {
           role="menuitem"
           onClick={() => {
             setOpen(false);
-            onOpenAuth?.("signIn");
+            openAuth("signIn");
           }}
           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
@@ -304,7 +299,7 @@ const AccountLink = ({ drawer = false, onNavigate, onOpenAuth }) => {
           role="menuitem"
           onClick={() => {
             setOpen(false);
-            onOpenAuth?.("signUp");
+            openAuth("signUp");
           }}
           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
@@ -463,8 +458,6 @@ export const Navbar = () => {
   const { t } = useTranslation("layout");
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  // Centered Sign In / Sign Up window: null | "signIn" | "signUp".
-  const [authMode, setAuthMode] = useState(null);
   const [keyword, setKeyword] = useState("");
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
@@ -592,7 +585,7 @@ export const Navbar = () => {
                 <SearchIcon className="h-[18px] w-[18px]" />
               </button>
 
-              <AccountLink onOpenAuth={setAuthMode} />
+              <AccountLink />
 
               <FavoritesIconLink count={favoritesCount} />
 
@@ -705,7 +698,7 @@ export const Navbar = () => {
               onNavigate={() => setOpen(false)}
             />
 
-            <AccountLink drawer onNavigate={() => setOpen(false)} onOpenAuth={setAuthMode} />
+            <AccountLink drawer onNavigate={() => setOpen(false)} />
           </div>
 
 
@@ -771,15 +764,6 @@ export const Navbar = () => {
           </form>
         </div>
       </div>
-      {authMode && (
-        <Suspense fallback={null}>
-          <AuthModal
-            mode={authMode}
-            onModeChange={setAuthMode}
-            onClose={() => setAuthMode(null)}
-          />
-        </Suspense>
-      )}
     </header>
   );
 };

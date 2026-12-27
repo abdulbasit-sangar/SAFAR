@@ -5,13 +5,15 @@ import { Spinner } from "../../shared/components/Spinner.jsx";
 // RoleRoute is a UX guard only — the real authorization boundary is
 // verifyJWT + requireRole on the backend, which cannot be bypassed by
 // calling the API directly. This guard only keeps the wrong dashboard
-// from rendering and sends the user to the correct login page.
+// from rendering and sends the user to the correct sign-in entry
+// (admin login page, or home + centered modal window for sellers,
+// carrying the intended page in router state for the return).
 //
 // Usage:
 //   <RoleRoute allowedRoles={["superadmin"]} loginPath="/admin/login">
 //     <AdminLayout />
 //   </RoleRoute>
-//   <RoleRoute allowedRoles={["seller"]} loginPath="/seller/login">
+//   <RoleRoute allowedRoles={["seller"]} loginPath="/?auth=signin">
 //     <AdminLayout />
 //   </RoleRoute>
 export const RoleRoute = ({ allowedRoles, loginPath, children }) => {
@@ -49,7 +51,7 @@ export const SuperAdminOnlyRoute = ({ children }) => (
 );
 
 export const SellerOnlyRoute = ({ children }) => (
-  <RoleRoute allowedRoles={["seller"]} loginPath="/seller/login">
+  <RoleRoute allowedRoles={["seller"]} loginPath="/?auth=signin">
     {children}
   </RoleRoute>
 );

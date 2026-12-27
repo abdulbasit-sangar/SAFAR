@@ -1,6 +1,6 @@
 // URL prefix for the logged-in role's protected area:
 //   "/admin"   -> main admin (superadmin), login at /admin/login
-//   "/seller"  -> seller,                login at /seller/login
+//   "/seller"  -> seller,                sign-in via centered modal window
 //
 // Every link / navigate() inside the protected area MUST go through this
 // helper instead of hardcoding "/admin/...". A hardcoded "/admin/..." link

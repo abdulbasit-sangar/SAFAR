@@ -22,7 +22,7 @@ export const GoogleCompletePage = () => {
     startedRef.current = true;
     const code = new URLSearchParams(location.search).get("code");
     if (!code) {
-      navigate("/seller/login?error=google_failed", { replace: true });
+      navigate("/?auth=signin&error=google_failed", { replace: true });
       return;
     }
     exchangeGoogleHandoff(code)
@@ -31,7 +31,7 @@ export const GoogleCompletePage = () => {
         navigate("/seller/dashboard", { replace: true });
       })
       .catch(() => {
-        navigate("/seller/login?error=google_failed", { replace: true });
+        navigate("/?auth=signin&error=google_failed", { replace: true });
       });
   }, [location.search, navigate, syncUser]);
 
