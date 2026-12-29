@@ -11,7 +11,7 @@ const isCancelError = (error) =>
     error.name === "AbortError");
 
 /**
- * useAsyncData — runs `fetcher` whenever `deps` change, tracking
+ * useAsyncData   runs `fetcher` whenever `deps` change, tracking
  * loading/error/data state.
  *
  * Cancellation:
@@ -32,7 +32,7 @@ const isCancelError = (error) =>
  *   mounted flag guards updates after unmount.
  *
  * Note on the shared cache: fetchers behind the `cached()` API helper share
- * one promise between components — aborting is intentionally a no-op for
+ * one promise between components   aborting is intentionally a no-op for
  * them (the signal is ignored), and the id/mounted guards perform safe
  * invalidation instead. Physical cancellation only happens when the
  * fetcher itself forwards the signal to the network layer.

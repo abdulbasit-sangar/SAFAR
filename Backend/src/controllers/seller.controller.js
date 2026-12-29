@@ -1,5 +1,8 @@
 import { asyncHandler, ApiResponse, ApiError } from "../utils/apiHelpers.js";
-import { cookieOptionsFor, refreshCookieNameForRole } from "../utils/tokenUtils.js";
+import {
+  cookieOptionsFor,
+  refreshCookieNameForRole,
+} from "../utils/tokenUtils.js";
 import { isSecureCookieContext } from "../utils/cookieSecurity.js";
 import {
   loginAdminService,
@@ -50,13 +53,19 @@ const SELLER_COOKIE = () => refreshCookieNameForRole("seller");
 const frontendUrl = () =>
   (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
 
-const sendSession = (req, res, status, { admin, accessToken, refreshToken }, message) =>
+const sendSession = (
+  req,
+  res,
+  status,
+  { admin, accessToken, refreshToken },
+  message,
+) =>
   res
     .status(status)
     .cookie(SELLER_COOKIE(), refreshToken, cookieOptionsFor(req))
     .json(new ApiResponse(status, { admin, accessToken }, message));
 
-// POST /api/sellers/register — public. Creates the account and emails
+// POST /api/sellers/register   public. Creates the account and emails
 // a 6-digit code; NO session until the code is confirmed.
 export const registerSeller = asyncHandler(async (req, res) => {
   const result = await registerSellerService(req.body);
@@ -73,29 +82,36 @@ export const registerSeller = asyncHandler(async (req, res) => {
     );
 });
 
-// POST /api/sellers/verify-email — public. Correct code activates the
+// POST /api/sellers/verify-email   public. Correct code activates the
 // account and opens the seller dashboard (session issued here).
 export const verifySellerEmail = asyncHandler(async (req, res) => {
   const session = await verifySellerEmailService(req.body);
   return sendSession(req, res, 200, session, "Email verified successfully");
 });
 
-// POST /api/sellers/resend-email-code — public, generic response.
+// POST /api/sellers/resend-email-code   public, generic response.
 export const resendSellerEmailCode = asyncHandler(async (req, res) => {
   const result = await resendSellerEmailCodeService(req.body);
   return res.status(200).json(new ApiResponse(200, {}, result.message));
 });
 
-// POST /api/sellers/login — sellers (incl. legacy managers) only.
+// POST /api/sellers/login   sellers (incl. legacy managers) only.
 export const loginSeller = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
-  const session = await loginAdminService({ email, password, expectedRole: "seller" });
+  const session = await loginAdminService({
+    email,
+    password,
+    expectedRole: "seller",
+  });
   return sendSession(req, res, 200, session, "Login successful");
 });
 
 export const refreshSellerToken = asyncHandler(async (req, res) => {
   const incoming = req.cookies?.[SELLER_COOKIE()];
-  const { accessToken, refreshToken } = await refreshAccessTokenService(incoming, "seller");
+  const { accessToken, refreshToken } = await refreshAccessTokenService(
+    incoming,
+    "seller",
+  );
   return res
     .status(200)
     .cookie(SELLER_COOKIE(), refreshToken, cookieOptionsFor(req))
@@ -129,12 +145,18 @@ const stateCookieOptionsFor = (req) => ({
   path: "/",
 });
 
-// GET /api/sellers/google/status — the button stays visible either
+// GET /api/sellers/google/status   the button stays visible either
 // way; enabled:false makes clicking it explain instead of redirecting.
 export const googleStatus = asyncHandler(async (req, res) => {
   return res
     .status(200)
-    .json(new ApiResponse(200, { enabled: isGoogleAuthConfigured() }, "Google sign-in status"));
+    .json(
+      new ApiResponse(
+        200,
+        { enabled: isGoogleAuthConfigured() },
+        "Google sign-in status",
+      ),
+    );
 });
 
 // GET /api/sellers/google/start
@@ -142,7 +164,9 @@ export const googleStart = asyncHandler(async (req, res) => {
   if (!isGoogleAuthConfigured()) {
     // The button is always visible; land back on sign-in with a clear
     // message instead of a raw JSON error page.
-    return res.redirect(`${frontendUrl()}/seller/login?error=google_not_configured`);
+    return res.redirect(
+      `${frontendUrl()}/seller/login?error=google_not_configured`,
+    );
   }
   const state = createOAuthState();
   const verifier = createCodeVerifier();
@@ -188,11 +212,13 @@ export const googleCallback = asyncHandler(async (req, res) => {
     );
   } catch (err) {
     console.error(`[google] callback failed: ${err.message}`);
-    return fail(err.code === "ROLE_MISMATCH" ? "google_admin_email" : "google_failed");
+    return fail(
+      err.code === "ROLE_MISMATCH" ? "google_admin_email" : "google_failed",
+    );
   }
 });
 
-// POST /api/sellers/google/exchange — SPA trades the one-time handoff
+// POST /api/sellers/google/exchange   SPA trades the one-time handoff
 // code for the session (access token in body + refresh cookie).
 export const googleExchange = asyncHandler(async (req, res) => {
   const session = await exchangeGoogleHandoffService(req.body?.code, {
@@ -205,22 +231,37 @@ export const googleExchange = asyncHandler(async (req, res) => {
 // ─── Profile / verification / notifications ────────────────────────────
 export const updateSellerProfile = asyncHandler(async (req, res) => {
   const admin = await updateSellerProfileService(req.admin._id, req.body);
-  return res.status(200).json(new ApiResponse(200, { admin }, "Profile updated successfully"));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { admin }, "Profile updated successfully"));
 });
 
 export const submitSellerVerification = asyncHandler(async (req, res) => {
-  const admin = await submitVerificationService(req.admin._id, req.body, req.files || []);
+  const admin = await submitVerificationService(
+    req.admin._id,
+    req.body,
+    req.files || [],
+  );
   return res
     .status(200)
-    .json(new ApiResponse(200, { admin }, "Verification submitted. Admin will review your information."));
+    .json(
+      new ApiResponse(
+        200,
+        { admin },
+        "Verification submitted. Admin will review your information.",
+      ),
+    );
 });
 
-// POST /api/sellers/set-password — Google-only sellers add a password.
+// POST /api/sellers/set-password   Google-only sellers add a password.
 export const setSellerPassword = asyncHandler(async (req, res) => {
   const seller = await Admin.findById(req.admin._id).select("+password");
   if (!seller) throw new ApiError(404, "Seller not found");
   if (seller.password) {
-    throw new ApiError(400, "This account already has a password. Use change password instead.");
+    throw new ApiError(
+      400,
+      "This account already has a password. Use change password instead.",
+    );
   }
   seller.password = req.body.newPassword;
   if (!seller.authProviders?.includes("password")) {
@@ -232,17 +273,30 @@ export const setSellerPassword = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .clearCookie(SELLER_COOKIE(), cookieOptionsFor(req))
-    .json(new ApiResponse(200, {}, "Password set successfully. Please log in again."));
+    .json(
+      new ApiResponse(
+        200,
+        {},
+        "Password set successfully. Please log in again.",
+      ),
+    );
 });
 
 export const getNotifications = asyncHandler(async (req, res) => {
   const result = await listNotificationsService(req.admin._id);
-  return res.status(200).json(new ApiResponse(200, result, "Notifications fetched successfully"));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "Notifications fetched successfully"));
 });
 
 export const markNotificationsRead = asyncHandler(async (req, res) => {
-  const result = await markNotificationsReadService(req.admin._id, req.body?.ids);
-  return res.status(200).json(new ApiResponse(200, result, "Notifications marked as read"));
+  const result = await markNotificationsReadService(
+    req.admin._id,
+    req.body?.ids,
+  );
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "Notifications marked as read"));
 });
 
 // ─── Password recovery (shared OTP flow) ───────────────────────────────
@@ -256,52 +310,87 @@ export const resendSellerOtp = asyncHandler(async (req, res) => {
 });
 export const verifySellerResetOtp = asyncHandler(async (req, res) => {
   const { resetToken } = await verifyResetOtpService(req.body);
-  return res.status(200).json(new ApiResponse(200, { resetToken }, "Verification code confirmed"));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { resetToken }, "Verification code confirmed"));
 });
 export const resetSellerPassword = asyncHandler(async (req, res) => {
   await resetPasswordService(req.body);
   return res
     .status(200)
-    .json(new ApiResponse(200, {}, "Password reset successfully. Please log in with your new password."));
+    .json(
+      new ApiResponse(
+        200,
+        {},
+        "Password reset successfully. Please log in with your new password.",
+      ),
+    );
 });
 
 // ─── Admin: Seller Management (superadmin only, enforced in router) ───
 export const getAllSellers = asyncHandler(async (req, res) => {
   const result = await listSellersService();
-  return res.status(200).json(new ApiResponse(200, result, "Sellers fetched successfully"));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "Sellers fetched successfully"));
 });
 export const getSellerById = asyncHandler(async (req, res) => {
   const seller = await getSellerByIdService(req.params.id);
-  return res.status(200).json(new ApiResponse(200, { seller }, "Seller fetched successfully"));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { seller }, "Seller fetched successfully"));
 });
 const decide = (decision, message) =>
   asyncHandler(async (req, res) => {
     const seller = await decideSellerVerificationService(
-      req.admin, req.params.id, decision, req.body?.reason,
+      req.admin,
+      req.params.id,
+      decision,
+      req.body?.reason,
     );
     return res.status(200).json(new ApiResponse(200, { seller }, message));
   });
 export const approveSeller = decide("approve", "Seller verified successfully");
 export const rejectSeller = decide("reject", "Seller verification rejected");
-export const requestSellerInfo = decide("needs_info", "More information requested from seller");
+export const requestSellerInfo = decide(
+  "needs_info",
+  "More information requested from seller",
+);
 
 export const activateSeller = asyncHandler(async (req, res) => {
-  const seller = await setSellerActiveStatusService(req.admin, req.params.id, true);
-  return res.status(200).json(new ApiResponse(200, { seller }, "Seller activated successfully"));
+  const seller = await setSellerActiveStatusService(
+    req.admin,
+    req.params.id,
+    true,
+  );
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { seller }, "Seller activated successfully"));
 });
 export const deactivateSeller = asyncHandler(async (req, res) => {
-  const seller = await setSellerActiveStatusService(req.admin, req.params.id, false);
-  return res.status(200).json(new ApiResponse(200, { seller }, "Seller deactivated successfully"));
+  const seller = await setSellerActiveStatusService(
+    req.admin,
+    req.params.id,
+    false,
+  );
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { seller }, "Seller deactivated successfully"));
 });
 export const deleteSeller = asyncHandler(async (req, res) => {
   await deleteSellerService(req.admin, req.params.id);
-  return res.status(200).json(new ApiResponse(200, null, "Seller deleted successfully"));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, null, "Seller deleted successfully"));
 });
 
-// GET /api/sellers/:id/documents/:documentId — superadmin-only private
+// GET /api/sellers/:id/documents/:documentId   superadmin-only private
 // document download. Never a public URL.
 export const downloadSellerDocument = asyncHandler(async (req, res) => {
-  const doc = await getSellerDocumentService(req.params.id, req.params.documentId);
+  const doc = await getSellerDocumentService(
+    req.params.id,
+    req.params.documentId,
+  );
   const safeName = String(doc.originalName).replace(/[^\w.\- ]+/g, "_");
   res.setHeader("Content-Type", doc.mimeType);
   res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
@@ -311,5 +400,7 @@ export const downloadSellerDocument = asyncHandler(async (req, res) => {
 
 export const getActivityLog = asyncHandler(async (req, res) => {
   const result = await listActivityLogService();
-  return res.status(200).json(new ApiResponse(200, result, "Activity log fetched successfully"));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "Activity log fetched successfully"));
 });

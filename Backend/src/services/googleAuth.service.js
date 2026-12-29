@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { ApiError } from "../utils/apiHelpers.js";
 
-// Real Google OAuth 2.0 — server-side authorization-code flow.
+// Real Google OAuth 2.0   server-side authorization-code flow.
 // 1. GET /api/sellers/google/start  -> 302 to accounts.google.com with a
 //    random `state` (also stored hashed in an httpOnly cookie).
 // 2. Google redirects back to GET /api/sellers/google/callback?code&state.
@@ -12,7 +12,7 @@ import { ApiError } from "../utils/apiHelpers.js";
 //
 // Required env: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
 // GOOGLE_REDIRECT_URI (exact callback URL registered in Google Cloud).
-// Without them — or with malformed values — the feature reports itself
+// Without them   or with malformed values   the feature reports itself
 // disabled; the button stays visible and explains on click.
 //
 // Session handoff: the callback does NOT rely on the refresh cookie
@@ -51,7 +51,9 @@ const isValidRedirectUri = (value) => {
   if (url.protocol !== "https:" && !(isLocalhost && url.protocol === "http:")) {
     return false;
   }
-  return url.pathname === "/api/sellers/google/callback" && !url.search && !url.hash;
+  return (
+    url.pathname === "/api/sellers/google/callback" && !url.search && !url.hash
+  );
 };
 
 export const googleConfigStatus = () => {
@@ -65,8 +67,13 @@ export const googleConfigStatus = () => {
     invalid.push("GOOGLE_CLIENT_SECRET");
   }
   if (!redirectUri) missing.push("GOOGLE_REDIRECT_URI");
-  else if (!isValidRedirectUri(redirectUri)) invalid.push("GOOGLE_REDIRECT_URI");
-  return { enabled: missing.length === 0 && invalid.length === 0, missing, invalid };
+  else if (!isValidRedirectUri(redirectUri))
+    invalid.push("GOOGLE_REDIRECT_URI");
+  return {
+    enabled: missing.length === 0 && invalid.length === 0,
+    missing,
+    invalid,
+  };
 };
 
 export const isGoogleAuthConfigured = () => googleConfigStatus().enabled;
@@ -108,7 +115,11 @@ export const oauthStateMatches = (state, cookieHash) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
-export const exchangeGoogleCode = async (code, codeVerifier, fetchImpl = fetch) => {
+export const exchangeGoogleCode = async (
+  code,
+  codeVerifier,
+  fetchImpl = fetch,
+) => {
   const { clientId, clientSecret, redirectUri } = googleConfig();
   const response = await fetchImpl(GOOGLE_TOKEN_URL, {
     method: "POST",

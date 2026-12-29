@@ -51,7 +51,7 @@ export const UPLOAD_TIMEOUT_MS = 120000;
 // depend on the Admin CSRF handshake. Everything else keeps CSRF.
 // Guest USA-auction requests are anonymous the same way: POST
 // /auctions/:id/requests is CSRF-exempt on the backend, so it skips the
-// handshake too — every other /auctions/* call keeps it.
+// handshake too   every other /auctions/* call keeps it.
 const isAnonymousFavoritesRequest = (config) =>
   /^\/favorites(\/|$)/.test(config.url || "") ||
   /^\/auctions\/[^/]+\/requests\/?$/.test(config.url || "");
@@ -122,7 +122,7 @@ const createSessionClient = ({ role, refreshPath, logoutEvent }) => {
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
-    // Sent on every request (harmless where unused) — required by the
+    // Sent on every request (harmless where unused)   required by the
     // Favorites endpoints to scope favorites per anonymous device. See
     // shared/utils/deviceId.js.
     config.headers["X-Device-Id"] = getDeviceId();
@@ -237,7 +237,7 @@ export const sellerSession = createSessionClient({
   logoutEvent: "auth:logout:seller",
 });
 
-// Legacy alias — managers are sellers now.
+// Legacy alias   managers are sellers now.
 export const managerSession = sellerSession;
 
 // ─── Area-aware client selection ─────────────────────────────────────────────
@@ -256,7 +256,10 @@ export const getActiveApiClient = () =>
 // keep calling apiClient.get/post/put/patch/delete unchanged. Each call is
 // delegated to the current area's session client at call time, so no call
 // site needs to know which session is active.
-const delegate = (method) => (...args) => getActiveApiClient()[method](...args);
+const delegate =
+  (method) =>
+  (...args) =>
+    getActiveApiClient()[method](...args);
 export const apiClient = {
   get: delegate("get"),
   post: delegate("post"),

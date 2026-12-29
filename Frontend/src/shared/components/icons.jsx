@@ -1,8 +1,8 @@
 /**
- * icons.jsx — thin Lucide React wrappers.
+ * icons.jsx   thin Lucide React wrappers.
  *
  * Every icon in the app is now a Lucide icon (installed as a real
- * dependency — see package.json). This file exists only so ~30 call sites
+ * dependency   see package.json). This file exists only so ~30 call sites
  * across the app didn't need to change their imports one by one: each
  * export below is the same name components already used, now backed by
  * lucide-react instead of hand-drawn SVGs. A shared `strokeWidth` applies one
@@ -10,10 +10,10 @@
  * stroke width") while still letting any call site override it via props.
  *
  * Two deliberate exceptions, each with no reasonable Lucide equivalent:
- *   - EngineIcon — Lucide has no engine glyph; a generic substitute
+ *   - EngineIcon   Lucide has no engine glyph; a generic substitute
  *     (e.g. a gear or a battery icon) would be a "random icon" standing in
  *     for something specific, so it stays as the original small bespoke SVG.
- *   - FacebookIcon / InstagramIcon — Lucide is an outline icon set and
+ *   - FacebookIcon / InstagramIcon   Lucide is an outline icon set and
  *     intentionally does not include brand logos (same reason it has no
  *     official WhatsApp mark, which the spec explicitly calls out and
  *     asks for the closest appropriate substitute instead). A brand
@@ -21,20 +21,20 @@
  *     accurate brand-mark SVGs rather than a generic Lucide stand-in.
  *
  * Every icon below carries a professional default color from the SAFAR icon
- * color system — one paste applies it everywhere (navbar, cards, car
+ * color system   one paste applies it everywhere (navbar, cards, car
  * details, admin dashboard) with no call-site changes. If a call site passes
  * its own `text-*` color class, that always wins (e.g. the favorite heart's
  * `text-danger` / `text-icon` states).
  *
- * Color roles (all theme-adaptive — see the `.text-icon*` utilities in
+ * Color roles (all theme-adaptive   see the `.text-icon*` utilities in
  * shared/styles/index.css; each flips to a readable counterpart in dark
  * mode so icons stay clearly visible in both themes):
- *   text-icon           — default: charcoal #2D2926
- *   text-icon-secondary — secondary: muted gray-brown #8A8178
- *   text-icon-accent    — active / selected / important: brand blue #2563EB
- *   text-icon-success   — success states: green
- *   text-icon-danger    — errors / destructive actions: red
- * Brand marks (Facebook, Instagram) keep their brand colors — a logo's
+ *   text-icon             default: charcoal #2D2926
+ *   text-icon-secondary   secondary: muted gray-brown #8A8178
+ *   text-icon-accent      active / selected / important: brand blue #2563EB
+ *   text-icon-success     success states: green
+ *   text-icon-danger      errors / destructive actions: red
+ * Brand marks (Facebook, Instagram) keep their brand colors   a logo's
  * recognizability IS its function.
  */
 import clsx from "clsx";
@@ -140,10 +140,18 @@ export const CarSilhouetteIcon = colored(Car, "text-icon");
 const mirrorInRtl = (className) => clsx("rtl:-scale-x-100", className);
 
 export const ChevronLeftIcon = ({ className = "", ...props }) => (
-  <ChevronLeft {...iconProps} {...props} className={mirrorInRtl(withColor(className, "text-icon"))} />
+  <ChevronLeft
+    {...iconProps}
+    {...props}
+    className={mirrorInRtl(withColor(className, "text-icon"))}
+  />
 );
 export const ChevronRightIcon = ({ className = "", ...props }) => (
-  <ChevronRight {...iconProps} {...props} className={mirrorInRtl(withColor(className, "text-icon"))} />
+  <ChevronRight
+    {...iconProps}
+    {...props}
+    className={mirrorInRtl(withColor(className, "text-icon"))}
+  />
 );
 export const ChevronDownIcon = colored(ChevronDown, "text-icon");
 export const GaugeIcon = colored(Gauge, "text-icon");
@@ -152,7 +160,11 @@ export const SearchIcon = colored(Search, "text-icon");
 export const CloseIcon = colored(X, "text-icon");
 export const MenuIcon = colored(Menu, "text-icon");
 export const ArrowRightIcon = ({ className = "", ...props }) => (
-  <ArrowRight {...iconProps} {...props} className={mirrorInRtl(withColor(className, "text-icon"))} />
+  <ArrowRight
+    {...iconProps}
+    {...props}
+    className={mirrorInRtl(withColor(className, "text-icon"))}
+  />
 );
 export const LanguagesIcon = colored(Languages, "text-icon");
 export const LayersIcon = colored(Layers, "text-icon");
@@ -164,7 +176,7 @@ export const AnchorIcon = colored(Anchor, "text-icon"); // Dubai → Herat
 export const WarehouseIcon = colored(Warehouse, "text-icon"); // Dubai Cars
 export const LayoutGridIcon = colored(LayoutGrid, "text-icon"); // All cars
 export const HomeIcon = colored(Home, "text-icon"); // Home
-// Interim aliases — kept in case a call site still uses them:
+// Interim aliases   kept in case a call site still uses them:
 export const ShipIcon = colored(Ship, "text-icon");
 export const BuildingIcon = colored(Building2, "text-icon");
 export const CalendarIcon = colored(Calendar, "text-icon");
@@ -177,12 +189,18 @@ export const DashboardIcon = colored(LayoutDashboard, "text-icon");
 export const UsersIcon = colored(Users, "text-icon");
 export const UserIcon = colored(User, "text-icon");
 export const SignInIcon = colored(LogIn, "text-icon-accent"); // account dropdown
-export const PriceLowToHighIcon = colored(ArrowUpNarrowWide, "text-icon-accent"); // sort: price low to high
-export const PriceHighToLowIcon = colored(ArrowDownWideNarrow, "text-icon-accent"); // sort: price high to low
+export const PriceLowToHighIcon = colored(
+  ArrowUpNarrowWide,
+  "text-icon-accent",
+); // sort: price low to high
+export const PriceHighToLowIcon = colored(
+  ArrowDownWideNarrow,
+  "text-icon-accent",
+); // sort: price high to low
 export const MileageLowToHighIcon = colored(Gauge, "text-icon-accent"); // sort: mileage low to high
 export const SignUpIcon = colored(UserPlus, "text-icon-accent"); // account dropdown
 export const SlidersIcon = colored(SlidersHorizontal, "text-icon-secondary");
-// transmission spec icon — closest Lucide equivalent to a mechanical gear
+// transmission spec icon   closest Lucide equivalent to a mechanical gear
 export const GearIcon = colored(Cog, "text-icon");
 export const PhoneIcon = colored(Phone, "text-icon");
 export const SquareIcon = colored(Square, "text-icon-secondary");
@@ -216,13 +234,13 @@ export const HashIcon = colored(Hash, "text-icon-secondary"); // VIN
 export const SunIcon = colored(Sun, "text-icon-accent");
 export const MoonIcon = colored(Moon, "text-icon-accent");
 
-// WhatsApp — no official brand icon in Lucide (an outline icon set); the
+// WhatsApp   no official brand icon in Lucide (an outline icon set); the
 // closest appropriate substitute is a chat-bubble icon, per the spec's own
 // guidance for this exact case.
 export const WhatsappIcon = colored(MessageCircle, "text-icon-success");
 
 // Heart keeps its `filled` prop API (used by FavoriteButton/SoldRibbon
-// call sites) — Lucide's Heart accepts `fill` directly, so this just
+// call sites)   Lucide's Heart accepts `fill` directly, so this just
 // translates one prop name to the other.
 export const HeartIcon = ({ className = "", filled = false, ...props }) => (
   <Heart
@@ -237,7 +255,12 @@ export const HeartIcon = ({ className = "", filled = false, ...props }) => (
 // ── Bespoke exceptions (see file header) ───────────────────────────────────────
 
 export const EngineIcon = ({ className = "" }) => (
-  <svg viewBox="0 0 20 20" fill="none" className={withColor(className, "text-icon")} aria-hidden="true">
+  <svg
+    viewBox="0 0 20 20"
+    fill="none"
+    className={withColor(className, "text-icon")}
+    aria-hidden="true"
+  >
     <rect
       x="3"
       y="8"
@@ -275,7 +298,12 @@ export const FacebookIcon = ({ className = "" }) => (
 );
 
 export const InstagramIcon = ({ className = "" }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={withColor(className, "text-pink-600")} aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={withColor(className, "text-pink-600")}
+    aria-hidden="true"
+  >
     <rect
       x="2.5"
       y="2.5"

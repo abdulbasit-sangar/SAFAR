@@ -7,14 +7,15 @@
 // receive it. The send is claimed atomically on the user record
 // (welcomeEmailSentAt) before sending, so retries, races and repeated
 // calls can never produce a duplicate. Any failure is logged and
-// swallowed — welcome email must never interrupt account creation
+// swallowed   welcome email must never interrupt account creation
 // or login.
 import Admin from "../models/admin.model.js";
 import { isEmailConfigured, sendWelcomeEmail } from "./email.service.js";
 
 export const sendWelcomeEmailOnce = async (seller, deps = {}) => {
   try {
-    if (!seller?._id || !seller?.email) return { sent: false, reason: "no-seller" };
+    if (!seller?._id || !seller?.email)
+      return { sent: false, reason: "no-seller" };
     const configured = deps.isEmailConfigured
       ? deps.isEmailConfigured()
       : isEmailConfigured();

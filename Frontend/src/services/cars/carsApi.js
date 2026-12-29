@@ -31,21 +31,21 @@ export const fetchAdminCars = async (params = {}) => {
   });
 };
 
-// GET /api/cars/admin/:id — one listing incl. hidden, for the Edit Vehicle
+// GET /api/cars/admin/:id   one listing incl. hidden, for the Edit Vehicle
 // form. Deliberately not cached: the form must show the current saved values.
 export const fetchAdminCarById = async (id) => {
   const { data } = await apiClient.get(`/cars/admin/${id}`);
   return data.data.car;
 };
 
-// PATCH /api/cars/:id — protected. Sends only the changed fields.
+// PATCH /api/cars/:id   protected. Sends only the changed fields.
 export const updateCar = async (id, changes) => {
   const { data } = await apiClient.patch(`/cars/${id}`, changes);
   invalidateCache(); // listing lists, search and filters may all show it
   return data.data.car;
 };
 
-// GET /api/cars/search?keyword= — short TTL since a person may edit a
+// GET /api/cars/search?keyword=   short TTL since a person may edit a
 // listing seconds after searching for it; still worth deduping bursts.
 export const searchCars = async (params = {}) => {
   return cached(
@@ -70,9 +70,9 @@ export const filterCars = async (params = {}) => {
   );
 };
 
-// GET /api/cars/options — centralized dropdown options (brands, provinces,
+// GET /api/cars/options   centralized dropdown options (brands, provinces,
 // years, engineCC, fuelTypes, bodyTypes, transmissions, conditions).
-// Single source of truth is backend/constants/car.constants.js — components
+// Single source of truth is backend/constants/car.constants.js   components
 // must not hardcode their own copies of these lists. Cached longer than the
 // catalog data below since these change rarely (only when the constants
 // file itself is edited on the backend).
@@ -95,7 +95,7 @@ export const fetchSimilarCars = async (id) => {
   });
 };
 
-// GET /api/cars/:id — MUST be called after the named routes above;
+// GET /api/cars/:id   MUST be called after the named routes above;
 // keep this last in the file as a reminder of backend route ordering.
 export const fetchCarById = async (id) => {
   return cached(cacheKey("car", { id }), async () => {
@@ -104,7 +104,7 @@ export const fetchCarById = async (id) => {
   });
 };
 
-// GET /api/cars/admin/expense-config — editable starting-point defaults
+// GET /api/cars/admin/expense-config   editable starting-point defaults
 // for USA Auction Cars estimated expenses, plus the buyer-fee rule.
 // Deliberately NOT cached: an admin can change the config at any time,
 // and the create form must pick up the current values.
@@ -113,7 +113,7 @@ export const fetchExpenseConfig = async () => {
   return data.data; // { defaults, buyerFeeRule }
 };
 
-// POST /api/cars — protected, multipart/form-data (images field name: "images")
+// POST /api/cars   protected, multipart/form-data (images field name: "images")
 export const createCar = async (
   carFields,
   imageFiles = [],
@@ -122,7 +122,7 @@ export const createCar = async (
   const formData = new FormData();
   Object.entries(carFields).forEach(([key, value]) => {
     if (key === "features") {
-      // Sent as a JSON string — multer/multipart can't carry a real array
+      // Sent as a JSON string   multer/multipart can't carry a real array
       // in a text field. Backend parses it back into an array before
       // validation (see parseFeaturesField in car.validator.js).
       formData.append("features", JSON.stringify(value || []));
@@ -200,35 +200,35 @@ export const waitForCreationStatus = async (creationRequestId) => {
   throw error;
 };
 
-// PATCH /api/cars/feature/:id — protected
+// PATCH /api/cars/feature/:id   protected
 export const toggleFeatureCar = async (id) => {
   const { data } = await apiClient.patch(`/cars/feature/${id}`);
   invalidateCache();
   return data.data.car;
 };
 
-// PATCH /api/cars/hide/:id — protected
+// PATCH /api/cars/hide/:id   protected
 export const toggleHideCar = async (id) => {
   const { data } = await apiClient.patch(`/cars/hide/${id}`);
   invalidateCache();
   return data.data.car;
 };
 
-// PATCH /api/cars/sold/:id — protected (Sold Vehicle Indicator)
+// PATCH /api/cars/sold/:id   protected (Sold Vehicle Indicator)
 export const toggleSoldCar = async (id) => {
   const { data } = await apiClient.patch(`/cars/sold/${id}`);
   invalidateCache();
   return data.data.car;
 };
 
-// PATCH /api/cars/features/:id — protected, JSON body { features: [...] }
+// PATCH /api/cars/features/:id   protected, JSON body { features: [...] }
 export const updateCarFeatures = async (id, features) => {
   const { data } = await apiClient.patch(`/cars/features/${id}`, { features });
   invalidateCache();
   return data.data.car;
 };
 
-// PATCH /api/cars/images/:id — protected, multipart/form-data — add images
+// PATCH /api/cars/images/:id   protected, multipart/form-data   add images
 export const addCarImages = async (id, imageFiles = []) => {
   const formData = new FormData();
   imageFiles.forEach((file) => formData.append("images", file));
@@ -241,7 +241,7 @@ export const addCarImages = async (id, imageFiles = []) => {
   return data.data.car;
 };
 
-// PUT /api/cars/images/:id — protected, multipart/form-data — replaces the
+// PUT /api/cars/images/:id   protected, multipart/form-data   replaces the
 // complete image set and cleans the previous set on the backend.
 export const replaceCarImages = async (id, imageFiles = []) => {
   const formData = new FormData();
@@ -255,9 +255,9 @@ export const replaceCarImages = async (id, imageFiles = []) => {
   return data.data.car;
 };
 
-// DELETE /api/cars/images/:id — protected — removes a single image by
+// DELETE /api/cars/images/:id   protected   removes a single image by
 // public_id, both from ImageKit and the car document (see
-// removeCarImageService on the backend — never leaves an orphaned upload).
+// removeCarImageService on the backend   never leaves an orphaned upload).
 export const removeCarImage = async (id, publicId) => {
   const { data } = await apiClient.delete(`/cars/images/${id}`, {
     data: { public_id: publicId },
@@ -266,7 +266,7 @@ export const removeCarImage = async (id, publicId) => {
   return data.data.car;
 };
 
-// PATCH /api/cars/images/:id/reorder — protected, JSON body { order: [publicIds] }
+// PATCH /api/cars/images/:id/reorder   protected, JSON body { order: [publicIds] }
 export const reorderCarImages = async (id, order) => {
   const { data } = await apiClient.patch(`/cars/images/${id}/reorder`, {
     order,
@@ -275,7 +275,7 @@ export const reorderCarImages = async (id, order) => {
   return data.data.car;
 };
 
-// DELETE /api/cars/:id — protected
+// DELETE /api/cars/:id   protected
 export const deleteCar = async (id) => {
   const { data } = await apiClient.delete(`/cars/${id}`);
   invalidateCache();
@@ -292,9 +292,12 @@ export const SORT_OPTIONS = [
   { value: "mileage_low", label: "Mileage: low to high" },
 ];
 
-// PATCH /api/cars/review/:id — superadmin approves/rejects a seller
+// PATCH /api/cars/review/:id   superadmin approves/rejects a seller
 // listing before it is published (reason required on reject).
 export const reviewCar = async (id, decision, reason = "") => {
-  const { data } = await apiClient.patch(`/cars/review/${id}`, { decision, reason });
+  const { data } = await apiClient.patch(`/cars/review/${id}`, {
+    decision,
+    reason,
+  });
   return data.data.car;
 };

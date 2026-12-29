@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// ExpenseConfig service — the effective defaults for USA Auction Cars
+// ExpenseConfig service   the effective defaults for USA Auction Cars
 // estimated expenses.
 //
 // Precedence: DB config (key "default") merged over the code defaults in
@@ -44,8 +44,12 @@ const mergeBuyerFeeRule = (stored = {}) => {
     percentage: Number.isFinite(percentage)
       ? percentage
       : BUYER_FEE_RULE.percentage,
-    minAmount: Number.isFinite(minAmount) ? minAmount : BUYER_FEE_RULE.minAmount,
-    maxAmount: Number.isFinite(maxAmount) ? maxAmount : BUYER_FEE_RULE.maxAmount,
+    minAmount: Number.isFinite(minAmount)
+      ? minAmount
+      : BUYER_FEE_RULE.minAmount,
+    maxAmount: Number.isFinite(maxAmount)
+      ? maxAmount
+      : BUYER_FEE_RULE.maxAmount,
   };
 };
 
@@ -57,7 +61,7 @@ export const getEffectiveExpenseDefaults = async () => {
   };
 };
 
-// Upsert the single "default" config document. Accepts partial groups —
+// Upsert the single "default" config document. Accepts partial groups
 // only the fields actually sent are stored, so an update can never wipe a
 // field the admin did not touch. Unknown expense fields are dropped by
 // normalizeExpenses before storage.
@@ -74,7 +78,7 @@ export const upsertExpenseConfig = async (payload = {}) => {
   if (defaults && typeof defaults === "object") {
     // Partial-safe: only the fields actually sent are written (dot-notation
     // $set), so an update can never wipe a field the admin did not touch.
-    // Unknown fields are dropped — only EXPENSE_GROUPS fields survive.
+    // Unknown fields are dropped   only EXPENSE_GROUPS fields survive.
     for (const [group, fields] of Object.entries(EXPENSE_GROUPS)) {
       const groupPayload =
         defaults[group] && typeof defaults[group] === "object"

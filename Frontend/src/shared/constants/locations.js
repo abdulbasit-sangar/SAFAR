@@ -1,9 +1,9 @@
 /**
- * locations.js — the special `province`/Location values that back the
+ * locations.js   the special `province`/Location values that back the
  * "Dubai Cars" and "On The Way" catalog categories.
  *
  * These strings MUST match Backend/src/constants/car.constants.js exactly
- * (LOCATION_DUBAI / LOCATION_ON_THE_WAY) — they're what gets sent as the
+ * (LOCATION_DUBAI / LOCATION_ON_THE_WAY)   they're what gets sent as the
  * `province` filter value and what gets saved as a listing's `province` on
  * Create Listing. Defined once here so
  * the Navbar, Footer, Home page, and Admin Dashboard never drift out of

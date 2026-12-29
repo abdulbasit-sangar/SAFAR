@@ -1,11 +1,11 @@
 // New service: sends transactional emails via SMTP (nodemailer).
-// No email service existed in the project before this — kept minimal and
+// No email service existed in the project before this   kept minimal and
 // scoped to what the password-reset flow needs.
 import nodemailer from "nodemailer";
 
 let transporter = null;
 
-// Lazily created so a missing SMTP config doesn't crash the app at boot —
+// Lazily created so a missing SMTP config doesn't crash the app at boot
 // it only surfaces when an email actually needs to be sent.
 const getTransporter = () => {
   if (transporter) return transporter;
@@ -30,7 +30,7 @@ const getTransporter = () => {
 export const sendPasswordResetOtpEmail = async ({ to, otp }) => {
   const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
 
-  const subject = "Salar Motors — Password Reset Verification";
+  const subject = "Salar Motors   Password Reset Verification";
 
   const text = `SALAR MOTORS
 Password Reset Verification
@@ -64,17 +64,19 @@ If you did not request a password reset, you can safely ignore this email.`;
 };
 
 export const isEmailConfigured = () =>
-  Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+  Boolean(
+    process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS,
+  );
 
 /**
  * Sends the seller registration email-verification code (6 digits,
- * 10 minutes). Reuses the same transporter/config as password reset —
+ * 10 minutes). Reuses the same transporter/config as password reset
  * no second email provider or transporter introduced.
  */
 export const sendSellerEmailVerificationOtpEmail = async ({ to, otp }) => {
   const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
 
-  const subject = "Safar — Verify Your Seller Account Email";
+  const subject = "Safar   Verify Your Seller Account Email";
 
   const text = `SAFAR
 Seller Account Email Verification
@@ -122,9 +124,17 @@ export const sendNotificationEmail = async ({ to, subject, message }) => {
   const frontendUrl = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
   const text = `SAFAR\n\n${message}\n\n${frontendUrl ? `Open SAFAR: ${frontendUrl}/seller/dashboard\n` : ""}`;
   const escapeHtml = (v) =>
-    String(v).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    })[c]);
+    String(v).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1a1a1a;">
       <p style="letter-spacing: 2px; font-size: 12px; text-transform: uppercase; color: #2563eb; margin-bottom: 4px;">Safar</p>
@@ -135,16 +145,24 @@ export const sendNotificationEmail = async ({ to, subject, message }) => {
   await getTransporter().sendMail({
     from: fromAddress,
     to,
-    subject: `Safar — ${subject}`,
+    subject: `Safar   ${subject}`,
     text,
     html,
   });
 };
 
 const escapeEmailHtml = (v) =>
-  String(v ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[c]);
+  String(v ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[c],
+  );
 
 /**
  * One-time welcome email for a brand-new SAFAR account. Sent by
@@ -154,11 +172,16 @@ const escapeEmailHtml = (v) =>
  */
 export const sendWelcomeEmail = async ({ to, name }) => {
   const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
-  const frontendUrl = (process.env.FRONTEND_URL || "https://safar-baed.onrender.com").replace(/\/$/, "");
-  const firstName = String(name || "").trim().split(/\s+/)[0] || "there";
-  const subject = "Welcome to SAFAR — your account is ready";
+  const frontendUrl = (
+    process.env.FRONTEND_URL || "https://safar-baed.onrender.com"
+  ).replace(/\/$/, "");
+  const firstName =
+    String(name || "")
+      .trim()
+      .split(/\s+/)[0] || "there";
+  const subject = "Welcome to SAFAR   your account is ready";
 
-  const text = `SAFAR\n\nWelcome to SAFAR, ${firstName}!\n\nYour account has been created successfully.\n\nSAFAR is an online marketplace for discovering and buying newly imported vehicles, available cars, and upcoming arrivals — all in one place.\n\nExplore SAFAR: ${frontendUrl}\n\nThank you for joining SAFAR. We are glad to have you with us.\n\n— The SAFAR Team`;
+  const text = `SAFAR\n\nWelcome to SAFAR, ${firstName}!\n\nYour account has been created successfully.\n\nSAFAR is an online marketplace for discovering and buying newly imported vehicles, available cars, and upcoming arrivals   all in one place.\n\nExplore SAFAR: ${frontendUrl}\n\nThank you for joining SAFAR. We are glad to have you with us.\n\n  The SAFAR Team`;
 
   const html = `
   <div style="margin:0;padding:24px 12px;background:#eff6ff;font-family:Arial,Helvetica,sans-serif;">
@@ -172,13 +195,13 @@ export const sendWelcomeEmail = async ({ to, name }) => {
         <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#334155;">
           SAFAR is an online marketplace for discovering and buying
           <strong>newly imported vehicles</strong>, <strong>available cars</strong>,
-          and <strong>upcoming arrivals</strong> — all in one place.
+          and <strong>upcoming arrivals</strong>   all in one place.
         </p>
         <p style="margin:0 0 28px;">
           <a href="${frontendUrl}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 32px;border-radius:10px;">Explore SAFAR</a>
         </p>
         <p style="margin:0;font-size:14px;line-height:1.6;color:#64748b;">Thank you for joining SAFAR. We are glad to have you with us.</p>
-        <p style="margin:16px 0 0;font-size:14px;color:#64748b;">— The SAFAR Team</p>
+        <p style="margin:16px 0 0;font-size:14px;color:#64748b;">  The SAFAR Team</p>
       </div>
       <div style="background:#1d4ed8;padding:14px 32px;text-align:center;">
         <span style="color:#ffffff;font-size:12px;letter-spacing:2px;text-transform:uppercase;">SAFAR &middot; Imported Vehicles Marketplace</span>
@@ -186,5 +209,11 @@ export const sendWelcomeEmail = async ({ to, name }) => {
     </div>
   </div>`;
 
-  await getTransporter().sendMail({ from: fromAddress, to, subject, text, html });
+  await getTransporter().sendMail({
+    from: fromAddress,
+    to,
+    subject,
+    text,
+    html,
+  });
 };

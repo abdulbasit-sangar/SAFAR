@@ -10,7 +10,10 @@ export const formatRegistrationNumber = (seq) =>
 // canonical "SAF-000001". Returns null for anything else.
 export const normalizeRegistrationNumber = (value) => {
   if (typeof value !== "string" && typeof value !== "number") return null;
-  const match = String(value).trim().toUpperCase().match(/^(?:SAF-?)?(\d{1,9})$/);
+  const match = String(value)
+    .trim()
+    .toUpperCase()
+    .match(/^(?:SAF-?)?(\d{1,9})$/);
   if (!match) return null;
   const seq = Number(match[1]);
   if (!Number.isSafeInteger(seq) || seq < 1) return null;
@@ -20,7 +23,7 @@ export const normalizeRegistrationNumber = (value) => {
 // Atomically claim the next sequence value. findOneAndUpdate with $inc is
 // a single atomic operation in MongoDB, so two admins creating listings
 // at the same moment can never receive the same number. A number claimed
-// by a create that later fails is simply skipped — gaps are fine,
+// by a create that later fails is simply skipped   gaps are fine,
 // duplicates and reuse are not.
 export const nextRegistrationNumber = async () => {
   const counter = await Counter.findOneAndUpdate(

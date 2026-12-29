@@ -108,7 +108,7 @@ export default function CreateListingPage() {
 
   // Whether the admin has typed a price by hand (create mode only). Kept
   // in sessionStorage under a per-user key like the draft, so a restored
-  // draft keeps it — an auto-filled price must never come back after the
+  // draft keeps it   an auto-filled price must never come back after the
   // admin deliberately changed it.
   const priceTouchedKey = userKey
     ? `safar:create-listing-price-touched:${userKey}`
@@ -126,7 +126,7 @@ export default function CreateListingPage() {
     try {
       setPriceTouched(sessionStorage.getItem(priceTouchedKey) === "1");
     } catch {
-      // Storage unavailable — the form still works in memory.
+      // Storage unavailable   the form still works in memory.
     }
   }, [priceTouchedKey]);
   useEffect(() => {
@@ -135,13 +135,13 @@ export default function CreateListingPage() {
       if (priceTouched) sessionStorage.setItem(priceTouchedKey, "1");
       else sessionStorage.removeItem(priceTouchedKey);
     } catch {
-      // Storage unavailable — the form still works in memory.
+      // Storage unavailable   the form still works in memory.
     }
   }, [priceTouched, priceTouchedKey]);
 
   // USA Auction Cars: fetch the editable expense defaults once, the first
   // time the location becomes USA. Only fields still at 0/empty are
-  // filled — anything the admin already typed is never overwritten — and
+  // filled   anything the admin already typed is never overwritten   and
   // the buyer fee is derived from the current winning bid only while the
   // fee itself is still 0. A failed fetch leaves zeros; the form still
   // works.
@@ -195,7 +195,7 @@ export default function CreateListingPage() {
     if (form.province !== LOCATION_USA_AUCTION || priceTouched) return;
     const total = computeExpenseTotals(form.expenses ?? {}).totalEstimatedCost;
     // No early return on a zero total: the price input is hidden for USA
-    // cars, so the price must mirror the total even when it is 0 —
+    // cars, so the price must mirror the total even when it is 0
     // otherwise a zero-total USA car could never be created (an empty
     // price fails validation and is never sent).
     const totalString = String(total);
@@ -230,7 +230,10 @@ export default function CreateListingPage() {
     if (!publishStatus.canPublish) {
       // Also covers keyboard submission, which a disabled button alone
       // would not explain.
-      setFormError([publishText.requirementMessage, publishText.missingMessage]);
+      setFormError([
+        publishText.requirementMessage,
+        publishText.missingMessage,
+      ]);
       toast.error(publishText.requirementMessage);
       return;
     }
@@ -272,7 +275,7 @@ export default function CreateListingPage() {
       }
       // Rotate the idempotency key so a *changed* resubmission isn't judged
       // against this failed attempt's request hash (see listingCreation
-      // .service.js beginListingCreation — same key + different data = 409).
+      // .service.js beginListingCreation   same key + different data = 409).
       creationRequestId.current = crypto.randomUUID();
 
       const parsed = parseApiError(err);
@@ -322,9 +325,7 @@ export default function CreateListingPage() {
             role="alert"
             className="bg-danger/8 border border-danger/25 rounded-xl px-4 py-3 flex items-center justify-between gap-3"
           >
-            <p className="text-danger text-sm">
-              {t("create.optionsError")}
-            </p>
+            <p className="text-danger text-sm">{t("create.optionsError")}</p>
             <button
               type="button"
               onClick={refetchOptions}
@@ -376,11 +377,7 @@ export default function CreateListingPage() {
             {t("create.publish")}
           </Button>
 
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handleCancel}
-          >
+          <Button type="button" variant="ghost" onClick={handleCancel}>
             {t("create.cancel")}
           </Button>
         </div>

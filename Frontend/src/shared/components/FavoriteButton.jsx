@@ -7,13 +7,13 @@ import { useToast } from "../../store/ui/ToastContext.jsx";
 import { parseApiError } from "../../services/api/client.js";
 
 /**
- * FavoriteButton — heart toggle used on vehicle cards and the details page.
+ * FavoriteButton   heart toggle used on vehicle cards and the details page.
  * Stops click propagation/navigation so it's safe to place inside a <Link>
  * card (see CarCard.jsx) without triggering navigation to the details page.
  *
  * Heart tone: on the cards the button sits on a frosted-white circle
  * (bg-white/75) in BOTH themes, so a theme-adaptive heart turns invisible
- * in dark mode — there the heart stays permanently dark charcoal instead.
+ * in dark mode   there the heart stays permanently dark charcoal instead.
  * Everywhere else the button is theme-adaptive glass, so the heart follows
  * the theme. Pass tone="onLight" / tone="auto" to override the automatic
  * detection below.

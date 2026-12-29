@@ -74,7 +74,7 @@ const FilterSection = ({
     jump taller on expand and shift the rows below. Fields with
     real visible height (Registration input) carry their own
     bottom margin instead. */}
-{open && <div className="ps-8">{children}</div>}
+    {open && <div className="ps-8">{children}</div>}
   </div>
 );
 
@@ -114,15 +114,15 @@ export const FilterPanel = ({
     ...emptyFilters(),
     ...initialValues,
   });
-  // Which accordion row is expanded (one at a time, all closed first —
+  // Which accordion row is expanded (one at a time, all closed first
   // the value hint on each row shows what is already set).
   const [openSection, setOpenSection] = useState("");
   // Year picks Min first, then Max, inside the same open row.
   const [yearStep, setYearStep] = useState("min");
 
   // Clicking a row shows its dropdown directly (no placeholder
-  // field), so when that dropdown closes — value picked, Escape, or
-  // outside click — the row collapses too, leaving no empty gap.
+  // field), so when that dropdown closes   value picked, Escape, or
+  // outside click   the row collapses too, leaving no empty gap.
   // Clicking the open row's own header closes the dropdown first
   // (outside click) and the header click lands right after; remember
   // the collapse briefly so that click doesn't reopen the row.
@@ -133,10 +133,7 @@ export const FilterPanel = ({
   };
   const toggleSection = (section) => {
     const lastClose = dropdownCloseRef.current;
-    if (
-      lastClose.section === section &&
-      Date.now() - lastClose.at < 300
-    ) {
+    if (lastClose.section === section && Date.now() - lastClose.at < 300) {
       return;
     }
 
@@ -145,14 +142,14 @@ export const FilterPanel = ({
   };
 
   // Clearing the Brand re-blocks the Model row (see its `disabled`
-  // header below) — collapse it too if it was open.
+  // header below)   collapse it too if it was open.
   useEffect(() => {
     if (!values.brand && openSection === "model") setOpenSection("");
   }, [values.brand, openSection]);
 
   // One click on a row opens its control directly: dropdown rows pass
   // `autoOpen` to their SearchableSelect, and the Registration text
-  // field is focused on expand — desktop only, so phones don't pop the
+  // field is focused on expand   desktop only, so phones don't pop the
   // keyboard or jump the scroll position.
   const registrationInputRef = useRef(null);
   useEffect(() => {
@@ -165,7 +162,7 @@ export const FilterPanel = ({
   }, [openSection]);
 
   // The listings page drives its filters from the URL, so a reset (or chip
-  // removal) done outside this panel must clear these fields too — the
+  // removal) done outside this panel must clear these fields too   the
   // panel's own reset button is not the only place that can reset.
   useEffect(() => {
     setValues({ ...emptyFilters(), ...initialValues });
@@ -232,11 +229,11 @@ export const FilterPanel = ({
     >
       {/* Fields scroll inside the modal; the footer below stays fixed. */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5">
-      {sortSection}
-      {optionsError && (
-        <div
-          role="alert"
-          className="
+        {sortSection}
+        {optionsError && (
+          <div
+            role="alert"
+            className="
             mt-4
             flex
             items-start
@@ -249,21 +246,21 @@ export const FilterPanel = ({
             px-3
             py-2.5
           "
-        >
-          <div>
-            <p className="text-xs font-semibold text-danger">
-              {t("filters.optionsUnavailable")}
-            </p>
+          >
+            <div>
+              <p className="text-xs font-semibold text-danger">
+                {t("filters.optionsUnavailable")}
+              </p>
 
-            <p className="mt-0.5 text-[11px] leading-5 text-ash">
-              {t("filters.optionsUnavailableDescription")}
-            </p>
-          </div>
+              <p className="mt-0.5 text-[11px] leading-5 text-ash">
+                {t("filters.optionsUnavailableDescription")}
+              </p>
+            </div>
 
-          <button
-            type="button"
-            onClick={refetchOptions}
-            className="
+            <button
+              type="button"
+              onClick={refetchOptions}
+              className="
               shrink-0
               rounded-lg
               px-2
@@ -274,336 +271,342 @@ export const FilterPanel = ({
               transition-colors
               hover:bg-danger/10
             "
-          >
-            {t("filters.retry")}
-          </button>
-        </div>
-      )}
+            >
+              {t("filters.retry")}
+            </button>
+          </div>
+        )}
 
-      {/* Accordion rows: icon + label + chevron, expanding to the
+        {/* Accordion rows: icon + label + chevron, expanding to the
           field's controls. Same fields, same pending-until-Apply
-          values as before — only the presentation changed. */}
-      <FilterSection
-        icon={HashIcon}
-        title={t("filters.registrationNumber")}
-        valueLabel={values.registrationNumber}
-        open={openSection === "registrationNumber"}
-        onToggle={() => toggleSection("registrationNumber")}
-      >
-        {/* Registration Number: exact lookup, e.g. REG # : 1. The
+          values as before   only the presentation changed. */}
+        <FilterSection
+          icon={HashIcon}
+          title={t("filters.registrationNumber")}
+          valueLabel={values.registrationNumber}
+          open={openSection === "registrationNumber"}
+          onToggle={() => toggleSection("registrationNumber")}
+        >
+          {/* Registration Number: exact lookup, e.g. REG # : 1. The
             backend also accepts flexible forms and normalises it. */}
-        <label htmlFor="filter-registration-number" className="sr-only">
-          {t("filters.registrationNumber")}
-        </label>
-        <input
-          ref={registrationInputRef}
-          id="filter-registration-number"
-          type="text"
-          dir="ltr"
-          value={values.registrationNumber}
-          onChange={(event) =>
-            update("registrationNumber", event.target.value)
-          }
-          placeholder={t("filters.registrationNumberPlaceholder")}
-          className="mb-4 h-11 w-full rounded-md border border-card bg-white/70 px-3 text-sm font-medium text-bone shadow-sm outline-none transition-all placeholder:text-ash/70 focus:border-brass focus:ring-2 focus:ring-brass/40"
-        />
-      </FilterSection>
+          <label htmlFor="filter-registration-number" className="sr-only">
+            {t("filters.registrationNumber")}
+          </label>
+          <input
+            ref={registrationInputRef}
+            id="filter-registration-number"
+            type="text"
+            dir="ltr"
+            value={values.registrationNumber}
+            onChange={(event) =>
+              update("registrationNumber", event.target.value)
+            }
+            placeholder={t("filters.registrationNumberPlaceholder")}
+            className="mb-4 h-11 w-full rounded-md border border-card bg-white/70 px-3 text-sm font-medium text-bone shadow-sm outline-none transition-all placeholder:text-ash/70 focus:border-brass focus:ring-2 focus:ring-brass/40"
+          />
+        </FilterSection>
 
-      <FilterSection
-        icon={CarFrontIcon}
-        title={t("filters.brand")}
-        valueLabel={values.brand}
-        open={openSection === "brand"}
-        onToggle={() => toggleSection("brand")}
-      >
-        <SearchableSelect
-          label={t("filters.brand")}
-          labelClassName="sr-only"
-          value={values.brand}
-          onChange={updateBrand}
-          options={(options?.brands ?? []).map((brand) => ({
-            value: brand,
-            label: brand,
-          }))}
-          placeholder={optionsLoading ? loadingText : t("filters.anyBrand")}
-          disabled={optionsLoading}
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("brand")}
-        />
-      </FilterSection>
+        <FilterSection
+          icon={CarFrontIcon}
+          title={t("filters.brand")}
+          valueLabel={values.brand}
+          open={openSection === "brand"}
+          onToggle={() => toggleSection("brand")}
+        >
+          <SearchableSelect
+            label={t("filters.brand")}
+            labelClassName="sr-only"
+            value={values.brand}
+            onChange={updateBrand}
+            options={(options?.brands ?? []).map((brand) => ({
+              value: brand,
+              label: brand,
+            }))}
+            placeholder={optionsLoading ? loadingText : t("filters.anyBrand")}
+            disabled={optionsLoading}
+            compact
+            autoOpen
+            hideTrigger
+            onClose={() => collapseSection("brand")}
+          />
+        </FilterSection>
 
-      {/* Model is always displayed but not clickable until a Brand
+        {/* Model is always displayed but not clickable until a Brand
           is chosen: the disabled header cannot expand the row.
           Selecting a Brand makes it clickable again; clearing the
           Brand blocks it again, collapses it if open, and clears the
           model value, as before. */}
-      <FilterSection
-        icon={LayersIcon}
-        title={t("filters.model")}
-        valueLabel={values.model}
-        open={openSection === "model"}
-        onToggle={() => toggleSection("model")}
-        disabled={!values.brand}
-      >
-        <SearchableSelect
-          id="filter-model"
-          label={t("filters.model")}
-          labelClassName="sr-only"
-          value={values.model}
-          onChange={(model) => update("model", model)}
-          options={(options?.modelsByBrand?.[values.brand] ?? []).map(
-            (model) => ({
-              value: model,
-              label: model,
-            }),
-          )}
-          placeholder={t("filters.anyModel")}
-          disabled={!values.brand || optionsLoading}
-          disabledLabel={
-            !values.brand ? t("filters.selectBrandFirst") : undefined
-          }
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("model")}
-        />
-      </FilterSection>
-
-      {fixedProvince ? (
-        // Category tab: location is predefined and read-only, so the
-        // row is not expandable — it simply shows the tab's location.
-        <div className="flex items-center gap-3 border-b border-card py-3.5">
-          <MapPinIcon
-            className="h-5 w-5 shrink-0 text-icon-accent"
-            aria-hidden="true"
-          />
-          <span className="text-sm font-semibold text-bone">
-            {t("filters.location")}
-          </span>
-          <span className="ms-auto max-w-[45%] truncate text-xs font-medium text-ash">
-            {label("province", fixedProvince)}
-          </span>
-        </div>
-      ) : (
         <FilterSection
-          icon={MapPinIcon}
-          title={t("filters.location")}
-          valueLabel={
-            values.province ? label("province", values.province) : ""
-          }
-          open={openSection === "location"}
-          onToggle={() => toggleSection("location")}
+          icon={LayersIcon}
+          title={t("filters.model")}
+          valueLabel={values.model}
+          open={openSection === "model"}
+          onToggle={() => toggleSection("model")}
+          disabled={!values.brand}
         >
           <SearchableSelect
-            label={t("filters.location")}
+            id="filter-model"
+            label={t("filters.model")}
             labelClassName="sr-only"
-            value={values.province}
-            onChange={(province) => update("province", province)}
-            options={locationOptions}
-            placeholder={optionsLoading ? loadingText : t("filters.anyLocation")}
-            disabled={optionsLoading}
+            value={values.model}
+            onChange={(model) => update("model", model)}
+            options={(options?.modelsByBrand?.[values.brand] ?? []).map(
+              (model) => ({
+                value: model,
+                label: model,
+              }),
+            )}
+            placeholder={t("filters.anyModel")}
+            disabled={!values.brand || optionsLoading}
+            disabledLabel={
+              !values.brand ? t("filters.selectBrandFirst") : undefined
+            }
             compact
             autoOpen
             hideTrigger
-            onClose={() => collapseSection("location")}
+            onClose={() => collapseSection("model")}
           />
         </FilterSection>
-      )}
 
-      <FilterSection
-        icon={PaletteIcon}
-        title={t("filters.color")}
-        valueLabel={values.color ? label("color", values.color) : ""}
-        open={openSection === "color"}
-        onToggle={() => toggleSection("color")}
-      >
-        {/* Same 60 standard colours as Create Listing: the English
+        {fixedProvince ? (
+          // Category tab: location is predefined and read-only, so the
+          // row is not expandable   it simply shows the tab's location.
+          <div className="flex items-center gap-3 border-b border-card py-3.5">
+            <MapPinIcon
+              className="h-5 w-5 shrink-0 text-icon-accent"
+              aria-hidden="true"
+            />
+            <span className="text-sm font-semibold text-bone">
+              {t("filters.location")}
+            </span>
+            <span className="ms-auto max-w-[45%] truncate text-xs font-medium text-ash">
+              {label("province", fixedProvince)}
+            </span>
+          </div>
+        ) : (
+          <FilterSection
+            icon={MapPinIcon}
+            title={t("filters.location")}
+            valueLabel={
+              values.province ? label("province", values.province) : ""
+            }
+            open={openSection === "location"}
+            onToggle={() => toggleSection("location")}
+          >
+            <SearchableSelect
+              label={t("filters.location")}
+              labelClassName="sr-only"
+              value={values.province}
+              onChange={(province) => update("province", province)}
+              options={locationOptions}
+              placeholder={
+                optionsLoading ? loadingText : t("filters.anyLocation")
+              }
+              disabled={optionsLoading}
+              compact
+              autoOpen
+              hideTrigger
+              onClose={() => collapseSection("location")}
+            />
+          </FilterSection>
+        )}
+
+        <FilterSection
+          icon={PaletteIcon}
+          title={t("filters.color")}
+          valueLabel={values.color ? label("color", values.color) : ""}
+          open={openSection === "color"}
+          onToggle={() => toggleSection("color")}
+        >
+          {/* Same 60 standard colours as Create Listing: the English
             value is sent as the filter, the label follows the
             selected language. */}
-        <SearchableSelect
-          label={t("filters.color")}
-          labelClassName="sr-only"
-          value={values.color}
-          onChange={(color) => update("color", color)}
-          options={CAR_COLOR_OPTIONS.map((color) => ({
-            value: color,
-            label: label("color", color),
-          }))}
-          placeholder={t("filters.anyColor")}
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("color")}
-        />
-      </FilterSection>
+          <SearchableSelect
+            label={t("filters.color")}
+            labelClassName="sr-only"
+            value={values.color}
+            onChange={(color) => update("color", color)}
+            options={CAR_COLOR_OPTIONS.map((color) => ({
+              value: color,
+              label: label("color", color),
+            }))}
+            placeholder={t("filters.anyColor")}
+            compact
+            autoOpen
+            hideTrigger
+            onClose={() => collapseSection("color")}
+          />
+        </FilterSection>
 
-      <FilterSection
-        icon={FuelIcon}
-        title={t("specs.fuelType")}
-        valueLabel={values.fuelType ? label("fuelType", values.fuelType) : ""}
-        open={openSection === "fuelType"}
-        onToggle={() => toggleSection("fuelType")}
-      >
-        <SearchableSelect
-          label={t("specs.fuelType")}
-          labelClassName="sr-only"
-          value={values.fuelType}
-          onChange={(fuelType) => update("fuelType", fuelType)}
-          options={(options?.fuelTypes ?? []).map((fuelType) => ({
-            value: fuelType,
-            label: label("fuelType", fuelType),
-          }))}
-          placeholder={optionsLoading ? loadingText : t("filters.anyFuelType")}
-          disabled={optionsLoading}
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("fuelType")}
-        />
-      </FilterSection>
+        <FilterSection
+          icon={FuelIcon}
+          title={t("specs.fuelType")}
+          valueLabel={values.fuelType ? label("fuelType", values.fuelType) : ""}
+          open={openSection === "fuelType"}
+          onToggle={() => toggleSection("fuelType")}
+        >
+          <SearchableSelect
+            label={t("specs.fuelType")}
+            labelClassName="sr-only"
+            value={values.fuelType}
+            onChange={(fuelType) => update("fuelType", fuelType)}
+            options={(options?.fuelTypes ?? []).map((fuelType) => ({
+              value: fuelType,
+              label: label("fuelType", fuelType),
+            }))}
+            placeholder={
+              optionsLoading ? loadingText : t("filters.anyFuelType")
+            }
+            disabled={optionsLoading}
+            compact
+            autoOpen
+            hideTrigger
+            onClose={() => collapseSection("fuelType")}
+          />
+        </FilterSection>
 
-      <FilterSection
-        icon={GearIcon}
-        title={t("specs.transmission")}
-        valueLabel={
-          values.transmission ? label("transmission", values.transmission) : ""
-        }
-        open={openSection === "transmission"}
-        onToggle={() => toggleSection("transmission")}
-      >
-        <SearchableSelect
-          label={t("specs.transmission")}
-          labelClassName="sr-only"
-          value={values.transmission}
-          onChange={(transmission) => update("transmission", transmission)}
-          options={(options?.transmissions ?? []).map((transmission) => ({
-            value: transmission,
-            label: label("transmission", transmission),
-          }))}
-          placeholder={
-            optionsLoading ? loadingText : t("filters.anyTransmission")
+        <FilterSection
+          icon={GearIcon}
+          title={t("specs.transmission")}
+          valueLabel={
+            values.transmission
+              ? label("transmission", values.transmission)
+              : ""
           }
-          disabled={optionsLoading}
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("transmission")}
-        />
-      </FilterSection>
+          open={openSection === "transmission"}
+          onToggle={() => toggleSection("transmission")}
+        >
+          <SearchableSelect
+            label={t("specs.transmission")}
+            labelClassName="sr-only"
+            value={values.transmission}
+            onChange={(transmission) => update("transmission", transmission)}
+            options={(options?.transmissions ?? []).map((transmission) => ({
+              value: transmission,
+              label: label("transmission", transmission),
+            }))}
+            placeholder={
+              optionsLoading ? loadingText : t("filters.anyTransmission")
+            }
+            disabled={optionsLoading}
+            compact
+            autoOpen
+            hideTrigger
+            onClose={() => collapseSection("transmission")}
+          />
+        </FilterSection>
 
-      <FilterSection
-        icon={CarSilhouetteIcon}
-        title={t("specs.bodyType")}
-        valueLabel={values.bodyType ? label("bodyType", values.bodyType) : ""}
-        open={openSection === "bodyType"}
-        onToggle={() => toggleSection("bodyType")}
-      >
-        <SearchableSelect
-          label={t("specs.bodyType")}
-          labelClassName="sr-only"
-          value={values.bodyType}
-          onChange={(bodyType) => update("bodyType", bodyType)}
-          options={(options?.bodyTypes ?? []).map((bodyType) => ({
-            value: bodyType,
-            label: label("bodyType", bodyType),
-          }))}
-          placeholder={optionsLoading ? loadingText : t("filters.anyBodyType")}
-          disabled={optionsLoading}
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("bodyType")}
-        />
-      </FilterSection>
+        <FilterSection
+          icon={CarSilhouetteIcon}
+          title={t("specs.bodyType")}
+          valueLabel={values.bodyType ? label("bodyType", values.bodyType) : ""}
+          open={openSection === "bodyType"}
+          onToggle={() => toggleSection("bodyType")}
+        >
+          <SearchableSelect
+            label={t("specs.bodyType")}
+            labelClassName="sr-only"
+            value={values.bodyType}
+            onChange={(bodyType) => update("bodyType", bodyType)}
+            options={(options?.bodyTypes ?? []).map((bodyType) => ({
+              value: bodyType,
+              label: label("bodyType", bodyType),
+            }))}
+            placeholder={
+              optionsLoading ? loadingText : t("filters.anyBodyType")
+            }
+            disabled={optionsLoading}
+            compact
+            autoOpen
+            hideTrigger
+            onClose={() => collapseSection("bodyType")}
+          />
+        </FilterSection>
 
-      <FilterSection
-        icon={EngineIcon}
-        title={t("filters.engineType")}
-        valueLabel={
-          values.engineCC
-            ? t("specs.engineCc", { value: values.engineCC })
-            : ""
-        }
-        open={openSection === "engineCC"}
-        onToggle={() => toggleSection("engineCC")}
-      >
-        <SearchableSelect
-          label={t("filters.engineType")}
-          labelClassName="sr-only"
-          value={values.engineCC}
-          onChange={(engineCC) => update("engineCC", engineCC)}
-          options={(options?.engineCC ?? []).map((engineCC) => ({
-            value: String(engineCC),
-            label: t("specs.engineCc", { value: engineCC }),
-          }))}
-          placeholder={
-            optionsLoading ? loadingText : t("filters.anyEngineType")
+        <FilterSection
+          icon={EngineIcon}
+          title={t("filters.engineType")}
+          valueLabel={
+            values.engineCC
+              ? t("specs.engineCc", { value: values.engineCC })
+              : ""
           }
-          disabled={optionsLoading}
-          compact
-          autoOpen
-          hideTrigger
-          onClose={() => collapseSection("engineCC")}
-        />
-      </FilterSection>
+          open={openSection === "engineCC"}
+          onToggle={() => toggleSection("engineCC")}
+        >
+          <SearchableSelect
+            label={t("filters.engineType")}
+            labelClassName="sr-only"
+            value={values.engineCC}
+            onChange={(engineCC) => update("engineCC", engineCC)}
+            options={(options?.engineCC ?? []).map((engineCC) => ({
+              value: String(engineCC),
+              label: t("specs.engineCc", { value: engineCC }),
+            }))}
+            placeholder={
+              optionsLoading ? loadingText : t("filters.anyEngineType")
+            }
+            disabled={optionsLoading}
+            compact
+            autoOpen
+            hideTrigger
+            onClose={() => collapseSection("engineCC")}
+          />
+        </FilterSection>
 
-      <FilterSection
-        icon={CalendarIcon}
-        title={t("specs.year")}
-        valueLabel={
-          values.minYear && values.maxYear
-            ? `${values.minYear} – ${values.maxYear}`
-            : values.minYear || values.maxYear
-        }
-        open={openSection === "year"}
-        onToggle={() => toggleSection("year")}
-      >
-        {/* Min first, then Max, in the same open row: picking Min
+        <FilterSection
+          icon={CalendarIcon}
+          title={t("specs.year")}
+          valueLabel={
+            values.minYear && values.maxYear
+              ? `${values.minYear} – ${values.maxYear}`
+              : values.minYear || values.maxYear
+          }
+          open={openSection === "year"}
+          onToggle={() => toggleSection("year")}
+        >
+          {/* Min first, then Max, in the same open row: picking Min
             swaps straight to the Max dropdown (full width, same
             position, label shows which year is being picked);
-            picking Max — or dismissing either — collapses the row. */}
-        {yearStep === "min" ? (
-          <SearchableSelect
-            label={t("filters.minYear")}
-            value={values.minYear}
-            onChange={(year) => update("minYear", year)}
-            options={yearOptions}
-            placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
-            disabled={optionsLoading}
-            compact
-            autoOpen
-            hideTrigger
-            onClose={(reason) => {
-              if (reason === "select") {
-                setYearStep("max");
-              } else {
+            picking Max   or dismissing either   collapses the row. */}
+          {yearStep === "min" ? (
+            <SearchableSelect
+              label={t("filters.minYear")}
+              value={values.minYear}
+              onChange={(year) => update("minYear", year)}
+              options={yearOptions}
+              placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
+              disabled={optionsLoading}
+              compact
+              autoOpen
+              hideTrigger
+              onClose={(reason) => {
+                if (reason === "select") {
+                  setYearStep("max");
+                } else {
+                  setYearStep("min");
+                  collapseSection("year");
+                }
+              }}
+            />
+          ) : (
+            <SearchableSelect
+              label={t("filters.maxYear")}
+              value={values.maxYear}
+              onChange={(year) => update("maxYear", year)}
+              options={yearOptions}
+              placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
+              disabled={optionsLoading}
+              compact
+              autoOpen
+              hideTrigger
+              onClose={() => {
                 setYearStep("min");
                 collapseSection("year");
-              }
-            }}
-          />
-        ) : (
-          <SearchableSelect
-            label={t("filters.maxYear")}
-            value={values.maxYear}
-            onChange={(year) => update("maxYear", year)}
-            options={yearOptions}
-            placeholder={optionsLoading ? loadingText : t("filters.anyYear")}
-            disabled={optionsLoading}
-            compact
-            autoOpen
-            hideTrigger
-            onClose={() => {
-              setYearStep("min");
-              collapseSection("year");
-            }}
-          />
-        )}
-      </FilterSection>
-
-
+              }}
+            />
+          )}
+        </FilterSection>
       </div>
 
       {/* Fixed footer: always visible while the fields above scroll. */}
@@ -659,7 +662,10 @@ rounded-md
             focus-visible:ring-brass/40
           "
         >
-          <ResetIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+          <ResetIcon
+            className="h-5 w-5 shrink-0 text-current"
+            aria-hidden="true"
+          />
           {t("filters.reset")}
         </button>
       </div>

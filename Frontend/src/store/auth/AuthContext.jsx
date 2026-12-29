@@ -49,7 +49,7 @@ const SELLER_API = {
 // ─── One independent session ─────────────────────────────────────────────────
 // Owns a single role's auth state: its profile, its status, and its login /
 // logout actions. Two instances run side by side (superadmin + seller) and
-// never share state — logging out, expiring, or refreshing one cannot affect
+// never share state   logging out, expiring, or refreshing one cannot affect
 // the other. Each listens only to its own session client's logout event.
 const useRoleSession = ({ session, api }) => {
   const [user, setUser] = useState(null);
@@ -201,7 +201,8 @@ export const useAuth = () => {
 
   const loginAs = useCallback(
     async (role, credentials) => {
-      const target = role === "seller" || role === "manager" ? ctx.seller : ctx.superadmin;
+      const target =
+        role === "seller" || role === "manager" ? ctx.seller : ctx.superadmin;
       return target.login(credentials);
     },
     [ctx],

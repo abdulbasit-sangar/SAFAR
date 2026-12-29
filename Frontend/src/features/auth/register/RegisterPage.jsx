@@ -12,7 +12,10 @@ import {
   AuthFormError,
   AuthFootnote,
 } from "../shared/AuthCard.jsx";
-import { validateRegisterForm, hasErrors } from "../../../shared/utils/validators.js";
+import {
+  validateRegisterForm,
+  hasErrors,
+} from "../../../shared/utils/validators.js";
 import { parseApiError } from "../../../services/api/client.js";
 
 export default function RegisterPage() {
@@ -47,7 +50,7 @@ export default function RegisterPage() {
       navigate("/admin/dashboard", { replace: true });
     } catch (err) {
       const parsed = parseApiError(err);
-      // Backend enforces one-time registration — status 403 with this message
+      // Backend enforces one-time registration   status 403 with this message
       // means an admin already exists, so point the person to Login instead
       // of just showing a generic error.
       if (parsed.status === 403) {
@@ -74,7 +77,10 @@ export default function RegisterPage() {
               <p className="text-danger text-sm mt-1">
                 <Link to="/admin/login" className="underline font-medium">
                   {t("register.goToLogin")}{" "}
-                  <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block rtl:-scale-x-100"
+                  >
                     →
                   </span>
                 </Link>
@@ -104,7 +110,9 @@ export default function RegisterPage() {
             type="password"
             autoComplete="new-password"
             hint={
-              !fieldErrors.password ? t("register.passwordHint", { min: 8 }) : undefined
+              !fieldErrors.password
+                ? t("register.passwordHint", { min: 8 })
+                : undefined
             }
             required
             value={form.password}
@@ -112,7 +120,12 @@ export default function RegisterPage() {
             error={fieldErrors.password}
           />
 
-          <Button type="submit" variant="primary" className="w-full" loading={submitting}>
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full"
+            loading={submitting}
+          >
             {t("register.submit")}
           </Button>
         </form>
@@ -120,7 +133,10 @@ export default function RegisterPage() {
 
       <AuthFootnote>
         {t("register.alreadySetUp")}{" "}
-        <Link to="/admin/login" className="text-brass-dark font-medium hover:underline">
+        <Link
+          to="/admin/login"
+          className="text-brass-dark font-medium hover:underline"
+        >
           {t("register.signIn")}
         </Link>
       </AuthFootnote>

@@ -1,5 +1,5 @@
 /**
- * carColors.js — the 60 standard car colours.
+ * carColors.js   the 60 standard car colours.
  *
  * The standardized English value is what gets stored on a listing and what
  * the colour filter sends, whatever language is selected; only the label

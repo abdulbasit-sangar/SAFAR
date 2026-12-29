@@ -51,7 +51,7 @@ const carSchema = new mongoose.Schema(
 
     // Automatic Registration Number (SAF-000001, SAF-000002, ...).
     // Generated server-side at creation from an atomic counter (see
-    // utils/registrationNumber.js) — never accepted from client input,
+    // utils/registrationNumber.js)   never accepted from client input,
     // never editable afterwards (immutable), and unique across every
     // listing ever created, including deleted ones (the counter only
     // moves forward). Sparse so listings created before this feature
@@ -64,10 +64,7 @@ const carSchema = new mongoose.Schema(
       unique: true,
       sparse: true,
       index: true,
-      match: [
-        /^SAF-\d{6,}$/,
-        "Registration number must look like SAF-000001",
-      ],
+      match: [/^SAF-\d{6,}$/, "Registration number must look like SAF-000001"],
     },
 
     creationOperationId: {
@@ -82,7 +79,7 @@ const carSchema = new mongoose.Schema(
     // ── Make & model ───────────────────────────────────────────────────────────
     // Validated against the centralized CAR_BRANDS list so a client can't
     // bypass the frontend dropdown and write an arbitrary brand directly
-    // through the API (see car.constants.js — single source of truth,
+    // through the API (see car.constants.js   single source of truth,
     // also served via GET /api/cars/options).
     brand: {
       type: String,
@@ -120,8 +117,8 @@ const carSchema = new mongoose.Schema(
       // so { isHidden: 1, price: 1 } below dominates this one.
     },
 
-    // Currency Selection: stored separately from the numeric price — never
-    // as part of a formatted string ("$12,000") — so price math (search
+    // Currency Selection: stored separately from the numeric price   never
+    // as part of a formatted string ("$12,000")   so price math (search
     // range filters, sorting) stays on a clean Number. Defaults to USD so
     // every pre-existing listing (created before this field existed) reads
     // correctly with no migration needed.
@@ -141,7 +138,7 @@ const carSchema = new mongoose.Schema(
       default: 0,
     },
 
-    // Mileage Unit: stored separately from the numeric mileage — same
+    // Mileage Unit: stored separately from the numeric mileage   same
     // rationale as `currency` above. Defaults to "km" (the unit every
     // pre-existing listing was implicitly created in).
     mileageUnit: {
@@ -193,7 +190,7 @@ const carSchema = new mongoose.Schema(
       min: [0, "Engine CC cannot be negative"],
     },
 
-    // Engine cylinder count (e.g. 4, 6, 8) — chosen from a dropdown in the
+    // Engine cylinder count (e.g. 4, 6, 8)   chosen from a dropdown in the
     // admin listing form; optional, older listings simply have none.
     cylinders: {
       type: Number,
@@ -206,7 +203,7 @@ const carSchema = new mongoose.Schema(
       trim: true,
     },
 
-    // VIN / Vehicle Identification Number — optional (older/local listings
+    // VIN / Vehicle Identification Number   optional (older/local listings
     // may not have one), but validated when present: real VINs are 17
     // alphanumeric characters excluding I/O/Q (easily confused with 1/0),
     // though some markets/older vehicles use shorter codes, so this accepts
@@ -227,7 +224,7 @@ const carSchema = new mongoose.Schema(
     },
 
     // ── Seller Information (moved from the Admin profile to the listing
-    // itself — see PATCH history: previously Car.createdBy -> Admin.phone/
+    // itself   see PATCH history: previously Car.createdBy -> Admin.phone/
     // location; now each listing carries its own seller contact so a
     // single admin/manager can list vehicles for different sellers) ───────────
     sellerPhone: {
@@ -249,7 +246,7 @@ const carSchema = new mongoose.Schema(
     },
 
     // ── Location ───────────────────────────────────────────────────────────────
-    // Validated against the centralized LOCATIONS list — Afghan
+    // Validated against the centralized LOCATIONS list   Afghan
     // provinces/cities (PROVINCES) plus the special "Dubai Cars" / "On The
     // Way" category values (SPECIAL_LOCATIONS). Same rationale as `brand`
     // above; see car.constants.js for how these special values drive
@@ -276,11 +273,11 @@ const carSchema = new mongoose.Schema(
     },
 
     // ── USA Auction Cars (province === LOCATION_USA_AUCTION) ─────────────────
-    // A location type inside this same listing model — NOT a separate
+    // A location type inside this same listing model   NOT a separate
     // service/model. Only listings whose province is "USA Auction Cars"
     // carry these fields; every other listing leaves them empty and is
     // completely unaffected. Sale time is stored as a UTC Date (the
-    // frontend converts Kabul wall time ↔ UTC explicitly — see
+    // frontend converts Kabul wall time ↔ UTC explicitly   see
     // Frontend/src/shared/utils/saleTime.js); display always formats it
     // in Asia/Kabul.
     saleTime: {
@@ -295,15 +292,12 @@ const carSchema = new mongoose.Schema(
     },
 
     // Original Copart auction URL. Shown only as a "View Original Auction"
-    // link — the long URL itself is never displayed or reproduced.
+    // link   the long URL itself is never displayed or reproduced.
     directLink: {
       type: String,
       trim: true,
       maxlength: [500, "Direct link must not exceed 500 characters"],
-      match: [
-        /^https?:\/\/\S+$/i,
-        "Direct link must be a valid http(s) URL",
-      ],
+      match: [/^https?:\/\/\S+$/i, "Direct link must be a valid http(s) URL"],
     },
 
     // Copart title type for the listing.
@@ -325,7 +319,7 @@ const carSchema = new mongoose.Schema(
     },
 
     // Interior colour as shown on Copart. The existing Color field is the
-    // exterior colour — there is no separate exterior field.
+    // exterior colour   there is no separate exterior field.
     interiorColor: {
       type: String,
       trim: true,
@@ -398,7 +392,7 @@ const carSchema = new mongoose.Schema(
     },
 
     // Stored totals, ALWAYS recomputed server-side on create/update (see
-    // utils/expenseTotals.js) — client-sent totals are ignored. Rule:
+    // utils/expenseTotals.js)   client-sent totals are ignored. Rule:
     // totalCopart sums ALL copart fields INCLUDING winningBidPrice;
     // totalEstimatedCost = totalCopart + totalUsaTransport +
     // totalAfghanistan + totalOther, so the winning bid is counted
@@ -449,7 +443,7 @@ const carSchema = new mongoose.Schema(
     },
 
     // Sold Vehicle Indicator: set only via PATCH /api/cars/sold/:id
-    // (Admin/Manager only — see toggleSoldCarService). Not marked `required`
+    // (Admin/Manager only   see toggleSoldCarService). Not marked `required`
     // so existing listings created before this feature default to `false`
     // without any manual migration.
     isSold: {
@@ -460,9 +454,9 @@ const carSchema = new mongoose.Schema(
 
     // Vehicle Features System: a structured array of feature identifiers,
     // validated against the centralized VEHICLE_FEATURES list (see
-    // car.constants.js — same rationale as `brand`/`province` above). A
+    // car.constants.js   same rationale as `brand`/`province` above). A
     // plain string array was chosen over dozens of boolean fields per the
-    // spec — easy to extend by editing FEATURE_GROUPS in one place, and old
+    // spec   easy to extend by editing FEATURE_GROUPS in one place, and old
     // listings without this field simply default to an empty array.
     features: {
       type: [String],
@@ -479,7 +473,7 @@ const carSchema = new mongoose.Schema(
 
     // Manager/Sub-Admin RBAC: tracks which admin/manager created this
     // listing. Always set by the backend from the authenticated JWT user
-    // (req.admin._id) — never trusted from client input (see
+    // (req.admin._id)   never trusted from client input (see
     // car.controller.js / createCarService). NOT marked `required` at the
     // schema level so listings created before this feature was added
     // continue to load and save without any manual migration.
@@ -513,7 +507,7 @@ carSchema.index({ brand: 1, price: 1 });
 carSchema.index({ isHidden: 1, featured: 1 });
 carSchema.index({ isHidden: 1, createdAt: -1 });
 // NOTE: { isHidden: 1, isSold: 1 } was removed (2026-11-04 audit): no query
-// filters isHidden+isSold with equality on both — admin status filters use
+// filters isHidden+isSold with equality on both   admin status filters use
 // isSold alone (served by the single-field index) and public queries never
 // filter isSold. The old index lingers in existing databases until dropped
 // manually; see the index audit report for the drop commands.

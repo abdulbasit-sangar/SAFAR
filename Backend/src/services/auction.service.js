@@ -1,11 +1,11 @@
-// USA Auction Cars — service layer.
+// USA Auction Cars   service layer.
 //
 // DESIGN DECISIONS (owner's §18 questions were unanswered at build time;
 // these are safe defaults, documented here, NOT final policy):
 //  - Guests MAY submit requests without an account (no customer accounts
 //    exist; favorites are deviceId-based). Requests are NOT visible to all
 //    managers: a manager sees only requests for vehicles they created
-//    (same ownership rule as cars — assertManagerOwnsCar in car.service.js:
+//    (same ownership rule as cars   assertManagerOwnsCar in car.service.js:
 //    superadmin exempt, manager only own createdBy, legacy no-createdBy =
 //    superadmin-only). Superadmin sees everything.
 //  - Quotation currency is USD only in this phase; FX fields exist on
@@ -25,7 +25,7 @@
 //    line (category "safar_service_fee") that must equal the configured
 //    fee (AUCTION_SERVICE_FEE_CENTS, default 20000 = USD 200); it is
 //    never auto-marked paid.
-//  - Vehicles with any request can never be hard-deleted (409) — archive
+//  - Vehicles with any request can never be hard-deleted (409)   archive
 //    them instead, so request/quotation/bid history is preserved.
 //  - Image cleanup: the ImageCleanupTask worker is Car-specific (its
 //    pre-delete reference check queries the Car collection), so it is NOT
@@ -53,7 +53,10 @@ import {
   vinLast4,
   hashAuctionRequest,
 } from "../utils/auctionMoney.js";
-import { isPublicationTransitionAllowed, isRequestTransitionAllowed } from "../validators/auction.validator.js";
+import {
+  isPublicationTransitionAllowed,
+  isRequestTransitionAllowed,
+} from "../validators/auction.validator.js";
 
 export const validateObjectId = (id, label = "ID") => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -74,7 +77,8 @@ const buildPagination = (page, limit, total, hasNextPage) => ({
   totalVehicles: total,
   totalCars: total, // alias: shared Pagination component reads totalPages only
   totalPages: total == null ? null : Math.ceil(total / limit),
-  hasNextPage: total == null ? Boolean(hasNextPage) : page < Math.ceil(total / limit),
+  hasNextPage:
+    total == null ? Boolean(hasNextPage) : page < Math.ceil(total / limit),
   hasPrevPage: page > 1,
 });
 
@@ -104,13 +108,19 @@ export const assertManagerOwnsAuctionRequest = async (admin, requestDoc) => {
     .select("createdBy")
     .lean();
   if (!vehicle?.createdBy || String(vehicle.createdBy) !== String(admin._id)) {
-    throw new ApiError(403, "You can only manage requests for your own auction vehicles");
+    throw new ApiError(
+      403,
+      "You can only manage requests for your own auction vehicles",
+    );
   }
 };
 
 const requestVehicleFilter = async (admin) => {
-  if (!admin || !(admin.role === "seller" || admin.role === "manager")) return null;
-  const own = await AuctionVehicle.find({ createdBy: admin._id }).select("_id").lean();
+  if (!admin || !(admin.role === "seller" || admin.role === "manager"))
+    return null;
+  const own = await AuctionVehicle.find({ createdBy: admin._id })
+    .select("_id")
+    .lean();
   return { vehicle: { $in: own.map((v) => v._id) } };
 };
 
@@ -126,7 +136,9 @@ export const toPublicVehicle = (doc) => {
   const vehicle = { ...doc };
   const rawSource = vehicle.sourceUrl;
   vehicle.sourceUrl =
-    typeof rawSource === "string" && /^https?:\/\//i.test(rawSource) ? rawSource : null;
+    typeof rawSource === "string" && /^https?:\/\//i.test(rawSource)
+      ? rawSource
+      : null;
   vehicle.vinLast4 = vinLast4(doc.vin);
   delete vehicle.vin;
   delete vehicle.adminNotes;
@@ -155,7 +167,10 @@ const uploadOneAuctionImage = async (file) => {
       tags: ["auction", "marketplace"],
     }),
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("ImageKit upload timed out")), IMAGEKIT_UPLOAD_TIMEOUT_MS),
+      setTimeout(
+        () => reject(new Error("ImageKit upload timed out")),
+        IMAGEKIT_UPLOAD_TIMEOUT_MS,
+      ),
     ),
   ]);
   if (!result?.url || !result?.fileId) {
@@ -172,7 +187,9 @@ export const uploadAuctionImages = async (files = []) => {
     settled.push(...results);
     if (results.some((r) => r.status === "rejected")) break;
   }
-  const uploaded = settled.filter((r) => r.status === "fulfilled").map((r) => r.value);
+  const uploaded = settled
+    .filter((r) => r.status === "fulfilled")
+    .map((r) => r.value);
   const failed = settled.find((r) => r.status === "rejected");
   if (failed) {
     await deleteManyFromImageKit(uploaded);
@@ -187,7 +204,9 @@ const deleteAuctionImagesBestEffort = async (images = []) => {
   if (!images.length) return;
   const cleanup = await deleteManyFromImageKit(images);
   for (const failed of cleanup.failed) {
-    console.error(`[auction] ImageKit delete failed for ${failed.public_id}: ${failed.error}`);
+    console.error(
+      `[auction] ImageKit delete failed for ${failed.public_id}: ${failed.error}`,
+    );
   }
 };
 
@@ -208,8 +227,10 @@ const buildPublicFilter = (query = {}) => {
   if (query.state) {
     filter["location.state"] = new RegExp(`^${escapeRegex(query.state)}$`, "i");
   }
-  if (query.titleType) filter.titleType = new RegExp(`^${escapeRegex(query.titleType)}$`, "i");
-  if (query.primaryDamage) filter.primaryDamage = new RegExp(escapeRegex(query.primaryDamage), "i");
+  if (query.titleType)
+    filter.titleType = new RegExp(`^${escapeRegex(query.titleType)}$`, "i");
+  if (query.primaryDamage)
+    filter.primaryDamage = new RegExp(escapeRegex(query.primaryDamage), "i");
   if (query.runAndDrive) filter.runAndDrive = query.runAndDrive;
   if (query.auctionStatus === "past") {
     filter.$and = [
@@ -221,8 +242,10 @@ const buildPublicFilter = (query = {}) => {
   }
   if (query.minBidCents !== undefined || query.maxBidCents !== undefined) {
     filter.currentBidCents = {};
-    if (query.minBidCents !== undefined) filter.currentBidCents.$gte = Number(query.minBidCents);
-    if (query.maxBidCents !== undefined) filter.currentBidCents.$lte = Number(query.maxBidCents);
+    if (query.minBidCents !== undefined)
+      filter.currentBidCents.$gte = Number(query.minBidCents);
+    if (query.maxBidCents !== undefined)
+      filter.currentBidCents.$lte = Number(query.maxBidCents);
   }
   return filter;
 };
@@ -233,7 +256,10 @@ export const listPublicAuctionVehiclesService = async (query = {}) => {
   const filter = buildPublicFilter(query);
   const [pageResult, total] = await Promise.all([
     runPagedQuery(
-      AuctionVehicle.find(filter).select(PUBLIC_VEHICLE_FIELDS).sort(sort).skip(skip),
+      AuctionVehicle.find(filter)
+        .select(PUBLIC_VEHICLE_FIELDS)
+        .sort(sort)
+        .skip(skip),
       limit,
     ),
     AuctionVehicle.countDocuments(filter),
@@ -245,7 +271,7 @@ export const listPublicAuctionVehiclesService = async (query = {}) => {
 };
 
 // The public detail also returns the latest SENT or APPROVED quotation as
-// an estimate (lines + total + max bid + validUntil) — never invented
+// an estimate (lines + total + max bid + validUntil)   never invented
 // lines. No quotation exists → estimate is null and the UI shows
 // "Request estimate".
 export const getPublicAuctionVehicleService = async (slugOrId) => {
@@ -272,20 +298,28 @@ export const getPublicAuctionVehicleService = async (slugOrId) => {
     status: { $in: ["sent", "approved"] },
   })
     .sort({ version: -1 })
-    .select("version lines totalCents currency maxBidCents maxBidCurrency status validUntil")
+    .select(
+      "version lines totalCents currency maxBidCents maxBidCurrency status validUntil",
+    )
     .lean();
   return { vehicle: toPublicVehicle(vehicle), estimate: estimate || null };
 };
 
 // ─── Admin: vehicle CRUD + publication ───────────────────────────────────────
-export const listAdminAuctionVehiclesService = async (query = {}, admin = null) => {
+export const listAdminAuctionVehiclesService = async (
+  query = {},
+  admin = null,
+) => {
   const { page, limit, skip } = parsePagination(query);
   const sort = AUCTION_SORT_MAP[query.sort] || AUCTION_SORT_MAP.newest;
   const filter = buildPublicFilter({ ...query, auctionStatus: undefined });
   delete filter.publicationStatus;
-  if (query.publicationStatus) filter.publicationStatus = query.publicationStatus;
-  if (query.auctionStatus && query.auctionStatus !== "past") filter.auctionStatus = query.auctionStatus;
-  if ((admin?.role === "seller" || admin?.role === "manager")) filter.createdBy = admin._id;
+  if (query.publicationStatus)
+    filter.publicationStatus = query.publicationStatus;
+  if (query.auctionStatus && query.auctionStatus !== "past")
+    filter.auctionStatus = query.auctionStatus;
+  if (admin?.role === "seller" || admin?.role === "manager")
+    filter.createdBy = admin._id;
   const [pageResult, total] = await Promise.all([
     runPagedQuery(
       AuctionVehicle.find(filter).select("-__v -history").sort(sort).skip(skip),
@@ -309,11 +343,21 @@ export const getAdminAuctionVehicleService = async (id, admin = null) => {
 
 const pushHistory = (doc, field, from, to, changedBy) => {
   doc.history = doc.history || [];
-  doc.history.push({ field, from: from ?? null, to: to ?? null, changedBy, changedAt: new Date() });
+  doc.history.push({
+    field,
+    from: from ?? null,
+    to: to ?? null,
+    changedBy,
+    changedAt: new Date(),
+  });
   if (doc.history.length > 50) doc.history = doc.history.slice(-50);
 };
 
-export const createAuctionVehicleService = async (data = {}, files = [], admin) => {
+export const createAuctionVehicleService = async (
+  data = {},
+  files = [],
+  admin,
+) => {
   const images = await uploadAuctionImages(files);
   try {
     const vehicle = await AuctionVehicle.create({
@@ -329,16 +373,47 @@ export const createAuctionVehicleService = async (data = {}, files = [], admin) 
 };
 
 const EDITABLE_VEHICLE_FIELDS = [
-  "make", "model", "year", "trim", "vin", "lotNumber", "provider", "sourceUrl",
-  "location", "auctionAt", "auctionTimezone", "auctionStatus",
-  "currentBidCents", "currentBidCurrency", "reserveCents", "reserveCurrency",
-  "mileage", "mileageUnit", "odometerStatus", "engine", "transmission", "fuel",
-  "drivetrain", "bodyStyle", "exteriorColor", "titleType", "primaryDamage",
-  "secondaryDamage", "runAndDrive", "keys", "description", "conditionNotes",
-  "adminNotes", "lastVerifiedAt",
+  "make",
+  "model",
+  "year",
+  "trim",
+  "vin",
+  "lotNumber",
+  "provider",
+  "sourceUrl",
+  "location",
+  "auctionAt",
+  "auctionTimezone",
+  "auctionStatus",
+  "currentBidCents",
+  "currentBidCurrency",
+  "reserveCents",
+  "reserveCurrency",
+  "mileage",
+  "mileageUnit",
+  "odometerStatus",
+  "engine",
+  "transmission",
+  "fuel",
+  "drivetrain",
+  "bodyStyle",
+  "exteriorColor",
+  "titleType",
+  "primaryDamage",
+  "secondaryDamage",
+  "runAndDrive",
+  "keys",
+  "description",
+  "conditionNotes",
+  "adminNotes",
+  "lastVerifiedAt",
 ];
 
-export const updateAuctionVehicleService = async (id, data = {}, admin = null) => {
+export const updateAuctionVehicleService = async (
+  id,
+  data = {},
+  admin = null,
+) => {
   validateObjectId(id, "auction vehicle ID");
   await assertManagerOwnsAuctionVehicle(admin, id);
   const vehicle = await AuctionVehicle.findById(id);
@@ -347,17 +422,47 @@ export const updateAuctionVehicleService = async (id, data = {}, admin = null) =
     if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
     const value = data[key];
     if (value === "" || value === null) {
-      if (["trim", "vin", "lotNumber", "sourceUrl", "odometerStatus", "engine", "transmission", "fuel", "drivetrain", "bodyStyle", "exteriorColor", "titleType", "primaryDamage", "secondaryDamage", "description", "conditionNotes", "adminNotes"].includes(key)) {
+      if (
+        [
+          "trim",
+          "vin",
+          "lotNumber",
+          "sourceUrl",
+          "odometerStatus",
+          "engine",
+          "transmission",
+          "fuel",
+          "drivetrain",
+          "bodyStyle",
+          "exteriorColor",
+          "titleType",
+          "primaryDamage",
+          "secondaryDamage",
+          "description",
+          "conditionNotes",
+          "adminNotes",
+        ].includes(key)
+      ) {
         vehicle.set(key, undefined);
       } else if (key === "auctionAt" || key === "lastVerifiedAt") {
         vehicle.set(key, null);
-      } else if (key === "currentBidCents" || key === "reserveCents" || key === "mileage") {
+      } else if (
+        key === "currentBidCents" ||
+        key === "reserveCents" ||
+        key === "mileage"
+      ) {
         vehicle.set(key, null);
       }
       continue;
     }
     if (key === "auctionStatus" && value !== vehicle.auctionStatus) {
-      pushHistory(vehicle, "auctionStatus", vehicle.auctionStatus, value, admin?._id);
+      pushHistory(
+        vehicle,
+        "auctionStatus",
+        vehicle.auctionStatus,
+        value,
+        admin?._id,
+      );
     }
     vehicle.set(key, value);
   }
@@ -367,18 +472,33 @@ export const updateAuctionVehicleService = async (id, data = {}, admin = null) =
   return updated;
 };
 
-export const setAuctionPublicationService = async (id, publicationStatus, admin = null) => {
+export const setAuctionPublicationService = async (
+  id,
+  publicationStatus,
+  admin = null,
+) => {
   validateObjectId(id, "auction vehicle ID");
   await assertManagerOwnsAuctionVehicle(admin, id);
   const vehicle = await AuctionVehicle.findById(id);
   if (!vehicle) throw new ApiError(404, "Auction vehicle not found");
-  if (!isPublicationTransitionAllowed(vehicle.publicationStatus, publicationStatus)) {
+  if (
+    !isPublicationTransitionAllowed(
+      vehicle.publicationStatus,
+      publicationStatus,
+    )
+  ) {
     throw new ApiError(
       409,
       `Cannot move an auction vehicle from ${vehicle.publicationStatus} to ${publicationStatus}`,
     );
   }
-  pushHistory(vehicle, "publicationStatus", vehicle.publicationStatus, publicationStatus, admin?._id);
+  pushHistory(
+    vehicle,
+    "publicationStatus",
+    vehicle.publicationStatus,
+    publicationStatus,
+    admin?._id,
+  );
   vehicle.publicationStatus = publicationStatus;
   await vehicle.save();
   return vehicle.toObject();
@@ -402,35 +522,56 @@ export const deleteAuctionVehicleService = async (id, admin = null) => {
 };
 
 // ─── Admin: vehicle images ───────────────────────────────────────────────────
-export const addAuctionImagesService = async (id, newImages = [], admin = null) => {
+export const addAuctionImagesService = async (
+  id,
+  newImages = [],
+  admin = null,
+) => {
   validateObjectId(id, "auction vehicle ID");
   await assertManagerOwnsAuctionVehicle(admin, id);
   const vehicle = await AuctionVehicle.findById(id).select("images");
   if (!vehicle) throw new ApiError(404, "Auction vehicle not found");
   if (vehicle.images.length + newImages.length > MAX_AUCTION_IMAGES) {
-    throw new ApiError(400, `An auction vehicle can have at most ${MAX_AUCTION_IMAGES} images`);
+    throw new ApiError(
+      400,
+      `An auction vehicle can have at most ${MAX_AUCTION_IMAGES} images`,
+    );
   }
   const updated = await AuctionVehicle.findOneAndUpdate(
     {
       _id: id,
       $expr: {
-        $lte: [{ $size: { $ifNull: ["$images", []] } }, MAX_AUCTION_IMAGES - newImages.length],
+        $lte: [
+          { $size: { $ifNull: ["$images", []] } },
+          MAX_AUCTION_IMAGES - newImages.length,
+        ],
       },
     },
     { $push: { images: { $each: newImages } } },
     { new: true, runValidators: true, select: "images" },
   ).lean();
-  if (!updated) throw new ApiError(409, "Listing changed while adding images. Please try again.");
+  if (!updated)
+    throw new ApiError(
+      409,
+      "Listing changed while adding images. Please try again.",
+    );
   return updated;
 };
 
-export const replaceAuctionImagesService = async (id, newImages = [], admin = null) => {
+export const replaceAuctionImagesService = async (
+  id,
+  newImages = [],
+  admin = null,
+) => {
   validateObjectId(id, "auction vehicle ID");
   await assertManagerOwnsAuctionVehicle(admin, id);
   const vehicle = await AuctionVehicle.findById(id).select("images");
   if (!vehicle) throw new ApiError(404, "Auction vehicle not found");
   if (!newImages.length || newImages.length > MAX_AUCTION_IMAGES) {
-    throw new ApiError(400, `Provide between 1 and ${MAX_AUCTION_IMAGES} images`);
+    throw new ApiError(
+      400,
+      `Provide between 1 and ${MAX_AUCTION_IMAGES} images`,
+    );
   }
   const oldImages = vehicle.images;
   const updated = await AuctionVehicle.findByIdAndUpdate(
@@ -458,7 +599,11 @@ export const removeAuctionImageService = async (id, publicId, admin = null) => {
   return updated;
 };
 
-export const reorderAuctionImagesService = async (id, orderedPublicIds = [], admin = null) => {
+export const reorderAuctionImagesService = async (
+  id,
+  orderedPublicIds = [],
+  admin = null,
+) => {
   validateObjectId(id, "auction vehicle ID");
   await assertManagerOwnsAuctionVehicle(admin, id);
   const vehicle = await AuctionVehicle.findById(id).select("images");
@@ -468,7 +613,10 @@ export const reorderAuctionImagesService = async (id, orderedPublicIds = [], adm
     currentIds.length === orderedPublicIds.length &&
     currentIds.every((pid) => orderedPublicIds.includes(pid));
   if (!sameSet) {
-    throw new ApiError(400, "Reorder list must contain exactly the vehicle's existing images");
+    throw new ApiError(
+      400,
+      "Reorder list must contain exactly the vehicle's existing images",
+    );
   }
   const byId = new Map(vehicle.images.map((img) => [img.public_id, img]));
   const reordered = orderedPublicIds.map((pid) => byId.get(pid));
@@ -482,24 +630,39 @@ export const reorderAuctionImagesService = async (id, orderedPublicIds = [], adm
 // ─── Guest: create request ───────────────────────────────────────────────────
 // Requestable only when the vehicle is published and its auction has not
 // been cancelled. Duplicate protection: (a) a client Idempotency-Key, (b)
-// the body hash, (c) same phone + vehicle within 24h — any hit returns the
+// the body hash, (c) same phone + vehicle within 24h   any hit returns the
 // existing request with replay:true instead of creating a second one.
-export const createAuctionRequestService = async (vehicleId, body = {}, idempotencyKey = null) => {
+export const createAuctionRequestService = async (
+  vehicleId,
+  body = {},
+  idempotencyKey = null,
+) => {
   validateObjectId(vehicleId, "auction vehicle ID");
-  const vehicle = await AuctionVehicle.findById(vehicleId).select("publicationStatus auctionStatus").lean();
+  const vehicle = await AuctionVehicle.findById(vehicleId)
+    .select("publicationStatus auctionStatus")
+    .lean();
   if (!vehicle) throw new ApiError(404, "Auction vehicle not found");
   if (vehicle.publicationStatus !== "published") {
     throw new ApiError(409, "This vehicle is not accepting requests right now");
   }
   if (vehicle.auctionStatus === "cancelled") {
-    throw new ApiError(409, "This auction was cancelled, so requests are closed");
+    throw new ApiError(
+      409,
+      "This auction was cancelled, so requests are closed",
+    );
   }
-  const requestHash = hashAuctionRequest({ ...body, vehicle: String(vehicleId) });
+  const requestHash = hashAuctionRequest({
+    ...body,
+    vehicle: String(vehicleId),
+  });
   if (idempotencyKey) {
     const existing = await AuctionRequest.findOne({ idempotencyKey }).lean();
     if (existing) return { request: existing, replay: true };
   }
-  const byHash = await AuctionRequest.findOne({ requestHash, vehicle: vehicleId }).lean();
+  const byHash = await AuctionRequest.findOne({
+    requestHash,
+    vehicle: vehicleId,
+  }).lean();
   if (byHash) return { request: byHash, replay: true };
   const since = new Date(Date.now() - REQUEST_DEDUPE_WINDOW_MS);
   const recent = await AuctionRequest.findOne({
@@ -536,7 +699,11 @@ export const listAuctionRequestsService = async (query = {}, admin = null) => {
   const [pageResult, total] = await Promise.all([
     runPagedQuery(
       AuctionRequest.find(filter)
-        .populate({ path: "vehicle", select: "slug make model year lotNumber provider auctionStatus publicationStatus images.url" })
+        .populate({
+          path: "vehicle",
+          select:
+            "slug make model year lotNumber provider auctionStatus publicationStatus images.url",
+        })
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip),
       limit,
@@ -552,20 +719,32 @@ export const listAuctionRequestsService = async (query = {}, admin = null) => {
 export const getAuctionRequestService = async (id, admin = null) => {
   validateObjectId(id, "request ID");
   const request = await AuctionRequest.findById(id)
-    .populate({ path: "vehicle", select: "slug make model year lotNumber provider auctionStatus publicationStatus images.url currentBidCents currentBidCurrency" })
+    .populate({
+      path: "vehicle",
+      select:
+        "slug make model year lotNumber provider auctionStatus publicationStatus images.url currentBidCents currentBidCurrency",
+    })
     .lean();
   if (!request) throw new ApiError(404, "Request not found");
   await assertManagerOwnsAuctionRequest(admin, request);
   return request;
 };
 
-export const updateAuctionRequestStatusService = async (id, status, note, admin = null) => {
+export const updateAuctionRequestStatusService = async (
+  id,
+  status,
+  note,
+  admin = null,
+) => {
   validateObjectId(id, "request ID");
   const request = await AuctionRequest.findById(id);
   if (!request) throw new ApiError(404, "Request not found");
   await assertManagerOwnsAuctionRequest(admin, request);
   if (!isRequestTransitionAllowed(request.status, status)) {
-    throw new ApiError(409, `Cannot move a request from ${request.status} to ${status}`);
+    throw new ApiError(
+      409,
+      `Cannot move a request from ${request.status} to ${status}`,
+    );
   }
   // Atomic guarded transition: a concurrent status change wins the race
   // and this update reports 409 instead of silently overwriting it.
@@ -574,24 +753,42 @@ export const updateAuctionRequestStatusService = async (id, status, note, admin 
     {
       $set: { status },
       $push: {
-        history: { status, by: admin?._id || null, at: new Date(), note: note || null },
-        ...(note ? { internalNotes: { note, by: admin?._id || null, at: new Date() } } : {}),
+        history: {
+          status,
+          by: admin?._id || null,
+          at: new Date(),
+          note: note || null,
+        },
+        ...(note
+          ? { internalNotes: { note, by: admin?._id || null, at: new Date() } }
+          : {}),
       },
     },
     { new: true },
   ).lean();
-  if (!updated) throw new ApiError(409, "Request changed while updating. Please try again.");
+  if (!updated)
+    throw new ApiError(
+      409,
+      "Request changed while updating. Please try again.",
+    );
   return updated;
 };
 
 // ─── Admin: quotations ───────────────────────────────────────────────────────
-export const createQuotationService = async (requestId, body = {}, admin = null) => {
+export const createQuotationService = async (
+  requestId,
+  body = {},
+  admin = null,
+) => {
   validateObjectId(requestId, "request ID");
   const request = await AuctionRequest.findById(requestId);
   if (!request) throw new ApiError(404, "Request not found");
   await assertManagerOwnsAuctionRequest(admin, request);
   if (["rejected", "cancelled", "expired", "closed"].includes(request.status)) {
-    throw new ApiError(409, `Cannot create a quotation for a ${request.status} request`);
+    throw new ApiError(
+      409,
+      `Cannot create a quotation for a ${request.status} request`,
+    );
   }
   // Fee check happens BEFORE any write: a safar_service_fee line must
   // equal the configured fee exactly (see auctionMoney.js).
@@ -607,7 +804,7 @@ export const createQuotationService = async (requestId, body = {}, admin = null)
     .select("version")
     .lean();
   const version = (latest?.version || 0) + 1;
-  // Supersede previous draft/sent quotations only — an APPROVED quotation
+  // Supersede previous draft/sent quotations only   an APPROVED quotation
   // is never auto-superseded; it stays the basis for bids until a new
   // quotation is itself approved by the customer.
   const previous = await AuctionQuotation.find({
@@ -638,10 +835,23 @@ export const createQuotationService = async (requestId, body = {}, admin = null)
       { $set: { status: "superseded" } },
     );
   }
-  if (!["quotation_in_preparation", "quotation_sent", "awaiting_customer_approval"].includes(request.status)) {
+  if (
+    ![
+      "quotation_in_preparation",
+      "quotation_sent",
+      "awaiting_customer_approval",
+    ].includes(request.status)
+  ) {
     await AuctionRequest.findByIdAndUpdate(requestId, {
       $set: { status: "quotation_in_preparation" },
-      $push: { history: { status: "quotation_in_preparation", by: admin?._id || null, at: new Date(), note: null } },
+      $push: {
+        history: {
+          status: "quotation_in_preparation",
+          by: admin?._id || null,
+          at: new Date(),
+          note: null,
+        },
+      },
     });
   }
   return quotation.toObject();
@@ -649,20 +859,29 @@ export const createQuotationService = async (requestId, body = {}, admin = null)
 
 export const listQuotationsService = async (requestId, admin = null) => {
   validateObjectId(requestId, "request ID");
-  const request = await AuctionRequest.findById(requestId).select("vehicle").lean();
+  const request = await AuctionRequest.findById(requestId)
+    .select("vehicle")
+    .lean();
   if (!request) throw new ApiError(404, "Request not found");
   await assertManagerOwnsAuctionRequest(admin, request);
-  return AuctionQuotation.find({ request: requestId }).sort({ version: -1 }).lean();
+  return AuctionQuotation.find({ request: requestId })
+    .sort({ version: -1 })
+    .lean();
 };
 
 export const sendQuotationService = async (quotationId, admin = null) => {
   validateObjectId(quotationId, "quotation ID");
   const quotation = await AuctionQuotation.findById(quotationId);
   if (!quotation) throw new ApiError(404, "Quotation not found");
-  const request = await AuctionRequest.findById(quotation.request).select("vehicle").lean();
+  const request = await AuctionRequest.findById(quotation.request)
+    .select("vehicle")
+    .lean();
   await assertManagerOwnsAuctionRequest(admin, request);
   if (quotation.status !== "draft") {
-    throw new ApiError(409, `Only a draft quotation can be sent (current: ${quotation.status})`);
+    throw new ApiError(
+      409,
+      `Only a draft quotation can be sent (current: ${quotation.status})`,
+    );
   }
   quotation.status = "sent";
   quotation.sentAt = new Date();
@@ -672,24 +891,43 @@ export const sendQuotationService = async (quotationId, admin = null) => {
   });
   await AuctionRequest.findByIdAndUpdate(quotation.request, {
     $set: { status: "quotation_sent" },
-    $push: { history: { status: "quotation_sent", by: admin?._id || null, at: new Date(), note: null } },
+    $push: {
+      history: {
+        status: "quotation_sent",
+        by: admin?._id || null,
+        at: new Date(),
+        note: null,
+      },
+    },
   });
   return quotation.toObject();
 };
 
-// Approving records the CUSTOMER's decision (reported by the admin —
+// Approving records the CUSTOMER's decision (reported by the admin
 // there is no customer login in this phase). Only a sent quotation whose
 // validUntil has not passed can be approved.
-export const approveQuotationService = async (quotationId, byCustomerName, admin = null) => {
+export const approveQuotationService = async (
+  quotationId,
+  byCustomerName,
+  admin = null,
+) => {
   validateObjectId(quotationId, "quotation ID");
   const quotation = await AuctionQuotation.findById(quotationId);
   if (!quotation) throw new ApiError(404, "Quotation not found");
-  const request = await AuctionRequest.findById(quotation.request).select("vehicle").lean();
+  const request = await AuctionRequest.findById(quotation.request)
+    .select("vehicle")
+    .lean();
   await assertManagerOwnsAuctionRequest(admin, request);
   if (quotation.status !== "sent") {
-    throw new ApiError(409, `Only a sent quotation can be approved (current: ${quotation.status})`);
+    throw new ApiError(
+      409,
+      `Only a sent quotation can be approved (current: ${quotation.status})`,
+    );
   }
-  if (quotation.validUntil && new Date(quotation.validUntil).getTime() < Date.now()) {
+  if (
+    quotation.validUntil &&
+    new Date(quotation.validUntil).getTime() < Date.now()
+  ) {
     throw new ApiError(409, "This quotation has expired");
   }
   quotation.status = "approved";
@@ -697,32 +935,59 @@ export const approveQuotationService = async (quotationId, byCustomerName, admin
   await quotation.save();
   await AuctionRequest.findByIdAndUpdate(quotation.request, {
     $set: { status: "approved_by_customer" },
-    $push: { history: { status: "approved_by_customer", by: admin?._id || null, at: new Date(), note: null } },
+    $push: {
+      history: {
+        status: "approved_by_customer",
+        by: admin?._id || null,
+        at: new Date(),
+        note: null,
+      },
+    },
   });
   return quotation.toObject();
 };
 
-export const rejectQuotationService = async (quotationId, byCustomerName, admin = null) => {
+export const rejectQuotationService = async (
+  quotationId,
+  byCustomerName,
+  admin = null,
+) => {
   validateObjectId(quotationId, "quotation ID");
   const quotation = await AuctionQuotation.findById(quotationId);
   if (!quotation) throw new ApiError(404, "Quotation not found");
-  const request = await AuctionRequest.findById(quotation.request).select("vehicle").lean();
+  const request = await AuctionRequest.findById(quotation.request)
+    .select("vehicle")
+    .lean();
   await assertManagerOwnsAuctionRequest(admin, request);
   if (quotation.status !== "sent") {
-    throw new ApiError(409, `Only a sent quotation can be rejected (current: ${quotation.status})`);
+    throw new ApiError(
+      409,
+      `Only a sent quotation can be rejected (current: ${quotation.status})`,
+    );
   }
   quotation.status = "rejected";
   quotation.decision = { decision: "rejected", at: new Date(), byCustomerName };
   await quotation.save();
   await AuctionRequest.findByIdAndUpdate(quotation.request, {
     $set: { status: "quotation_in_preparation" },
-    $push: { history: { status: "quotation_in_preparation", by: admin?._id || null, at: new Date(), note: "Quotation rejected by customer" } },
+    $push: {
+      history: {
+        status: "quotation_in_preparation",
+        by: admin?._id || null,
+        at: new Date(),
+        note: "Quotation rejected by customer",
+      },
+    },
   });
   return quotation.toObject();
 };
 
 // ─── Admin: bids ─────────────────────────────────────────────────────────────
-export const createBidRecordService = async (requestId, body = {}, admin = null) => {
+export const createBidRecordService = async (
+  requestId,
+  body = {},
+  admin = null,
+) => {
   validateObjectId(requestId, "request ID");
   const request = await AuctionRequest.findById(requestId);
   if (!request) throw new ApiError(404, "Request not found");
@@ -740,7 +1005,8 @@ export const createBidRecordService = async (requestId, body = {}, admin = null)
   });
   if (!check.ok) {
     const messages = {
-      quotation_not_approved: "Bids can only be recorded against an approved quotation",
+      quotation_not_approved:
+        "Bids can only be recorded against an approved quotation",
       quotation_expired: "The approved quotation has expired",
       invalid_bid_amount: "Bid amount is invalid",
       bid_exceeds_approved_max: "Bid exceeds the customer-approved maximum bid",
@@ -766,32 +1032,53 @@ export const createBidRecordService = async (requestId, body = {}, admin = null)
 
 export const listBidRecordsService = async (requestId, admin = null) => {
   validateObjectId(requestId, "request ID");
-  const request = await AuctionRequest.findById(requestId).select("vehicle").lean();
+  const request = await AuctionRequest.findById(requestId)
+    .select("vehicle")
+    .lean();
   if (!request) throw new ApiError(404, "Request not found");
   await assertManagerOwnsAuctionRequest(admin, request);
-  return AuctionBidRecord.find({ request: requestId }).sort({ bidAt: -1 }).lean();
+  return AuctionBidRecord.find({ request: requestId })
+    .sort({ bidAt: -1 })
+    .lean();
 };
 
 // ─── Admin: shipments ────────────────────────────────────────────────────────
-export const createShipmentService = async (requestId, body = {}, admin = null) => {
+export const createShipmentService = async (
+  requestId,
+  body = {},
+  admin = null,
+) => {
   validateObjectId(requestId, "request ID");
   const request = await AuctionRequest.findById(requestId);
   if (!request) throw new ApiError(404, "Request not found");
   await assertManagerOwnsAuctionRequest(admin, request);
   const existing = await AuctionShipment.findOne({ request: requestId }).lean();
-  if (existing) throw new ApiError(409, "A shipment already exists for this request");
-  const wonBid = await AuctionBidRecord.findOne({ request: requestId, result: "won" })
+  if (existing)
+    throw new ApiError(409, "A shipment already exists for this request");
+  const wonBid = await AuctionBidRecord.findOne({
+    request: requestId,
+    result: "won",
+  })
     .sort({ bidAt: -1 })
     .lean();
   if (!wonBid) {
-    throw new ApiError(409, "A shipment can only be created after a bid is won");
+    throw new ApiError(
+      409,
+      "A shipment can only be created after a bid is won",
+    );
   }
   let bidRecord = wonBid;
   if (body.bidRecordId) {
     validateObjectId(body.bidRecordId, "bid record ID");
-    const named = await AuctionBidRecord.findOne({ _id: body.bidRecordId, request: requestId }).lean();
+    const named = await AuctionBidRecord.findOne({
+      _id: body.bidRecordId,
+      request: requestId,
+    }).lean();
     if (!named || named.result !== "won") {
-      throw new ApiError(409, "The named bid record is not a won bid for this request");
+      throw new ApiError(
+        409,
+        "The named bid record is not a won bid for this request",
+      );
     }
     bidRecord = named;
   }
@@ -811,9 +1098,19 @@ export const createShipmentService = async (requestId, body = {}, admin = null) 
 };
 
 const SHIPMENT_EDITABLE_FIELDS = [
-  "purchaseStatus", "pickupStatus", "exportStatus", "shippingMethod",
-  "shipmentRef", "vessel", "container", "tracking", "estimatedDeparture",
-  "actualDeparture", "estimatedArrival", "actualArrival", "customsStatus",
+  "purchaseStatus",
+  "pickupStatus",
+  "exportStatus",
+  "shippingMethod",
+  "shipmentRef",
+  "vessel",
+  "container",
+  "tracking",
+  "estimatedDeparture",
+  "actualDeparture",
+  "estimatedArrival",
+  "actualArrival",
+  "customsStatus",
   "deliveryStatus",
 ];
 
@@ -821,26 +1118,40 @@ export const updateShipmentService = async (id, body = {}, admin = null) => {
   validateObjectId(id, "shipment ID");
   const shipment = await AuctionShipment.findById(id);
   if (!shipment) throw new ApiError(404, "Shipment not found");
-  const request = await AuctionRequest.findById(shipment.request).select("vehicle").lean();
+  const request = await AuctionRequest.findById(shipment.request)
+    .select("vehicle")
+    .lean();
   await assertManagerOwnsAuctionRequest(admin, request);
   for (const key of SHIPMENT_EDITABLE_FIELDS) {
-    if (Object.prototype.hasOwnProperty.call(body, key)) shipment.set(key, body[key]);
+    if (Object.prototype.hasOwnProperty.call(body, key))
+      shipment.set(key, body[key]);
   }
   if (Array.isArray(body.confirmedLines)) {
     // Confirmed charges replace the whole list (admin re-enters the full
     // confirmed set); they are never merged into quotation estimates.
     for (const line of body.confirmedLines) {
       if (!Number.isInteger(line.amountCents) || line.amountCents < 0) {
-        throw new ApiError(400, "Confirmed line amounts must be non-negative integer cents");
+        throw new ApiError(
+          400,
+          "Confirmed line amounts must be non-negative integer cents",
+        );
       }
     }
     shipment.confirmedLines = body.confirmedLines;
   }
   if (body.customerUpdate) {
-    shipment.customerUpdates.push({ message: body.customerUpdate, at: new Date(), by: admin?._id || null });
+    shipment.customerUpdates.push({
+      message: body.customerUpdate,
+      at: new Date(),
+      by: admin?._id || null,
+    });
   }
   if (body.internalNote) {
-    shipment.internalNotes.push({ note: body.internalNote, by: admin?._id || null, at: new Date() });
+    shipment.internalNotes.push({
+      note: body.internalNote,
+      by: admin?._id || null,
+      at: new Date(),
+    });
   }
   await shipment.save();
   return shipment.toObject();
@@ -848,7 +1159,9 @@ export const updateShipmentService = async (id, body = {}, admin = null) => {
 
 export const getShipmentByRequestService = async (requestId, admin = null) => {
   validateObjectId(requestId, "request ID");
-  const request = await AuctionRequest.findById(requestId).select("vehicle").lean();
+  const request = await AuctionRequest.findById(requestId)
+    .select("vehicle")
+    .lean();
   if (!request) throw new ApiError(404, "Request not found");
   await assertManagerOwnsAuctionRequest(admin, request);
   return AuctionShipment.findOne({ request: requestId }).lean();

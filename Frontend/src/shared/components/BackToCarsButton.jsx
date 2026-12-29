@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { ChevronLeftIcon } from "./icons.jsx";
 
-// Reusable "< Cars" back button — the same button above "Your Favorites"
+// Reusable "< Cars" back button   the same button above "Your Favorites"
 // and at the top of the car details page. The chevron mirrors in RTL.
 export const BackToCarsButton = ({ className = "" }) => {
   const { t } = useTranslation("catalog");

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { formatCents } from "../utils/auctionMoney.js";
 
-// Expense breakdown — renders ONLY the lines a quotation actually has.
+// Expense breakdown   renders ONLY the lines a quotation actually has.
 // Nothing is invented: no estimate exists → the parent shows noEstimate
 // instead of this component. The SAFAR fee line is labelled, never hidden.
 export const ExpenseBreakdown = ({ quotation }) => {
@@ -9,15 +9,25 @@ export const ExpenseBreakdown = ({ quotation }) => {
   if (!quotation) return null;
   return (
     <div className="rounded-premium-lg border border-card bg-card p-5 shadow-card">
-      <h3 className="font-display text-lg font-semibold text-bone">{t("quotation.lines")}</h3>
+      <h3 className="font-display text-lg font-semibold text-bone">
+        {t("quotation.lines")}
+      </h3>
       <dl className="mt-4 space-y-2">
         {quotation.lines.map((line, i) => (
-          <div key={i} className="flex items-baseline justify-between gap-3 text-sm">
+          <div
+            key={i}
+            className="flex items-baseline justify-between gap-3 text-sm"
+          >
             <dt className="text-ash">
-              {line.category === "safar_service_fee" ? t("quotation.feeLine") : line.description}
+              {line.category === "safar_service_fee"
+                ? t("quotation.feeLine")
+                : line.description}
             </dt>
             <dd className="font-mono font-semibold text-bone" dir="ltr">
-              {formatCents(line.amountCents, line.currency || quotation.currency)}
+              {formatCents(
+                line.amountCents,
+                line.currency || quotation.currency,
+              )}
             </dd>
           </div>
         ))}

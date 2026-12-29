@@ -38,11 +38,11 @@ const SpecCell = ({ icon: Icon, label, value }) => {
 };
 
 /**
- * SpecsGrid — the "Specification" section (spec requirement #15), rendered
+ * SpecsGrid   the "Specification" section (spec requirement #15), rendered
  * directly below the image gallery on the details page (see
- * CarDetailsPage.jsx). Covers every field the spec calls out — Make/Model/
+ * CarDetailsPage.jsx). Covers every field the spec calls out   Make/Model/
  * Year/Price+Currency/Mileage+Unit/Fuel/Transmission/Engine/
- * Condition/Color/VIN/Province+City/Import date — in one place, so it's
+ * Condition/Color/VIN/Province+City/Import date   in one place, so it's
  * intentionally the ONLY place these are repeated (title/price panel above
  * it stay focused on the at-a-glance figures, not a full spec dump).
  */
@@ -54,77 +54,105 @@ export const SpecsGrid = ({ car }) => {
   // price panel directly above this table).
   const isUsa = car.province === LOCATION_USA_AUCTION;
   return (
-  <div className="grid sm:grid-cols-2 gap-x-10">
-    <div>
-      <SpecCell icon={AwardIcon} label={t("specs.brand")} value={car.brand} />
-      <SpecCell icon={CarSilhouetteIcon} label={t("specs.model")} value={car.model} />
-      <SpecCell icon={CalendarIcon} label={t("specs.year")} value={car.year} />
-      <SpecCell
-        icon={BanknoteIcon}
-        label={t("specs.price")}
-        value={
-          isUsa
-            ? formatPrice(usaEstimatedTotal(car), "USD")
-            : formatPrice(car.price, car.currency)
-        }
-      />
-      <SpecCell
-        icon={GaugeIcon}
-        label={t("specs.mileage")}
-        value={formatMileage(car.mileage, car.mileageUnit)}
-      />
-      <SpecCell
-        icon={CheckCircleIcon}
-        label={t("specs.condition")}
-        value={label("condition", car.condition)}
-      />
-      <SpecCell icon={PaletteIcon} label={t("specs.color")} value={car.color} />
-      <SpecCell icon={PaletteIcon} label={t("specs.interior")} value={car.interiorColor} />
+    <div className="grid sm:grid-cols-2 gap-x-10">
+      <div>
+        <SpecCell icon={AwardIcon} label={t("specs.brand")} value={car.brand} />
+        <SpecCell
+          icon={CarSilhouetteIcon}
+          label={t("specs.model")}
+          value={car.model}
+        />
+        <SpecCell
+          icon={CalendarIcon}
+          label={t("specs.year")}
+          value={car.year}
+        />
+        <SpecCell
+          icon={BanknoteIcon}
+          label={t("specs.price")}
+          value={
+            isUsa
+              ? formatPrice(usaEstimatedTotal(car), "USD")
+              : formatPrice(car.price, car.currency)
+          }
+        />
+        <SpecCell
+          icon={GaugeIcon}
+          label={t("specs.mileage")}
+          value={formatMileage(car.mileage, car.mileageUnit)}
+        />
+        <SpecCell
+          icon={CheckCircleIcon}
+          label={t("specs.condition")}
+          value={label("condition", car.condition)}
+        />
+        <SpecCell
+          icon={PaletteIcon}
+          label={t("specs.color")}
+          value={car.color}
+        />
+        <SpecCell
+          icon={PaletteIcon}
+          label={t("specs.interior")}
+          value={car.interiorColor}
+        />
+      </div>
+      <div>
+        <SpecCell
+          icon={FuelIcon}
+          label={t("specs.fuelType")}
+          value={label("fuelType", car.fuelType)}
+        />
+        <SpecCell
+          icon={CarFrontIcon}
+          label={t("specs.bodyType")}
+          value={label("bodyType", car.bodyType)}
+        />
+        <SpecCell
+          icon={GearIcon}
+          label={t("specs.transmission")}
+          value={label("transmission", car.transmission)}
+        />
+        <SpecCell
+          icon={EngineIcon}
+          label={t("specs.engine")}
+          value={
+            isUsa && car.engineType
+              ? car.engineType
+              : car.engineCC
+                ? t("specs.engineCc", { value: car.engineCC })
+                : null
+          }
+        />
+        {/* USA listings show the entered address (or "USA"), never the
+          province label   see publicCarLocation. */}
+        <SpecCell
+          icon={MapPinIcon}
+          label={t("specs.location")}
+          value={publicCarLocation(car)}
+        />
+        <SpecCell
+          icon={HashIcon}
+          label={t("specs.vin")}
+          value={
+            car.vin ? <span className="ltr-isolate">{car.vin}</span> : null
+          }
+        />
+        <SpecCell
+          icon={HashIcon}
+          label={t("specs.registrationNumber")}
+          value={
+            car.registrationNumber ? (
+              <span className="ltr-isolate">{car.registrationNumber}</span>
+            ) : null
+          }
+        />
+        <SpecCell
+          icon={CalendarIcon}
+          label={t("specs.imported")}
+          value={formatDate(car.importedDate)}
+        />
+      </div>
     </div>
-    <div>
-      <SpecCell icon={FuelIcon} label={t("specs.fuelType")}
-        value={label("fuelType", car.fuelType)} />
-      <SpecCell
-        icon={CarFrontIcon}
-        label={t("specs.bodyType")}
-        value={label("bodyType", car.bodyType)}
-      />
-      <SpecCell icon={GearIcon} label={t("specs.transmission")}
-        value={label("transmission", car.transmission)} />
-      <SpecCell
-        icon={EngineIcon}
-        label={t("specs.engine")}
-        value={
-          isUsa && car.engineType
-            ? car.engineType
-            : car.engineCC
-              ? t("specs.engineCc", { value: car.engineCC })
-              : null
-        }
-      />
-      {/* USA listings show the entered address (or "USA"), never the
-          province label — see publicCarLocation. */}
-      <SpecCell icon={MapPinIcon} label={t("specs.location")} value={publicCarLocation(car)} />
-      <SpecCell
-        icon={HashIcon}
-        label={t("specs.vin")}
-        value={car.vin ? <span className="ltr-isolate">{car.vin}</span> : null}
-      />
-      <SpecCell
-        icon={HashIcon}
-        label={t("specs.registrationNumber")}
-        value={
-          car.registrationNumber ? (
-            <span className="ltr-isolate">{car.registrationNumber}</span>
-          ) : null
-        }
-      />
-      <SpecCell
-        icon={CalendarIcon}
-        label={t("specs.imported")}
-        value={formatDate(car.importedDate)}
-      />
-    </div>
-  </div>
   );
 };

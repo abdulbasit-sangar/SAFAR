@@ -5,13 +5,17 @@ import { useOptionLabel } from "../../i18n/optionLabels.js";
 import { CheckSquareIcon, SquareIcon, ChevronDownIcon } from "./icons.jsx";
 
 /**
- * FeaturesSelector — grouped checkbox picker for Vehicle Features.
+ * FeaturesSelector   grouped checkbox picker for Vehicle Features.
  * `featureGroups` comes from GET /api/cars/options (single source of truth
- * — see backend/constants/car.constants.js), never hardcoded here.
+ *   see backend/constants/car.constants.js), never hardcoded here.
  * `selected` / `onChange` follow the same controlled-array pattern as the
  * rest of the create-listing form.
  */
-export const FeaturesSelector = ({ featureGroups = [], selected = [], onChange }) => {
+export const FeaturesSelector = ({
+  featureGroups = [],
+  selected = [],
+  onChange,
+}) => {
   const { t } = useTranslation();
   const label = useOptionLabel();
   // Track collapsed (not open) groups so all are open by default even when
@@ -50,10 +54,15 @@ export const FeaturesSelector = ({ featureGroups = [], selected = [], onChange }
       <div className="space-y-2">
         {featureGroups.map(({ group, features }) => {
           const isOpen = !closedGroups.has(group);
-          const groupSelectedCount = features.filter((f) => selectedSet.has(f)).length;
+          const groupSelectedCount = features.filter((f) =>
+            selectedSet.has(f),
+          ).length;
 
           return (
-            <div key={group} className="border border-card rounded-xl overflow-hidden bg-white/40">
+            <div
+              key={group}
+              className="border border-card rounded-xl overflow-hidden bg-white/40"
+            >
               <button
                 type="button"
                 onClick={() => toggleGroup(group)}
@@ -84,7 +93,9 @@ export const FeaturesSelector = ({ featureGroups = [], selected = [], onChange }
                         key={feature}
                         className={clsx(
                           "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm cursor-pointer select-none transition-colors",
-                          checked ? "bg-brass/10 text-brass-dark" : "text-ash hover:bg-graphite-800",
+                          checked
+                            ? "bg-brass/10 text-brass-dark"
+                            : "text-ash hover:bg-graphite-800",
                         )}
                       >
                         <input
@@ -98,7 +109,9 @@ export const FeaturesSelector = ({ featureGroups = [], selected = [], onChange }
                         ) : (
                           <SquareIcon className="h-[18px] w-[18px] text-icon-secondary shrink-0" />
                         )}
-                        <span className="truncate">{label("feature", feature)}</span>
+                        <span className="truncate">
+                          {label("feature", feature)}
+                        </span>
                       </label>
                     );
                   })}

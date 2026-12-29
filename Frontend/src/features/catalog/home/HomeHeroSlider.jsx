@@ -30,9 +30,7 @@ const SLIDES = [
     titleKey: "slider.slides.imported.title",
     subtitleKey: "slider.slides.imported.subtitle",
     positionClass: "object-center",
-    ctas: [
-      { labelKey: "slider.slides.imported.cta", to: "/imported-cars" },
-    ],
+    ctas: [{ labelKey: "slider.slides.imported.cta", to: "/imported-cars" }],
   },
   {
     id: "dubai",
@@ -82,8 +80,8 @@ const SLIDES = [
 
 // Infinite loop: the track carries a clone of the last slide before the
 // first slide and a clone of the first slide after the last slide, so
-// every forward step — including the wrap from the last slide back to
-// the first — is the same one-slide move in the same direction. When a
+// every forward step   including the wrap from the last slide back to
+// the first   is the same one-slide move in the same direction. When a
 // clone finishes sliding into view, the track snaps back to the real
 // slide with the transition switched off; the clone and the real slide
 // look identical, so the snap is invisible and the loop never ends,
@@ -160,7 +158,7 @@ const resolveVariant = (slideVariant, isDarkSite) => {
   if (!isDarkSite) return VARIANTS[slideVariant];
   if (slideVariant === "light") return DARK_SITE_LIGHT;
   // Dark slides in dark mode: same band and text, but the bright blue button
-  // — their usual button (bg-graphite-950) turns near-black on the dark band.
+  //   their usual button (bg-graphite-950) turns near-black on the dark band.
   return {
     ...VARIANTS[slideVariant],
     cta: DARK_SITE_CTA,
@@ -203,7 +201,7 @@ const slideImage = (slide) =>
 // One step from a track position, forward (+1) or back (-1). If the
 // track is sitting on a clone because the snap did not run (reduced
 // motion has no transition, so no transitionend fires), resolve to the
-// matching real slide first — the step always lands on a real panel,
+// matching real slide first   the step always lands on a real panel,
 // never past the end of the track.
 const advancePos = (value, delta) => {
   const resolved =
@@ -227,7 +225,7 @@ export const HomeHeroSlider = () => {
   const active = (((pos - 1) % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT;
   const activeVariant = resolveVariant(SLIDES[active].variant, isDarkSite);
   // Bare arrows need a color that reads on the slide behind them: white on
-  // dark backgrounds, navy on the light slide (light mode only — in dark
+  // dark backgrounds, navy on the light slide (light mode only   in dark
   // mode every background is dark, so the arrows stay white).
   const arrowsOnDark = SLIDES[active].variant === "dark" || isDarkSite;
   const arrowColorClass = arrowsOnDark ? "text-white" : "text-brand-navy";
@@ -240,7 +238,7 @@ export const HomeHeroSlider = () => {
   // A clone has finished sliding into view: snap back to the identical
   // real slide with the transition off, so the loop continues without
   // any visible jump. Only the track's own transform transition counts
-  // — transitionend bubbles up from the pictures and buttons too.
+  //   transitionend bubbles up from the pictures and buttons too.
   const handleTransitionEnd = (event) => {
     if (event.target !== event.currentTarget) return;
     if (event.propertyName !== "transform") return;
@@ -313,7 +311,7 @@ export const HomeHeroSlider = () => {
     if (Math.abs(delta) < 40) return;
 
     // Swipe left (finger moves left) shows the next slide, swipe right
-    // the previous one — the same in every language, because the track
+    // the previous one   the same in every language, because the track
     // itself always moves the same way.
     stepBy(delta < 0 ? 1 : -1);
   };
@@ -362,7 +360,7 @@ export const HomeHeroSlider = () => {
               role="group"
               aria-roledescription="slide"
               aria-label={t("slider.goToSlide", {
-                number: (index + SLIDE_COUNT - 1) % SLIDE_COUNT + 1,
+                number: ((index + SLIDE_COUNT - 1) % SLIDE_COUNT) + 1,
               })}
               aria-hidden={!isActive}
             >
@@ -465,7 +463,7 @@ export const HomeHeroSlider = () => {
                 </div>
               </div>
 
-              {/* Photo panel — slide 1 only: whole picture, best fit, floating 3D shadow. Other slides: the picture covers the whole panel on every device, so no dark-blue panel background shows at the edges; on phones the crop is biased per slide (see positionClass) so the subject stays in frame; on tablet/desktop they keep the slanted cover panel + vignette exactly as before. */}
+              {/* Photo panel   slide 1 only: whole picture, best fit, floating 3D shadow. Other slides: the picture covers the whole panel on every device, so no dark-blue panel background shows at the edges; on phones the crop is biased per slide (see positionClass) so the subject stays in frame; on tablet/desktop they keep the slanted cover panel + vignette exactly as before. */}
               <div
                 className={
                   isHeroSlide
@@ -473,7 +471,7 @@ export const HomeHeroSlider = () => {
                     : `relative z-10 h-[220px] w-full shrink-0 overflow-hidden bg-[#071128] shadow-[-18px_0_38px_rgba(15,23,42,0.35)] sm:h-[240px] md:h-full md:w-[48%] md:flex-none ${photoClipClass(isRtl)}`
                 }
               >
-                {/* Sophisticated atmospheric depth overlay matching reference image — non-hero slides only; skipped on slide 1 so the whole 3D picture stays fully visible. */}
+                {/* Sophisticated atmospheric depth overlay matching reference image   non-hero slides only; skipped on slide 1 so the whole 3D picture stays fully visible. */}
                 {!isHeroSlide && (
                   <div
                     className="absolute inset-0 z-10 pointer-events-none"
@@ -518,7 +516,7 @@ export const HomeHeroSlider = () => {
         })}
       </div>
 
-      {/* Previous / next arrows — bare glyphs only: no background, border, or blur. */}
+      {/* Previous / next arrows   bare glyphs only: no background, border, or blur. */}
       <button
         type="button"
         aria-label={t("slider.prev")}

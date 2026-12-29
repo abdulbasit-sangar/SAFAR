@@ -3,17 +3,18 @@ import { WhatsappIcon, PhoneIcon, MapPinIcon } from "./icons.jsx";
 import { Button } from "./Button.jsx";
 
 /**
- * digitsOnly — strips everything except digits and a leading "+" so a phone
+ * digitsOnly   strips everything except digits and a leading "+" so a phone
  * number entered in any common format (spaces, dashes, parentheses) turns
- * into a valid wa.me / tel: target. Never hard-coded — always derived from
+ * into a valid wa.me / tel: target. Never hard-coded   always derived from
  * the seller's own stored number on the listing itself.
  */
-const digitsOnly = (phone) => (phone || "").replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+const digitsOnly = (phone) =>
+  (phone || "").replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
 
 /**
- * SellerCard — Seller Information section on the vehicle details page.
+ * SellerCard   Seller Information section on the vehicle details page.
  * Seller contact info now lives directly on the listing (Car.sellerPhone /
- * sellerWhatsapp / sellerLocation — set on Create Listing, not the admin
+ * sellerWhatsapp / sellerLocation   set on Create Listing, not the admin
  * profile), so a single admin/manager account can list vehicles for
  * different sellers. Renders nothing if the listing has none of these set
  * (e.g. an older listing created before this field existed).

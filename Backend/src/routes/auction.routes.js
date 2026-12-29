@@ -62,9 +62,9 @@ const admin = [verifyJWT, requireRole("superadmin", "seller", "manager")];
 const superadmin = [verifyJWT, requireRole("superadmin")];
 
 // ─── Public ──────────────────────────────────────────────────────────────────
-// GET / — published vehicles only (searchLimiter, like the car catalog).
+// GET /   published vehicles only (searchLimiter, like the car catalog).
 router.get("/", searchLimiter, validateAuctionQuery, listAuctionVehicles);
-// POST /:id/requests — guest endpoint, no account. CSRF-exempt exactly like
+// POST /:id/requests   guest endpoint, no account. CSRF-exempt exactly like
 // anonymous favorites (see csrf.middleware.js) and rate-limited per IP.
 router.post(
   "/:id/requests",
@@ -75,7 +75,12 @@ router.post(
 
 // ─── Admin (declared BEFORE /:slugOrId so "admin" is never read as a slug) ──
 router.get("/admin", ...admin, validateAuctionQuery, listAdminAuctionVehicles);
-router.get("/admin/requests", ...admin, validateAuctionQuery, listAuctionRequests);
+router.get(
+  "/admin/requests",
+  ...admin,
+  validateAuctionQuery,
+  listAuctionRequests,
+);
 router.get("/admin/requests/:id", ...admin, getAuctionRequest);
 router.patch(
   "/admin/requests/:id/status",
@@ -117,7 +122,12 @@ router.patch(
   validateQuotationDecision,
   rejectQuotation,
 );
-router.patch("/admin/shipments/:id", ...admin, validateShipmentUpdate, updateShipment);
+router.patch(
+  "/admin/shipments/:id",
+  ...admin,
+  validateShipmentUpdate,
+  updateShipment,
+);
 
 router.get("/admin/:id", ...admin, getAdminAuctionVehicle);
 router.post(
@@ -133,7 +143,13 @@ router.post(
   validateCreateAuctionVehicle,
   createAuctionVehicle,
 );
-router.patch("/:id", ...admin, normalizeVinField, validateUpdateAuctionVehicle, updateAuctionVehicle);
+router.patch(
+  "/:id",
+  ...admin,
+  normalizeVinField,
+  validateUpdateAuctionVehicle,
+  updateAuctionVehicle,
+);
 router.post(
   "/admin/:id/publish",
   ...admin,
@@ -198,7 +214,7 @@ router.patch(
 );
 router.delete("/:id", ...superadmin, deleteAuctionVehicle);
 
-// GET /:slugOrId — slug first, then ObjectId (service handles both).
+// GET /:slugOrId   slug first, then ObjectId (service handles both).
 router.get("/:slugOrId", getAuctionVehicle);
 
 export default router;

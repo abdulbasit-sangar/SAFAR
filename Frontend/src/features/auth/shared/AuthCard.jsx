@@ -2,7 +2,7 @@
  * Shared presentation shell for the auth flows (Login, Register, Manager
  * Register, Forgot/Reset Password). Pulls the repeated centered-card
  * layout, step heading, and error-banner markup that used to be copied
- * into each page into one place. No auth logic lives here — every page
+ * into each page into one place. No auth logic lives here   every page
  * still owns its own state, validation, and API calls.
  */
 export const AuthShell = ({ children }) => (
@@ -18,13 +18,21 @@ export const AuthHeading = ({ eyebrow, title, subtitle, compact = false }) => (
         {eyebrow}
       </p>
     )}
-    <h1 className={`font-display font-semibold text-bone ${compact ? "text-3xl" : "text-4xl"}`}>{title}</h1>
-    {subtitle && <p className="text-ash text-sm mt-2 leading-relaxed">{subtitle}</p>}
+    <h1
+      className={`font-display font-semibold text-bone ${compact ? "text-3xl" : "text-4xl"}`}
+    >
+      {title}
+    </h1>
+    {subtitle && (
+      <p className="text-ash text-sm mt-2 leading-relaxed">{subtitle}</p>
+    )}
   </div>
 );
 
 export const AuthCardPanel = ({ children, className = "" }) => (
-  <div className={`glass-panel-strong rounded-premium-lg p-6 sm:p-8 ${className}`}>
+  <div
+    className={`glass-panel-strong rounded-premium-lg p-6 sm:p-8 ${className}`}
+  >
     {children}
   </div>
 );
@@ -47,5 +55,7 @@ export const AuthFormError = ({ messages, children }) => {
 };
 
 export const AuthFootnote = ({ children }) => (
-  <p className="text-center text-ash text-xs mt-6 leading-relaxed">{children}</p>
+  <p className="text-center text-ash text-xs mt-6 leading-relaxed">
+    {children}
+  </p>
 );

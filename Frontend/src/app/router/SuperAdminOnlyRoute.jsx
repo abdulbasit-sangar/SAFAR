@@ -2,7 +2,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../../store/auth/AuthContext.jsx";
 import { Spinner } from "../../shared/components/Spinner.jsx";
 
-// Manager/Sub-Admin RBAC — frontend-only convenience guard for superadmin
+// Manager/Sub-Admin RBAC   frontend-only convenience guard for superadmin
 // pages (e.g. Manager Management). This is strictly a UX nicety: the real
 // authorization boundary is requireRole("superadmin") on the backend
 // routes, which a manager cannot bypass even by calling the API directly.

@@ -1,6 +1,6 @@
-/* Fonts are loaded once, in index.html (Inter only — spec requirement #7).
+/* Fonts are loaded once, in index.html (Inter only   spec requirement #7).
    This file previously ALSO imported Bricolage Grotesque + Inter + IBM
-   Plex Mono here, duplicating and conflicting with index.html's link tag —
+   Plex Mono here, duplicating and conflicting with index.html's link tag  
    removed as dead/duplicate font configuration (spec requirement #11). */
 @tailwind base;
 @tailwind components;
@@ -18,7 +18,7 @@
     /* Blue automotive-glass palette (gold -> blue, 2026-11-05). Token and
        class NAMES are kept stable (brass/bone/graphite/...) so every
        screen that already references these tokens updates together;
-       the names are legacy aliases now — `brass` means brand blue.
+       the names are legacy aliases now   `brass` means brand blue.
        Canonical new tokens: --color-brand* / `brand` in tailwind. */
     --color-graphite-50: #f8fafc;
     --color-graphite-100: #eff6ff;
@@ -64,7 +64,7 @@
     --section-light-text: #0f172a;
     --section-light-muted: #475569;
 
-    /* Bright glassmorphism surfaces — used sparingly (navbar, search,
+    /* Bright glassmorphism surfaces   used sparingly (navbar, search,
        filters, floating panels, modals), never as a whole-page treatment. */
     --glass-bg: rgba(255, 255, 255, 0.62);
     --glass-bg-strong: rgba(255, 255, 255, 0.8);
@@ -163,7 +163,7 @@
     color: #ffffff;
   }
 
-  /* Visible keyboard focus everywhere — never suppressed */
+  /* Visible keyboard focus everywhere   never suppressed */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -205,7 +205,7 @@
   .container-page {
     @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8;
   }
-    /* Wider, centered page container for vehicle listing tabs */
+  /* Wider, centered page container for vehicle listing tabs */
   .container-listing {
     @apply mx-auto w-full max-w-[1680px] px-4 sm:px-5 lg:px-6;
   }
@@ -252,7 +252,7 @@
       0 1px 4px rgba(15, 23, 42, 0.04);
   }
 
-  /* Bright, clear glassmorphism — reserved for floating/overlay surfaces:
+  /* Bright, clear glassmorphism   reserved for floating/overlay surfaces:
      navbar, search, filter panels, hero info cards, modals. */
   .glass-panel {
     background: var(--glass-bg);
@@ -277,7 +277,7 @@
     border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   }
 
-  /* Dashboard-chip: small glass pill used for vehicle spec/meta data —
+  /* Dashboard-chip: small glass pill used for vehicle spec/meta data  
      the recurring motif tying the automotive instrument-panel feel
      into the bright glass language. */
   .chip-glass {
@@ -340,7 +340,7 @@
     background-color: var(--color-brass) !important;
   }
   .bg-brass-light {
-    /* Round 2: DEEP blue, not light — see Block A header. Plain
+    /* Round 2: DEEP blue, not light   see Block A header. Plain
        bg-brass-light is unused; this value is what Tailwind clones
        into the auto-generated hover:bg-brass-light variant. */
     background-color: var(--color-brass-dark) !important;
@@ -364,7 +364,7 @@
      .bg-brass rule above) now recolor them from index.css alone, in
      both themes. Pasting tailwind.config.js + PATCHES.md is still the
      clean state, but index.css alone no longer leaves gold behind.
-     MECHANISM (verified against the built CSS — do not "fix" by adding
+     MECHANISM (verified against the built CSS   do not "fix" by adding
      more hand-written variant rules): Tailwind v3 auto-generates
      hover:/focus:/group-hover:/active: variants by CLONING the plain
      @layer utility rule, declarations and all. A hand-written variant
@@ -374,12 +374,12 @@
      pasted) and the hand-written rule is silently dropped. Proof:
      hover:border-brass/30, /50 (plain defined) survive blue, while
      hover:border-brass/35, /40 (plain missing) survived only as theme
-     gold — fixed by adding the plain /35, /40 rules below. Likewise
+     gold   fixed by adding the plain /35, /40 rules below. Likewise
      the generated hover:bg-brass-light literally carries the plain
      rule's comment and value, which is why the plain .bg-brass-light
      value below is the DEEP blue: plain bg-brass-light is used
      NOWHERE (all 6 call sites are hover:bg-brass-light on primary
-     buttons), so this only changes the hover — it deepens to #1D4ED8
+     buttons), so this only changes the hover   it deepens to #1D4ED8
      (light) / #38BDF8 (dark) instead of lightening to #60A5FA. */
   .text-brass-dark {
     color: var(--color-brass-dark) !important;
@@ -412,7 +412,7 @@
     border-color: rgb(37 99 235 / 0.3) !important;
   }
   .border-brass\/35 {
-    /* Round 2: plain counterpart required — without it Tailwind
+    /* Round 2: plain counterpart required   without it Tailwind
        generates hover:border-brass/35 from the theme (gold, if the
        old tailwind.config.js is still in place) and drops the
        hand-written hover rule. */
@@ -569,7 +569,7 @@
   }
   .text-icon-success {
     /* #15803D (dark green) rather than #16A34A: the mandated success
-       green is 3.30:1 on white — fine for icons, short of AA for text —
+       green is 3.30:1 on white   fine for icons, short of AA for text  
        so text/icons use the darker step (5.02:1). */
     color: #15803d !important;
   }
@@ -611,7 +611,7 @@
    - text-white / bg-black/* sit over photos or dark overlays → untouched.
    - Admin hardcoded hexes → their dark equivalents. */
 @layer utilities {
-  /* Text on the brand/accent background stays white in dark mode too —
+  /* Text on the brand/accent background stays white in dark mode too  
      white on light-blue accent keeps contrast on every theme. */
   html[data-theme="dark"] .text-graphite-950 {
     color: #ffffff !important;
@@ -625,7 +625,7 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  /* Hero — dark mode: darker glass search panel + dimmed background photo.
+  /* Hero   dark mode: darker glass search panel + dimmed background photo.
      Hook classes live in HeroSection.jsx / HeroSearchBar.jsx; light mode
      keeps the existing Tailwind classes untouched. */
   .hero-bg-img {
@@ -638,22 +638,30 @@
     background-color: rgb(0 0 0 / 0.42);
   }
   html[data-theme="dark"] .hero-shade-side {
-    background-image: linear-gradient(to right, rgb(0 0 0 / 0.5), transparent 55%, rgb(0 0 0 / 0.3));
+    background-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0.5),
+      transparent 55%,
+      rgb(0 0 0 / 0.3)
+    );
   }
   html[data-theme="dark"] .hero-shade-top {
-    background-image: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent 42%);
+    background-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.45),
+      transparent 42%
+    );
   }
- /* Dark mode: hero search panel becomes a solid dark card like the rest of the site */
-/* Dark mode: hero search panel uses the same dark glass as the navbar */
-html[data-theme="dark"] .hero-search-glass,
-html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
-  background: rgba(15, 23, 42, 0.72);
-  border-color: rgb(255 255 255 / 0.08);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 12px 40px rgb(0 0 0 / 0.5);
-}
-
+  /* Dark mode: hero search panel becomes a solid dark card like the rest of the site */
+  /* Dark mode: hero search panel uses the same dark glass as the navbar */
+  html[data-theme="dark"] .hero-search-glass,
+  html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
+    background: rgba(15, 23, 42, 0.72);
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 12px 40px rgb(0 0 0 / 0.5);
+  }
 
   html[data-theme="dark"] .card-light {
     box-shadow:
@@ -784,7 +792,9 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   html[data-theme="dark"] .focus-visible\:ring-brass\/70:focus-visible {
     --tw-ring-color: rgb(96 165 250 / 0.7) !important;
   }
-  html[data-theme="dark"] .peer:focus-visible ~ .peer-focus-visible\:ring-brass\/40 {
+  html[data-theme="dark"]
+    .peer:focus-visible
+    ~ .peer-focus-visible\:ring-brass\/40 {
     --tw-ring-color: rgb(96 165 250 / 0.4) !important;
   }
   html[data-theme="dark"] .hover\:bg-brass\/8:hover {
@@ -944,12 +954,16 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   .logo-dark {
     opacity: 0;
     visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s linear 200ms;
+    transition:
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
   }
   html[data-theme="dark"] .logo-light {
     opacity: 0;
     visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s linear 200ms;
+    transition:
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
   }
   html[data-theme="dark"] .logo-dark {
     opacity: 1;
@@ -973,7 +987,9 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   .theme-icon-sun {
     opacity: 0;
     visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s linear 200ms;
+    transition:
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
   }
   .theme-icon-moon {
     opacity: 1;
@@ -988,7 +1004,9 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   html[data-theme="dark"] .theme-icon-moon {
     opacity: 0;
     visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s linear 200ms;
+    transition:
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
   }
 
   /* Why Choose SAFAR highlighted words (AboutSafarSection.jsx):
@@ -1013,22 +1031,52 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
     background-color: #080f1e;
   }
   .hero-band--dark {
-    background-image: linear-gradient(to right, #080f1e 0%, #142747 55%, #1e40af 100%);
+    background-image: linear-gradient(
+      to right,
+      #080f1e 0%,
+      #142747 55%,
+      #1e40af 100%
+    );
   }
   html[dir="rtl"] .hero-band--dark {
-    background-image: linear-gradient(to left, #080f1e 0%, #142747 55%, #1e40af 100%);
+    background-image: linear-gradient(
+      to left,
+      #080f1e 0%,
+      #142747 55%,
+      #1e40af 100%
+    );
   }
   .hero-band--light {
-    background-image: linear-gradient(to right, #f8fafc 0%, #eff6ff 55%, #dbeafe 100%);
+    background-image: linear-gradient(
+      to right,
+      #f8fafc 0%,
+      #eff6ff 55%,
+      #dbeafe 100%
+    );
   }
   html[dir="rtl"] .hero-band--light {
-    background-image: linear-gradient(to left, #f8fafc 0%, #eff6ff 55%, #dbeafe 100%);
+    background-image: linear-gradient(
+      to left,
+      #f8fafc 0%,
+      #eff6ff 55%,
+      #dbeafe 100%
+    );
   }
   html[data-theme="dark"] .hero-band--light {
-    background-image: linear-gradient(to right, #0b1220 0%, #152a4e 55%, #1e40af 100%);
+    background-image: linear-gradient(
+      to right,
+      #0b1220 0%,
+      #152a4e 55%,
+      #1e40af 100%
+    );
   }
   html[data-theme="dark"][dir="rtl"] .hero-band--light {
-    background-image: linear-gradient(to left, #0b1220 0%, #152a4e 55%, #1e40af 100%);
+    background-image: linear-gradient(
+      to left,
+      #0b1220 0%,
+      #152a4e 55%,
+      #1e40af 100%
+    );
   }
   .hero-dotpattern {
     display: none;
@@ -1138,7 +1186,9 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   .hero-section[data-variant="light"] .hero-dot--active {
     background-color: var(--color-brand);
   }
-  html[data-theme="dark"] .hero-section[data-variant="light"] .hero-dot--active {
+  html[data-theme="dark"]
+    .hero-section[data-variant="light"]
+    .hero-dot--active {
     background-color: #ffffff;
   }
   .hero-dot--idle {
@@ -1156,7 +1206,9 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   html[data-theme="dark"] .hero-section[data-variant="light"] .hero-dot--idle {
     background-color: rgb(255 255 255 / 0.4);
   }
-  html[data-theme="dark"] .hero-section[data-variant="light"] .hero-dot--idle:hover {
+  html[data-theme="dark"]
+    .hero-section[data-variant="light"]
+    .hero-dot--idle:hover {
     background-color: rgb(255 255 255 / 0.7);
   }
 
@@ -1194,7 +1246,7 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
      rules above still win under html[data-theme="dark"]. This covers
      AdminLayout (sidebar/header borders, avatar tiles, eyebrow) and the
      warm surfaces in DashboardPage / ManageListings without touching
-     those components. Gold CTA buttons are NOT covered here — they are
+     those components. Gold CTA buttons are NOT covered here   they are
      fixed per-file in PATCHES.md because their dark text (#17130D)
      would be unreadable on blue. */
   .bg-\[\#F7F6F3\] {
@@ -1249,11 +1301,11 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
 
   /* ── Round 2: hardcoded gold arbitrary values (light) ───────────────
      These classes live OUTSIDE the token system, so the token swap
-     could never reach them — they stayed gold until PATCHES.md was
+     could never reach them   they stayed gold until PATCHES.md was
      applied per-file. They are now also overridden here, so index.css
      alone turns them blue (PATCHES.md remains the canonical per-file
      fix; these rules go inert once it is applied). Note: .bg-[#D9AD68]
-     also covers the HeroSection diamond — it becomes #2563EB here
+     also covers the HeroSection diamond   it becomes #2563EB here
      instead of PATCHES.md's #60A5FA; both are brand blue. */
   .bg-\[\#D9AD68\] {
     background-color: #2563eb !important;
@@ -1264,7 +1316,7 @@ html[data-theme="dark"] section[aria-label] > div[class*="rounded-2xl"] {
   .text-\[\#17130D\] {
     color: #ffffff !important;
   }
-  /* Round 2: attribute selector, NOT .hover:bg-[#E5C18B]:hover — a
+  /* Round 2: attribute selector, NOT .hover:bg-[#E5C18B]:hover   a
      hand-written hover: rule is dropped when its plain counterpart
      (.bg-[#E5C18B], unused anywhere) does not exist; Tailwind then
      generates the hover from the gold arbitrary value. This selector
@@ -1344,7 +1396,6 @@ html.theme-transition *::after {
   }
 }
 
-
 /* ── RTL (Pashto / Dari) ─────────────────────────────────────────────────────
    Direction itself comes from <html dir>, set by src/i18n on every language
    change. Layout flips through flex/grid + Tailwind logical utilities; this
@@ -1374,33 +1425,32 @@ html.theme-transition *::after {
    Right-to-left drift for the active slide image, plus the entrance for its
    words. The global prefers-reduced-motion block above shortens these to
    0.001ms, and autoplay also stops in HomeHeroSlider.jsx. */
-@keyframes safar-hero-pan {
-  from {
-    transform: translateX(3%) scale(1.08);
+  @keyframes safar-hero-pan {
+    from {
+      transform: translateX(3%) scale(1.08);
+    }
+    to {
+      transform: translateX(-3%) scale(1.08);
+    }
   }
-  to {
-    transform: translateX(-3%) scale(1.08);
+
+  .hero-slide-image {
+    animation: safar-hero-pan 10s ease-in-out infinite alternate;
+    will-change: transform;
   }
-}
 
-.hero-slide-image {
-  animation: safar-hero-pan 10s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes safar-hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+  @keyframes safar-hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .hero-slide-content {
+    animation: safar-hero-rise 0.7s ease-out both;
   }
-}
-
-.hero-slide-content {
-  animation: safar-hero-rise 0.7s ease-out both;
-}
-
 }

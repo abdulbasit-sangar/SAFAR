@@ -1,4 +1,4 @@
-// Language configuration — pure data + tiny helpers, no i18next import so it
+// Language configuration   pure data + tiny helpers, no i18next import so it
 // can be unit-tested and used anywhere without pulling in the library.
 
 export const DEFAULT_LANGUAGE = "en";
@@ -56,7 +56,7 @@ export const NUMBER_LOCALE = "en-US";
 export const intlLocale = (code) =>
   `${isSupportedLanguage(code) ? code : DEFAULT_LANGUAGE}-u-ca-${CALENDAR}-nu-${NUMBERING_SYSTEM}`;
 
-// ── Persistence (localStorage, always guarded — it can throw or be absent) ──
+// ── Persistence (localStorage, always guarded   it can throw or be absent) ──
 export const readStoredLanguage = (storage = globalThis.localStorage) => {
   try {
     const value = storage?.getItem(STORAGE_KEY);
@@ -66,7 +66,10 @@ export const readStoredLanguage = (storage = globalThis.localStorage) => {
   }
 };
 
-export const writeStoredLanguage = (code, storage = globalThis.localStorage) => {
+export const writeStoredLanguage = (
+  code,
+  storage = globalThis.localStorage,
+) => {
   try {
     if (isSupportedLanguage(code)) storage?.setItem(STORAGE_KEY, code);
   } catch {

@@ -1,4 +1,4 @@
-// USA Auction Cars — Joi validators. Mirrors the validate() factory from
+// USA Auction Cars   Joi validators. Mirrors the validate() factory from
 // car.validator.js (abortEarly:false, allowUnknown:false, stripUnknown:true
 // → ApiError 400 "Validation failed"). The factory is defined locally:
 // car.validator.js does not export it.
@@ -35,16 +35,25 @@ const locationSchema = Joi.object({
 const vehicleFields = {
   make: Joi.string().trim().max(80),
   model: Joi.string().trim().max(80),
-  year: Joi.number().integer().min(1990).max(new Date().getFullYear() + 1),
+  year: Joi.number()
+    .integer()
+    .min(1990)
+    .max(new Date().getFullYear() + 1),
   trim: Joi.string().trim().max(80).allow(""),
   vin: Joi.string().trim().uppercase().pattern(VIN_PATTERN).allow("").messages({
-    "string.pattern.base": "VIN must be 5–17 characters (letters and numbers, excluding I, O, and Q)",
+    "string.pattern.base":
+      "VIN must be 5–17 characters (letters and numbers, excluding I, O, and Q)",
   }),
   lotNumber: Joi.string().trim().max(40).allow(""),
   provider: Joi.string().valid(...AUCTION_PROVIDERS),
-  sourceUrl: Joi.string().trim().max(500).allow("").pattern(HTTP_URL_PATTERN).messages({
-    "string.pattern.base": "Source URL must start with http:// or https://",
-  }),
+  sourceUrl: Joi.string()
+    .trim()
+    .max(500)
+    .allow("")
+    .pattern(HTTP_URL_PATTERN)
+    .messages({
+      "string.pattern.base": "Source URL must start with http:// or https://",
+    }),
   location: locationSchema,
   auctionAt: Joi.date().allow(null),
   auctionTimezone: Joi.string().trim().max(80),
@@ -156,11 +165,18 @@ const publicationSchema = Joi.object({
 
 const requestCreateSchema = Joi.object({
   customerName: Joi.string().trim().max(120).required(),
-  phone: Joi.string().trim().max(20).pattern(PHONE_PATTERN).required().messages({
-    "string.pattern.base": "Please provide a valid phone number",
-  }),
+  phone: Joi.string()
+    .trim()
+    .max(20)
+    .pattern(PHONE_PATTERN)
+    .required()
+    .messages({
+      "string.pattern.base": "Please provide a valid phone number",
+    }),
   email: Joi.string().trim().lowercase().email().max(120).allow("").optional(),
-  contactMethod: Joi.string().valid(...CONTACT_METHODS).optional(),
+  contactMethod: Joi.string()
+    .valid(...CONTACT_METHODS)
+    .optional(),
   maxBidCents: cents.optional(),
   budgetCents: cents.optional(),
   message: Joi.string().trim().max(2000).allow("").optional(),
@@ -179,7 +195,9 @@ const requestStatusSchema = Joi.object({
 });
 
 const quotationLineSchema = Joi.object({
-  category: Joi.string().valid(...QUOTATION_LINE_CATEGORIES).required(),
+  category: Joi.string()
+    .valid(...QUOTATION_LINE_CATEGORIES)
+    .required(),
   description: Joi.string().trim().max(300).required(),
   amountCents: cents.required(),
   currency: Joi.string().trim().uppercase().length(3).optional(),
@@ -207,7 +225,9 @@ const bidCreateSchema = Joi.object({
   bidCents: cents.required(),
   bidCurrency: Joi.string().trim().uppercase().length(3).optional(),
   bidAt: Joi.date().optional(),
-  result: Joi.string().valid(...BID_RESULTS).optional(),
+  result: Joi.string()
+    .valid(...BID_RESULTS)
+    .optional(),
   evidenceRef: Joi.string().trim().max(300).allow("").optional(),
   notes: Joi.string().trim().max(2000).allow("").optional(),
 });
@@ -224,9 +244,15 @@ const shipmentCreateSchema = Joi.object({
 });
 
 const shipmentUpdateSchema = Joi.object({
-  purchaseStatus: Joi.string().valid(...SHIPMENT_MILESTONE_STATUSES).optional(),
-  pickupStatus: Joi.string().valid(...SHIPMENT_MILESTONE_STATUSES).optional(),
-  exportStatus: Joi.string().valid(...SHIPMENT_MILESTONE_STATUSES).optional(),
+  purchaseStatus: Joi.string()
+    .valid(...SHIPMENT_MILESTONE_STATUSES)
+    .optional(),
+  pickupStatus: Joi.string()
+    .valid(...SHIPMENT_MILESTONE_STATUSES)
+    .optional(),
+  exportStatus: Joi.string()
+    .valid(...SHIPMENT_MILESTONE_STATUSES)
+    .optional(),
   shippingMethod: Joi.string().trim().max(120).allow("").optional(),
   shipmentRef: Joi.string().trim().max(120).allow("").optional(),
   vessel: Joi.string().trim().max(120).allow("").optional(),
@@ -236,8 +262,12 @@ const shipmentUpdateSchema = Joi.object({
   actualDeparture: Joi.date().allow(null).optional(),
   estimatedArrival: Joi.date().allow(null).optional(),
   actualArrival: Joi.date().allow(null).optional(),
-  customsStatus: Joi.string().valid(...SHIPMENT_MILESTONE_STATUSES).optional(),
-  deliveryStatus: Joi.string().valid(...SHIPMENT_MILESTONE_STATUSES).optional(),
+  customsStatus: Joi.string()
+    .valid(...SHIPMENT_MILESTONE_STATUSES)
+    .optional(),
+  deliveryStatus: Joi.string()
+    .valid(...SHIPMENT_MILESTONE_STATUSES)
+    .optional(),
   confirmedLines: Joi.array()
     .items(
       Joi.object({
@@ -265,7 +295,9 @@ const removeImageSchema = Joi.object({
 const listQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).optional(),
   limit: Joi.number().integer().min(1).max(50).optional(),
-  sort: Joi.string().valid(...AUCTION_SORT_KEYS).optional(),
+  sort: Joi.string()
+    .valid(...AUCTION_SORT_KEYS)
+    .optional(),
   keyword: Joi.string().trim().max(120).allow("").optional(),
   make: Joi.string().trim().max(80).allow("").optional(),
   model: Joi.string().trim().max(80).allow("").optional(),
@@ -274,10 +306,18 @@ const listQuerySchema = Joi.object({
   state: Joi.string().trim().max(80).allow("").optional(),
   titleType: Joi.string().trim().max(80).allow("").optional(),
   primaryDamage: Joi.string().trim().max(120).allow("").optional(),
-  runAndDrive: Joi.string().valid(...RUN_AND_DRIVE).optional(),
-  auctionStatus: Joi.string().valid(...AUCTION_STATUSES, "past").optional(),
-  publicationStatus: Joi.string().valid(...PUBLICATION_STATUSES).optional(),
-  requestStatus: Joi.string().valid(...REQUEST_STATUSES).optional(),
+  runAndDrive: Joi.string()
+    .valid(...RUN_AND_DRIVE)
+    .optional(),
+  auctionStatus: Joi.string()
+    .valid(...AUCTION_STATUSES, "past")
+    .optional(),
+  publicationStatus: Joi.string()
+    .valid(...PUBLICATION_STATUSES)
+    .optional(),
+  requestStatus: Joi.string()
+    .valid(...REQUEST_STATUSES)
+    .optional(),
   minBidCents: Joi.number().integer().min(0).optional(),
   maxBidCents: Joi.number().integer().min(0).optional(),
 });

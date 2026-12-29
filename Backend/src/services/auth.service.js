@@ -68,9 +68,12 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
     throw new ApiError(401, "Invalid email or password");
   }
 
-  // Role check AFTER password — tokens are NOT issued if this fails.
+  // Role check AFTER password   tokens are NOT issued if this fails.
   // Legacy managers sign in through the seller login.
-  if (expectedRole && effectiveRole(admin.role) !== effectiveRole(expectedRole)) {
+  if (
+    expectedRole &&
+    effectiveRole(admin.role) !== effectiveRole(expectedRole)
+  ) {
     const otherLogin =
       expectedRole === "superadmin" ? "/seller/login" : "/admin/login";
     throw new ApiError(
@@ -96,7 +99,10 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
   // any dashboard session. Password is already proven at this point,
   // so sending a fresh code (cooldown-respecting) and naming the state
   // leaks nothing. Existing sellers have no pending flag and pass.
-  if (effectiveRole(admin.role) === "seller" && admin.emailVerificationPending) {
+  if (
+    effectiveRole(admin.role) === "seller" &&
+    admin.emailVerificationPending
+  ) {
     try {
       await sendSellerEmailCode(admin);
     } catch (err) {
@@ -113,8 +119,7 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
   if (!admin.isActive) {
     // Sellers are active from registration; inactive means deactivated
     // by admin. Legacy managers who were never activated stay pending.
-    const isLegacyPending =
-      admin.role === "manager" && !admin.lastLogin;
+    const isLegacyPending = admin.role === "manager" && !admin.lastLogin;
     const code = isLegacyPending ? "ACCOUNT_PENDING" : "ACCOUNT_DEACTIVATED";
     const message =
       code === "ACCOUNT_PENDING"
@@ -129,12 +134,17 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
     admin.role = "seller";
     admin.emailVerified = true;
     admin.emailVerificationPending = false;
-    if (!admin.verificationStatus || admin.verificationStatus === "unverified") {
+    if (
+      !admin.verificationStatus ||
+      admin.verificationStatus === "unverified"
+    ) {
       admin.verificationStatus = "verified";
     }
   }
 
-  const { accessToken, refreshToken } = generateTokenPair(tokenPayloadFor(admin));
+  const { accessToken, refreshToken } = generateTokenPair(
+    tokenPayloadFor(admin),
+  );
 
   admin.refreshToken = hashRefreshToken(refreshToken);
   admin.lastLogin = new Date();
@@ -144,7 +154,6 @@ export const loginAdminService = async ({ email, password, expectedRole }) => {
 
   return { admin: admin.toPublicJSON(), accessToken, refreshToken };
 };
-
 
 // Logout now also increments tokenVersion, revoking access tokens.
 export const logoutAdminService = async (adminId) => {
@@ -165,7 +174,10 @@ export const logoutAdminService = async (adminId) => {
 // expected role, so a manager refresh token can never mint a superadmin
 // session (or vice versa). The role check runs BEFORE reuse detection,
 // so a cross-role token never revokes a legitimate session.
-export const refreshAccessTokenService = async (incomingRefreshToken, expectedRole) => {
+export const refreshAccessTokenService = async (
+  incomingRefreshToken,
+  expectedRole,
+) => {
   if (!incomingRefreshToken) {
     throw new ApiError(401, "Refresh token is missing");
   }
@@ -173,9 +185,13 @@ export const refreshAccessTokenService = async (incomingRefreshToken, expectedRo
   let decoded;
   try {
     const jwt = await import("jsonwebtoken");
-    decoded = jwt.default.verify(incomingRefreshToken, process.env.REFRESH_TOKEN_SECRET, {
-      algorithms: ["HS256"],
-    });
+    decoded = jwt.default.verify(
+      incomingRefreshToken,
+      process.env.REFRESH_TOKEN_SECRET,
+      {
+        algorithms: ["HS256"],
+      },
+    );
   } catch (err) {
     throw new ApiError(401, "Invalid or expired refresh token");
   }
@@ -210,25 +226,31 @@ export const refreshAccessTokenService = async (incomingRefreshToken, expectedRo
     admin.role = "seller";
     admin.emailVerified = true;
     admin.emailVerificationPending = false;
-    if (!admin.verificationStatus || admin.verificationStatus === "unverified") {
+    if (
+      !admin.verificationStatus ||
+      admin.verificationStatus === "unverified"
+    ) {
       admin.verificationStatus = "verified";
     }
   }
-// LEGACY-TOKEN POLICY (mirrors verifyJWT): a refresh token without a
-// version claim is honored only while the account has never had a
-// revocation event. Logout / password change / reset already clear the
-// stored refresh hash, so this check is defense in depth for the
-// refresh flow — but it must stay consistent with the middleware.
-const currentVersion = admin.tokenVersion ?? 0;
-if (decoded.tokenVersion === undefined) {
-  if (currentVersion !== 0) {
+  // LEGACY-TOKEN POLICY (mirrors verifyJWT): a refresh token without a
+  // version claim is honored only while the account has never had a
+  // revocation event. Logout / password change / reset already clear the
+  // stored refresh hash, so this check is defense in depth for the
+  // refresh flow   but it must stay consistent with the middleware.
+  const currentVersion = admin.tokenVersion ?? 0;
+  if (decoded.tokenVersion === undefined) {
+    if (currentVersion !== 0) {
+      throw new ApiError(401, "Refresh token has been revoked");
+    }
+  } else if (decoded.tokenVersion !== currentVersion) {
     throw new ApiError(401, "Refresh token has been revoked");
   }
-} else if (decoded.tokenVersion !== currentVersion) {
-  throw new ApiError(401, "Refresh token has been revoked");
-}
 
-  if (!admin.refreshToken || admin.refreshToken !== hashRefreshToken(incomingRefreshToken)) {
+  if (
+    !admin.refreshToken ||
+    admin.refreshToken !== hashRefreshToken(incomingRefreshToken)
+  ) {
     // Possible reuse / theft: revoke the whole family.
     await Admin.findByIdAndUpdate(admin._id, {
       $unset: { refreshToken: 1 },
@@ -237,8 +259,9 @@ if (decoded.tokenVersion === undefined) {
     throw new ApiError(401, "Refresh token has been revoked");
   }
 
-  const { accessToken, refreshToken: newRefreshToken } =
-    generateTokenPair(tokenPayloadFor(admin));
+  const { accessToken, refreshToken: newRefreshToken } = generateTokenPair(
+    tokenPayloadFor(admin),
+  );
 
   admin.refreshToken = hashRefreshToken(newRefreshToken);
   await admin.save({ validateBeforeSave: false });
@@ -248,7 +271,7 @@ if (decoded.tokenVersion === undefined) {
 
 export const registerAdminService = async ({ username, email, password }) => {
   // Fast path: setup is one-time. This count check is NOT the concurrency
-  // guard — it is only a cheap early rejection. The atomic guarantee is
+  // guard   it is only a cheap early rejection. The atomic guarantee is
   // the partial unique index on initialSuperAdmin (see admin.model.js):
   // concurrent requests that both pass this check still cannot both
   // insert, because MongoDB admits only one document with the marker.
@@ -270,12 +293,17 @@ export const registerAdminService = async ({ username, email, password }) => {
     // (E11000 on the initialSuperAdmin marker), or an admin was created
     // between our count check and this insert. Either way, setup is done.
     if (err && err.code === 11000) {
-      throw new ApiError(403, "Admin already exists. Registration is disabled.");
+      throw new ApiError(
+        403,
+        "Admin already exists. Registration is disabled.",
+      );
     }
     throw err;
   }
 
-  const { accessToken, refreshToken } = generateTokenPair(tokenPayloadFor(admin));
+  const { accessToken, refreshToken } = generateTokenPair(
+    tokenPayloadFor(admin),
+  );
 
   admin.refreshToken = hashRefreshToken(refreshToken);
   admin.lastLogin = new Date();
@@ -283,7 +311,6 @@ export const registerAdminService = async ({ username, email, password }) => {
 
   return { admin: admin.toPublicJSON(), accessToken, refreshToken };
 };
-
 
 export const changePasswordService = async ({
   adminId,
@@ -296,7 +323,10 @@ export const changePasswordService = async ({
   }
 
   if (!admin.password) {
-    throw new ApiError(400, "This account uses Google sign-in and has no password yet.");
+    throw new ApiError(
+      400,
+      "This account uses Google sign-in and has no password yet.",
+    );
   }
   const isCurrentValid = await admin.isPasswordCorrect(currentPassword);
   if (!isCurrentValid) {
@@ -305,7 +335,10 @@ export const changePasswordService = async ({
 
   const isSameAsOld = await admin.isPasswordCorrect(newPassword);
   if (isSameAsOld) {
-    throw new ApiError(400, "New password must be different from the current password");
+    throw new ApiError(
+      400,
+      "New password must be different from the current password",
+    );
   }
 
   admin.password = newPassword;
@@ -317,7 +350,8 @@ export const changePasswordService = async ({
 };
 
 const genericForgotPasswordResponse = {
-  message: "If an account exists for this email, a verification code has been sent.",
+  message:
+    "If an account exists for this email, a verification code has been sent.",
 };
 
 export const forgotPasswordService = async ({ email }) => {
@@ -348,7 +382,8 @@ export const resendOtpService = async ({ email }) => {
 };
 
 export const verifyResetOtpService = async ({ email, otp }) => {
-  const invalidOtpError = () => new ApiError(400, "Invalid or expired verification code");
+  const invalidOtpError = () =>
+    new ApiError(400, "Invalid or expired verification code");
 
   const admin = await Admin.findOne({ email });
   if (!admin) throw invalidOtpError();
@@ -390,7 +425,11 @@ export const verifyResetOtpService = async ({ email, otp }) => {
   return { resetToken };
 };
 
-export const resetPasswordService = async ({ email, resetToken, newPassword }) => {
+export const resetPasswordService = async ({
+  email,
+  resetToken,
+  newPassword,
+}) => {
   const invalidTokenError = () =>
     new ApiError(400, "Invalid or expired password reset request");
 
@@ -432,7 +471,10 @@ export const resetPasswordService = async ({ email, resetToken, newPassword }) =
   // matching change-password behaviour.
   const isSameAsOld = await fullAdmin.isPasswordCorrect(newPassword);
   if (isSameAsOld) {
-    throw new ApiError(400, "New password must be different from the current password");
+    throw new ApiError(
+      400,
+      "New password must be different from the current password",
+    );
   }
 
   fullAdmin.password = newPassword;

@@ -3,7 +3,7 @@ import { BID_RESULTS } from "../constants/auction.constants.js";
 
 // Record of a bid Safar placed (manually, by an admin) at the auction for
 // one approved quotation. There is NO automated bidding and NO Copart/IAAI
-// API integration in this phase — an admin records the outcome after
+// API integration in this phase   an admin records the outcome after
 // bidding on the provider's own site. bidCents must never exceed the
 // quotation's approved max (enforced in auction.service.js).
 const auctionBidRecordSchema = new mongoose.Schema(
@@ -47,6 +47,9 @@ const auctionBidRecordSchema = new mongoose.Schema(
 auctionBidRecordSchema.index({ request: 1, bidAt: -1 });
 auctionBidRecordSchema.index({ vehicle: 1, bidAt: -1 });
 
-const AuctionBidRecord = mongoose.model("AuctionBidRecord", auctionBidRecordSchema);
+const AuctionBidRecord = mongoose.model(
+  "AuctionBidRecord",
+  auctionBidRecordSchema,
+);
 
 export default AuctionBidRecord;

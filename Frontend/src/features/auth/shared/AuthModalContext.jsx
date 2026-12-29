@@ -22,7 +22,7 @@ import { safeSellerReturnPath } from "../../../shared/utils/authReturnPath.js";
 // "&error=google_failed"). The provider opens the window, then strips
 // the parameters with a replace navigation, so refreshing or sharing
 // the cleaned URL does not reopen it. A guard redirect may also pass
-// router state { from } — after sign-in the seller returns to that
+// router state { from }   after sign-in the seller returns to that
 // page, validated by safeSellerReturnPath (seller area only, never
 // an external URL).
 const AuthModal = lazy(() =>
@@ -91,10 +91,7 @@ export const AuthModalProvider = ({ children }) => {
     );
   }, [location, navigate, openAuth, isAuthenticated, isChecking]);
 
-  const value = useMemo(
-    () => ({ openAuth, closeAuth }),
-    [openAuth, closeAuth],
-  );
+  const value = useMemo(() => ({ openAuth, closeAuth }), [openAuth, closeAuth]);
 
   return (
     <AuthModalContext.Provider value={value}>

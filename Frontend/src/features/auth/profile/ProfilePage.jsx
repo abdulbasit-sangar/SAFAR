@@ -69,7 +69,7 @@ export default function ProfilePage() {
     try {
       await apiChangePassword(passwordForm);
       toast.success(t("profile.passwordChanged"));
-      // Backend invalidates the existing session on password change —
+      // Backend invalidates the existing session on password change
       // clear local auth state and send the admin back to Sign In.
       await logout();
       navigate(loginPathForRole(admin?.role), { replace: true });
@@ -101,7 +101,9 @@ export default function ProfilePage() {
             </span>
           </div>
           <div>
-            <h2 className="font-display text-xl font-semibold text-bone">{admin.username}</h2>
+            <h2 className="font-display text-xl font-semibold text-bone">
+              {admin.username}
+            </h2>
             <div className="flex items-center gap-2 mt-1.5">
               <Badge
                 variant={admin.role === "superadmin" ? "brass" : "neutral"}
@@ -109,7 +111,9 @@ export default function ProfilePage() {
                 {label("role", admin.role)}
               </Badge>
               <Badge variant={admin.isActive ? "signal" : "danger"}>
-                {admin.isActive ? t("profile.active") : t("profile.deactivated")}
+                {admin.isActive
+                  ? t("profile.active")
+                  : t("profile.deactivated")}
               </Badge>
             </div>
           </div>

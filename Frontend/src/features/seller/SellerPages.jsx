@@ -32,8 +32,12 @@ import {
 
 const PageShell = ({ eyebrow, title, subtitle, children }) => (
   <div className="container-page py-8 sm:py-10">
-    <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">{eyebrow}</p>
-    <h1 className="mb-1 font-display text-3xl font-semibold text-bone sm:text-4xl">{title}</h1>
+    <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">
+      {eyebrow}
+    </p>
+    <h1 className="mb-1 font-display text-3xl font-semibold text-bone sm:text-4xl">
+      {title}
+    </h1>
     {subtitle && <p className="mb-8 text-sm text-ash">{subtitle}</p>}
     {children}
   </div>
@@ -78,13 +82,25 @@ export const SellerProfilePage = () => {
   };
 
   return (
-    <PageShell eyebrow={t("profile.eyebrow")} title={t("profile.title")} subtitle={t("profile.subtitle")}>
+    <PageShell
+      eyebrow={t("profile.eyebrow")}
+      title={t("profile.title")}
+      subtitle={t("profile.subtitle")}
+    >
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center gap-4 rounded-premium-lg border border-card bg-card p-5 shadow-card">
           {admin?.avatarUrl ? (
-            <img src={admin.avatarUrl} alt="" className="h-16 w-16 rounded-2xl object-cover" referrerPolicy="no-referrer" />
+            <img
+              src={admin.avatarUrl}
+              alt=""
+              className="h-16 w-16 rounded-2xl object-cover"
+              referrerPolicy="no-referrer"
+            />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brass/15 text-xl font-bold text-brass-dark" aria-hidden="true">
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brass/15 text-xl font-bold text-brass-dark"
+              aria-hidden="true"
+            >
               {(admin?.username || "S").trim().charAt(0).toUpperCase()}
             </div>
           )}
@@ -93,37 +109,89 @@ export const SellerProfilePage = () => {
               {admin?.username}
               <VerifiedBadge status={admin?.verificationStatus} />
             </p>
-            <p className="ltr-isolate truncate text-sm text-ash">{admin?.email}</p>
-            <Badge variant={statusVariant(admin?.verificationStatus)} className="mt-2">
-              {t(`verification.status.${admin?.verificationStatus || "unverified"}`)}
+            <p className="ltr-isolate truncate text-sm text-ash">
+              {admin?.email}
+            </p>
+            <Badge
+              variant={statusVariant(admin?.verificationStatus)}
+              className="mt-2"
+            >
+              {t(
+                `verification.status.${admin?.verificationStatus || "unverified"}`,
+              )}
             </Badge>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-premium-lg border border-card bg-card p-5 shadow-card sm:p-6">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 rounded-premium-lg border border-card bg-card p-5 shadow-card sm:p-6"
+        >
           <AuthFormError messages={formError} />
-          <Input label={t("verification.fullName")} value={form.username} onChange={updateField("username")} />
-          <Input label={t("verification.phone")} type="tel" value={form.phone} onChange={updateField("phone")} />
-          <Input label={t("verification.address")} value={form.address} onChange={updateField("address")} />
+          <Input
+            label={t("verification.fullName")}
+            value={form.username}
+            onChange={updateField("username")}
+          />
+          <Input
+            label={t("verification.phone")}
+            type="tel"
+            value={form.phone}
+            onChange={updateField("phone")}
+          />
+          <Input
+            label={t("verification.address")}
+            value={form.address}
+            onChange={updateField("address")}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label={t("verification.city")} value={form.city} onChange={updateField("city")} />
-            <Input label={t("verification.province")} value={form.province} onChange={updateField("province")} />
+            <Input
+              label={t("verification.city")}
+              value={form.city}
+              onChange={updateField("city")}
+            />
+            <Input
+              label={t("verification.province")}
+              value={form.province}
+              onChange={updateField("province")}
+            />
           </div>
-          <Select label={t("verification.sellerType")} value={form.sellerType} onChange={updateField("sellerType")}>
+          <Select
+            label={t("verification.sellerType")}
+            value={form.sellerType}
+            onChange={updateField("sellerType")}
+          >
             <option value="individual">{t("verification.individual")}</option>
             <option value="dealer">{t("verification.dealer")}</option>
           </Select>
           {form.sellerType === "dealer" && (
             <>
-              <Input label={t("verification.businessName")} value={form.businessName} onChange={updateField("businessName")} />
-              <Textarea label={t("verification.businessDetails")} value={form.businessDetails} onChange={updateField("businessDetails")} rows={3} />
+              <Input
+                label={t("verification.businessName")}
+                value={form.businessName}
+                onChange={updateField("businessName")}
+              />
+              <Textarea
+                label={t("verification.businessDetails")}
+                value={form.businessDetails}
+                onChange={updateField("businessDetails")}
+                rows={3}
+              />
             </>
           )}
-          <Button type="submit" variant="primary" className="w-full" loading={submitting}>
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full"
+            loading={submitting}
+          >
             {t("profile.save")}
           </Button>
           {admin?.verificationStatus !== "verified" && (
-            <Link to="/seller/verification" className="block text-center text-sm font-semibold text-brass-dark hover:underline">
+            <Link
+              to="/seller/verification"
+              className="block text-center text-sm font-semibold text-brass-dark hover:underline"
+            >
               {t("verification.completeProfile")}
             </Link>
           )}
@@ -138,7 +206,11 @@ export const SellerMembershipPage = () => {
   const { t } = useTranslation("seller");
   const { admin } = useAuth();
   return (
-    <PageShell eyebrow={t("membership.eyebrow")} title={t("membership.title")} subtitle={t("membership.subtitle")}>
+    <PageShell
+      eyebrow={t("membership.eyebrow")}
+      title={t("membership.title")}
+      subtitle={t("membership.subtitle")}
+    >
       <div className="mx-auto max-w-2xl rounded-premium-lg border border-card bg-card p-6 shadow-card">
         <AwardIcon className="h-10 w-10 text-brass" aria-hidden="true" />
         <h2 className="mt-3 font-display text-2xl font-semibold text-bone">
@@ -150,7 +222,9 @@ export const SellerMembershipPage = () => {
         <p className="mt-4 flex items-center gap-2 text-sm text-bone">
           <ShieldIcon className="h-4 w-4 text-brass" aria-hidden="true" />
           {t("membership.verificationSeparate", {
-            status: t(`verification.status.${admin?.verificationStatus || "unverified"}`),
+            status: t(
+              `verification.status.${admin?.verificationStatus || "unverified"}`,
+            ),
           })}
         </p>
         <a
@@ -166,11 +240,15 @@ export const SellerMembershipPage = () => {
   );
 };
 
-// ─── Payments (honest empty state — no payment system exists yet) ──────
+// ─── Payments (honest empty state   no payment system exists yet) ──────
 export const SellerPaymentsPage = () => {
   const { t } = useTranslation("seller");
   return (
-    <PageShell eyebrow={t("payments.eyebrow")} title={t("payments.title")} subtitle={t("payments.subtitle")}>
+    <PageShell
+      eyebrow={t("payments.eyebrow")}
+      title={t("payments.title")}
+      subtitle={t("payments.subtitle")}
+    >
       <div className="mx-auto max-w-2xl">
         <EmptyState
           icon={<BanknoteIcon className="h-8 w-8" aria-hidden="true" />}
@@ -186,7 +264,10 @@ export const SellerPaymentsPage = () => {
 export const SellerNotificationsPage = () => {
   const { t } = useTranslation("seller");
   const toast = useToast();
-  const { data, loading, error, refetch } = useAsyncData(fetchNotifications, []);
+  const { data, loading, error, refetch } = useAsyncData(
+    fetchNotifications,
+    [],
+  );
   const [local, setLocal] = useState(null);
   const notifications = local?.notifications ?? data?.notifications ?? [];
   const unread = notifications.filter((n) => !n.isRead).length;
@@ -201,7 +282,11 @@ export const SellerNotificationsPage = () => {
   };
 
   return (
-    <PageShell eyebrow={t("notifications.eyebrow")} title={t("notifications.title")} subtitle={t("notifications.subtitle")}>
+    <PageShell
+      eyebrow={t("notifications.eyebrow")}
+      title={t("notifications.title")}
+      subtitle={t("notifications.subtitle")}
+    >
       <div className="mx-auto max-w-2xl">
         {unread > 0 && (
           <div className="mb-4 flex justify-end">
@@ -226,7 +311,10 @@ export const SellerNotificationsPage = () => {
                 className={`rounded-premium-lg border border-card bg-card p-4 shadow-card ${n.isRead ? "opacity-75" : ""}`}
               >
                 <p className="flex items-start gap-2 font-semibold text-bone">
-                  <CommentIcon className="mt-0.5 h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+                  <CommentIcon
+                    className="mt-0.5 h-4 w-4 shrink-0 text-brass"
+                    aria-hidden="true"
+                  />
                   {n.title}
                   {!n.isRead && (
                     <span className="ms-auto shrink-0 rounded-full bg-brass px-2 py-0.5 text-[10px] font-bold uppercase text-white">
@@ -236,11 +324,17 @@ export const SellerNotificationsPage = () => {
                 </p>
                 <p className="mt-1 ps-6 text-sm text-ash">{n.message}</p>
                 <p className="mt-2 ps-6 text-xs text-ash">
-                  {formatDateTime(n.createdAt, { dateStyle: "medium", timeStyle: "short" })}
+                  {formatDateTime(n.createdAt, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
                   {n.link && (
                     <>
                       {" · "}
-                      <Link to={n.link} className="font-semibold text-brass-dark hover:underline">
+                      <Link
+                        to={n.link}
+                        className="font-semibold text-brass-dark hover:underline"
+                      >
                         {t("notifications.open")}
                       </Link>
                     </>
@@ -250,7 +344,10 @@ export const SellerNotificationsPage = () => {
             ))}
           </ul>
         ) : (
-          <EmptyState title={t("notifications.emptyTitle")} description={t("notifications.emptyDescription")} />
+          <EmptyState
+            title={t("notifications.emptyTitle")}
+            description={t("notifications.emptyDescription")}
+          />
         )}
       </div>
     </PageShell>
@@ -264,7 +361,11 @@ export const SellerSettingsPage = () => {
   const toast = useToast();
   const navigate = useNavigate();
   const hasPassword = admin?.hasPassword !== false;
-  const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
+  const [form, setForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const updateField = (key) => (e) =>
@@ -299,7 +400,11 @@ export const SellerSettingsPage = () => {
   };
 
   return (
-    <PageShell eyebrow={t("settings.eyebrow")} title={t("settings.title")} subtitle={t("settings.subtitle")}>
+    <PageShell
+      eyebrow={t("settings.eyebrow")}
+      title={t("settings.title")}
+      subtitle={t("settings.subtitle")}
+    >
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="rounded-premium-lg border border-card bg-card p-5 shadow-card sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-semibold text-bone">
@@ -313,13 +418,17 @@ export const SellerSettingsPage = () => {
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ash">{t("settings.email")}</dt>
-              <dd className="ltr-isolate font-medium text-bone">{admin?.email}</dd>
+              <dd className="ltr-isolate font-medium text-bone">
+                {admin?.email}
+              </dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ash">{t("settings.signInMethods")}</dt>
               <dd className="font-medium text-bone">
                 {(admin?.authProviders || ["password"])
-                  .map((p) => (p === "google" ? "Google" : t("settings.emailPassword")))
+                  .map((p) =>
+                    p === "google" ? "Google" : t("settings.emailPassword"),
+                  )
                   .join(" · ")}
               </dd>
             </div>
@@ -327,27 +436,67 @@ export const SellerSettingsPage = () => {
               <dt className="text-ash">{t("settings.verification")}</dt>
               <dd>
                 <Badge variant={statusVariant(admin?.verificationStatus)}>
-                  {t(`verification.status.${admin?.verificationStatus || "unverified"}`)}
+                  {t(
+                    `verification.status.${admin?.verificationStatus || "unverified"}`,
+                  )}
                 </Badge>
               </dd>
             </div>
           </dl>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-premium-lg border border-card bg-card p-5 shadow-card sm:p-6">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 rounded-premium-lg border border-card bg-card p-5 shadow-card sm:p-6"
+        >
           <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-bone">
-            <CheckCircleIcon className="h-5 w-5 text-brass" aria-hidden="true" />
-            {hasPassword ? t("settings.changePassword") : t("settings.setPassword")}
+            <CheckCircleIcon
+              className="h-5 w-5 text-brass"
+              aria-hidden="true"
+            />
+            {hasPassword
+              ? t("settings.changePassword")
+              : t("settings.setPassword")}
           </h2>
-          {!hasPassword && <p className="text-sm text-ash">{t("settings.setPasswordNote")}</p>}
+          {!hasPassword && (
+            <p className="text-sm text-ash">{t("settings.setPasswordNote")}</p>
+          )}
           <AuthFormError messages={formError} />
           {hasPassword && (
-            <Input label={t("settings.currentPassword")} type="password" autoComplete="current-password" required value={form.currentPassword} onChange={updateField("currentPassword")} />
+            <Input
+              label={t("settings.currentPassword")}
+              type="password"
+              autoComplete="current-password"
+              required
+              value={form.currentPassword}
+              onChange={updateField("currentPassword")}
+            />
           )}
-          <Input label={t("settings.newPassword")} type="password" autoComplete="new-password" required value={form.newPassword} onChange={updateField("newPassword")} />
-          <Input label={t("settings.confirmPassword")} type="password" autoComplete="new-password" required value={form.confirmPassword} onChange={updateField("confirmPassword")} />
-          <Button type="submit" variant="primary" className="w-full" loading={submitting}>
-            {hasPassword ? t("settings.changePassword") : t("settings.setPassword")}
+          <Input
+            label={t("settings.newPassword")}
+            type="password"
+            autoComplete="new-password"
+            required
+            value={form.newPassword}
+            onChange={updateField("newPassword")}
+          />
+          <Input
+            label={t("settings.confirmPassword")}
+            type="password"
+            autoComplete="new-password"
+            required
+            value={form.confirmPassword}
+            onChange={updateField("confirmPassword")}
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full"
+            loading={submitting}
+          >
+            {hasPassword
+              ? t("settings.changePassword")
+              : t("settings.setPassword")}
           </Button>
         </form>
       </div>

@@ -99,9 +99,7 @@ export const AdminCarRow = ({
       }
 
       if (imageCount > 1 && event.key === "ArrowLeft") {
-        setActiveImage(
-          (current) => (current - 1 + imageCount) % imageCount,
-        );
+        setActiveImage((current) => (current - 1 + imageCount) % imageCount);
       }
     };
 
@@ -115,7 +113,7 @@ export const AdminCarRow = ({
 
   const openGallery = () => {
     if (!galleryImages.length) {
-      // Sellers cannot manage pictures — for them an empty gallery
+      // Sellers cannot manage pictures   for them an empty gallery
       // simply does nothing instead of opening the image manager.
       if (isSuperAdmin) onManageImages(car);
       return;
@@ -277,8 +275,7 @@ export const AdminCarRow = ({
                 id={hintId}
                 className="mt-2 rounded-lg border border-danger/20 bg-danger/5 px-2.5 py-1.5 text-[11px] leading-relaxed text-danger"
               >
-                {publishText.requirementMessage}{" "}
-                {publishText.missingMessage}
+                {publishText.requirementMessage} {publishText.missingMessage}
               </p>
             )}
           </div>
@@ -299,18 +296,14 @@ export const AdminCarRow = ({
                 type="button"
                 onClick={() => onToggleFeatured(car)}
                 disabled={pending === "feature"}
-                title={
-                  car.featured ? t("row.unfeature") : t("row.feature")
-                }
+                title={car.featured ? t("row.unfeature") : t("row.feature")}
                 aria-label={
                   car.featured ? t("row.unfeature") : t("row.feature")
                 }
                 className={`${iconButtonClass} hover:bg-brass/10`}
               >
                 {pending === "feature" ? (
-                  <SpinnerIcon
-                    className={`${actionIconClass} animate-spin`}
-                  />
+                  <SpinnerIcon className={`${actionIconClass} animate-spin`} />
                 ) : (
                   <AwardIcon className={actionIconClass} />
                 )}
@@ -323,18 +316,12 @@ export const AdminCarRow = ({
                 onClick={() => onToggleHide(car)}
                 disabled={pending === "hide" || blockedFromPublish}
                 title={hideTitle}
-                aria-label={
-                  car.isHidden ? t("row.unhide") : t("row.hide")
-                }
-                aria-describedby={
-                  blockedFromPublish ? hintId : undefined
-                }
+                aria-label={car.isHidden ? t("row.unhide") : t("row.hide")}
+                aria-describedby={blockedFromPublish ? hintId : undefined}
                 className={`${iconButtonClass} hover:bg-brass/10`}
               >
                 {pending === "hide" ? (
-                  <SpinnerIcon
-                    className={`${actionIconClass} animate-spin`}
-                  />
+                  <SpinnerIcon className={`${actionIconClass} animate-spin`} />
                 ) : car.isHidden ? (
                   <EyeIcon className={actionIconClass} />
                 ) : (
@@ -347,9 +334,7 @@ export const AdminCarRow = ({
               type="button"
               onClick={() => onToggleSold(car)}
               disabled={pending === "sold"}
-              title={
-                car.isSold ? t("row.markAvailable") : t("row.markSold")
-              }
+              title={car.isSold ? t("row.markAvailable") : t("row.markSold")}
               aria-label={
                 car.isSold ? t("row.markAvailable") : t("row.markSold")
               }
@@ -362,7 +347,7 @@ export const AdminCarRow = ({
               )}
             </button>
 
-            {(
+            {
               <button
                 type="button"
                 onClick={() => onDelete(car)}
@@ -372,19 +357,17 @@ export const AdminCarRow = ({
                 className={`${iconButtonClass} hover:bg-danger/10`}
               >
                 {pending === "delete" ? (
-                  <SpinnerIcon
-                    className={`${actionIconClass} animate-spin`}
-                  />
+                  <SpinnerIcon className={`${actionIconClass} animate-spin`} />
                 ) : (
                   <DeleteIcon className={actionIconClass} />
                 )}
               </button>
-            )}
+            }
           </div>
         </div>
       </article>
 
-      {/* Image gallery — full-screen viewer */}
+      {/* Image gallery   full-screen viewer */}
       {galleryOpen && galleryImages.length > 0 && (
         <div
           className="fixed inset-0 z-[100] flex select-none flex-col bg-[#0F172A]"
@@ -419,7 +402,7 @@ export const AdminCarRow = ({
             <img
               key={galleryImages[activeImage].url}
               src={galleryImages[activeImage].url}
-              alt={`${carTitle(car)} — ${activeImage + 1}`}
+              alt={`${carTitle(car)}   ${activeImage + 1}`}
               className="max-h-full max-w-full object-contain"
               draggable={false}
             />
@@ -456,9 +439,7 @@ export const AdminCarRow = ({
                     type="button"
                     onClick={() => setActiveImage(index)}
                     aria-label={t("row.viewImage", { count: index + 1 })}
-                    aria-current={
-                      activeImage === index ? "true" : undefined
-                    }
+                    aria-current={activeImage === index ? "true" : undefined}
                     className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass sm:h-20 sm:w-32 ${
                       activeImage === index
                         ? "border-brass opacity-100"

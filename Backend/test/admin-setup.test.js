@@ -1,4 +1,4 @@
-// One-time Super Admin setup — atomicity.
+// One-time Super Admin setup   atomicity.
 // The old flow (countDocuments, then create) let two overlapping requests
 // both pass the count check and create two initial admins. The fix is a
 // database-enforced partial unique index on initialSuperAdmin: MongoDB
@@ -56,7 +56,7 @@ const createdDoc = (data, id = "admin-new") => {
 
 // Faithful simulation of the partial unique index on initialSuperAdmin:
 // the FIRST insert carrying the marker wins; every later one fails the
-// way MongoDB would — E11000 duplicate key.
+// way MongoDB would   E11000 duplicate key.
 const installRacingCreate = () => {
   let claimed = false;
   return mock.method(Admin, "create", async (data) => {
@@ -82,14 +82,16 @@ test("Admin schema declares a partial unique index for one-time setup", () => {
     .indexes()
     .find(
       ([fields, opts]) =>
-        fields && fields.initialSuperAdmin === 1 &&
-        opts && opts.unique === true &&
+        fields &&
+        fields.initialSuperAdmin === 1 &&
+        opts &&
+        opts.unique === true &&
         opts.partialFilterExpression &&
         opts.partialFilterExpression.initialSuperAdmin === true,
     );
   assert.ok(
     found,
-    "expected a partial unique index on initialSuperAdmin — " +
+    "expected a partial unique index on initialSuperAdmin   " +
       "this index IS the cross-instance atomicity guarantee",
   );
 });
@@ -121,7 +123,7 @@ test("a single valid setup request creates the initial superadmin", async () => 
 
 test("two overlapping setup requests create exactly one admin", async () => {
   // The count gate stays shut until BOTH requests are inside
-  // registerAdminService awaiting countDocuments — proving the requests
+  // registerAdminService awaiting countDocuments   proving the requests
   // genuinely overlap instead of running one after another.
   let releaseCount;
   const countGate = new Promise((resolve) => {
@@ -173,7 +175,11 @@ test("three overlapping setup requests still create exactly one admin", async ()
       email: `root${i}@test.local`,
       password: "password123",
     });
-  const results = await Promise.allSettled([attempt(1), attempt(2), attempt(3)]);
+  const results = await Promise.allSettled([
+    attempt(1),
+    attempt(2),
+    attempt(3),
+  ]);
 
   assert.equal(countCalls, 3);
   const fulfilled = results.filter((r) => r.status === "fulfilled");
@@ -199,8 +205,7 @@ test("setup is rejected when an admin already exists (fast path)", async () => {
       email: "root@test.local",
       password: "password123",
     }),
-    (err) =>
-      err.statusCode === 403 && /already exists/i.test(err.message),
+    (err) => err.statusCode === 403 && /already exists/i.test(err.message),
   );
   assert.equal(create.mock.callCount(), 0);
 });

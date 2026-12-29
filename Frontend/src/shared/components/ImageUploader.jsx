@@ -7,14 +7,14 @@ import { CloseIcon } from "./icons.jsx";
 import { IMAGE_LIMITS, remainingSlots } from "../utils/imageRules.js";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB — matches upload.middleware.js
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB   matches upload.middleware.js
 
 /**
- * ImageUploader — mirrors the backend's exact upload constraints
+ * ImageUploader   mirrors the backend's exact upload constraints
  * (upload.middleware.js: jpeg/png/webp, 5MB/file, max images per listing) so
  * the person sees a rejection before submitting instead of after a round trip.
  *
- * `limits`        { min, max } — from GET /cars/options (falls back to defaults)
+ * `limits`        { min, max }   from GET /cars/options (falls back to defaults)
  * `existingCount` images already attached to the listing (Manage Images), so
  *                 the cap applies to existing + newly selected, not just the
  *                 new selection.
@@ -35,7 +35,7 @@ export const ImageUploader = ({
   const [localError, setLocalError] = useState(null);
   const [previews, setPreviews] = useState([]);
 
-  // Object URLs are created once per `files` change (not on every render —
+  // Object URLs are created once per `files` change (not on every render
   // this component's parent form re-renders on every keystroke elsewhere,
   // so creating URLs inline in JSX would leak a new blob URL each time).
   useEffect(() => {
@@ -52,7 +52,9 @@ export const ImageUploader = ({
 
       for (const file of incomingArr) {
         if (!ALLOWED_TYPES.includes(file.type)) {
-          rejectReason = t("uploader.badFormat", { name: isolateLtr(file.name) });
+          rejectReason = t("uploader.badFormat", {
+            name: isolateLtr(file.name),
+          });
           continue;
         }
         if (file.size > MAX_FILE_SIZE) {
@@ -130,9 +132,7 @@ export const ImageUploader = ({
             : "border-card bg-white/40 hover:border-brass/50 hover:bg-white/60",
         )}
       >
-        <p className="text-bone text-sm font-semibold">
-          {t("uploader.drop")}
-        </p>
+        <p className="text-bone text-sm font-semibold">{t("uploader.drop")}</p>
         <p className="text-ash text-xs mt-1">
           {t("uploader.status", {
             selected: files.length,

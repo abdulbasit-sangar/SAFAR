@@ -17,14 +17,20 @@ const englishModules = import.meta.glob("../locales/en/*.json", {
   eager: true,
   import: "default",
 });
-const lazyModules = import.meta.glob(["../locales/*/*.json", "!../locales/en/*.json"], {
-  import: "default",
-});
+const lazyModules = import.meta.glob(
+  ["../locales/*/*.json", "!../locales/en/*.json"],
+  {
+    import: "default",
+  },
+);
 
 const bundleName = (path) => path.split("/").pop().replace(".json", "");
 
 const englishResources = Object.fromEntries(
-  Object.entries(englishModules).map(([path, data]) => [bundleName(path), data]),
+  Object.entries(englishModules).map(([path, data]) => [
+    bundleName(path),
+    data,
+  ]),
 );
 
 const loaded = new Set([DEFAULT_LANGUAGE]);
@@ -39,7 +45,9 @@ export const loadLanguageResources = async (code) => {
   const bundles = await Promise.all(
     entries.map(async ([path, load]) => [bundleName(path), await load()]),
   );
-  bundles.forEach(([ns, data]) => i18n.addResourceBundle(code, ns, data, true, true));
+  bundles.forEach(([ns, data]) =>
+    i18n.addResourceBundle(code, ns, data, true, true),
+  );
   loaded.add(code);
 };
 
@@ -50,7 +58,8 @@ const RTL_FONT_HREF =
 // Pashto/Dari glyphs are not in Inter, so the Arabic-script font is only
 // requested when an RTL language is first activated.
 const ensureRtlFont = () => {
-  if (typeof document === "undefined" || document.getElementById(FONT_LINK_ID)) return;
+  if (typeof document === "undefined" || document.getElementById(FONT_LINK_ID))
+    return;
   const link = document.createElement("link");
   link.id = FONT_LINK_ID;
   link.rel = "stylesheet";
@@ -69,7 +78,10 @@ export const applyDocumentLanguage = (code) => {
   if (meta.dir === "rtl") ensureRtlFont();
 
   const title = i18n.t("meta.title", { ns: "common", defaultValue: "" });
-  const description = i18n.t("meta.description", { ns: "common", defaultValue: "" });
+  const description = i18n.t("meta.description", {
+    ns: "common",
+    defaultValue: "",
+  });
   if (title) document.title = title;
   const descTag = document.querySelector('meta[name="description"]');
   if (descTag && description) descTag.setAttribute("content", description);
@@ -112,10 +124,11 @@ export const initI18n = async () => {
     returnNull: false,
     react: { useSuspense: false },
     // Missing keys are loud in development and silent (never a raw key) in
-    // production — the English fallback covers a missing translation.
+    // production   the English fallback covers a missing translation.
     saveMissing: import.meta.env.DEV,
     missingKeyHandler: (lngs, ns, key) => {
-      if (import.meta.env.DEV) console.warn(`[i18n] missing key "${ns}:${key}" for ${lngs}`);
+      if (import.meta.env.DEV)
+        console.warn(`[i18n] missing key "${ns}:${key}" for ${lngs}`);
     },
     parseMissingKeyHandler: (key) => (import.meta.env.DEV ? key : ""),
   });

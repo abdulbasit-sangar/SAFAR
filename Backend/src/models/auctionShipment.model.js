@@ -5,7 +5,7 @@ const confirmedLineSchema = new mongoose.Schema(
   {
     description: { type: String, required: true, trim: true, maxlength: 300 },
     // Integer minor units (cents). These are CONFIRMED charges, kept
-    // separate from quotation estimates — never mixed into a quotation.
+    // separate from quotation estimates   never mixed into a quotation.
     amountCents: { type: Number, required: true, min: 0 },
     currency: { type: String, default: "USD", maxlength: 3 },
   },
@@ -33,7 +33,7 @@ const internalNoteSchema = new mongoose.Schema(
 // Shipment / delivery tracking for a won auction vehicle. One shipment per
 // request (created after a bid is won). Milestones are simple string enums
 // per field; there is no payment processing and no notification service in
-// this phase — customerUpdates are the written record of what was told to
+// this phase   customerUpdates are the written record of what was told to
 // the customer, entered manually by an admin.
 const auctionShipmentSchema = new mongoose.Schema(
   {
@@ -97,6 +97,9 @@ const auctionShipmentSchema = new mongoose.Schema(
 auctionShipmentSchema.index({ vehicle: 1 });
 auctionShipmentSchema.index({ deliveryStatus: 1, createdAt: -1 });
 
-const AuctionShipment = mongoose.model("AuctionShipment", auctionShipmentSchema);
+const AuctionShipment = mongoose.model(
+  "AuctionShipment",
+  auctionShipmentSchema,
+);
 
 export default AuctionShipment;

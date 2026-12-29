@@ -1,4 +1,4 @@
-// USA Auction Cars — pure date helpers (no i18n import, unit-testable in
+// USA Auction Cars   pure date helpers (no i18n import, unit-testable in
 // plain Node). Auction times are stored in UTC with an IANA timezone
 // string (default America/New_York); display always uses that zone via
 // Intl.DateTimeFormat, never the viewer's local zone.
@@ -13,7 +13,7 @@ export const isAuctionPast = (vehicle) => {
 };
 
 // Whole time remaining until the auction, or null when there is no future
-// auction date. Pure arithmetic on ms — no floats, no library.
+// auction date. Pure arithmetic on ms   no floats, no library.
 export const timeRemaining = (auctionAt, now = Date.now()) => {
   if (!auctionAt) return null;
   const diff = new Date(auctionAt).getTime() - now;
@@ -27,7 +27,11 @@ export const timeRemaining = (auctionAt, now = Date.now()) => {
   };
 };
 
-export const formatAuctionDate = (auctionAt, timeZone = "America/New_York", locale = "en-US") => {
+export const formatAuctionDate = (
+  auctionAt,
+  timeZone = "America/New_York",
+  locale = "en-US",
+) => {
   if (!auctionAt) return null;
   const date = new Date(auctionAt);
   if (Number.isNaN(date.getTime())) return null;

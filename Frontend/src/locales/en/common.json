@@ -80,7 +80,7 @@
   },
   "status": {
     "loading": "Loading",
-    "offline": "You're offline — some content may not load until your connection is back."
+    "offline": "You're offline   some content may not load until your connection is back."
   },
   "toast": { "dismiss": "Dismiss notification", "region": "Notifications" },
   "uploader": {
@@ -88,8 +88,8 @@
     "cover": "Cover",
     "drop": "Drop images here, or click to browse",
     "hint": "(up to {{max}}, JPEG/PNG/WEBP, 5MB each)",
-    "maxTotal": "Maximum {{max}} images per listing — only the first {{capacity}} were kept.",
-    "maxWithExisting": "Maximum {{max}} images per listing — it already has {{existing}}, so only {{capacity}} more can be added.",
+    "maxTotal": "Maximum {{max}} images per listing   only the first {{capacity}} were kept.",
+    "maxWithExisting": "Maximum {{max}} images per listing   it already has {{existing}}, so only {{capacity}} more can be added.",
     "photos": "Photos",
     "previewAlt": "Upload preview {{index}}",
     "ready": "Images are ready to upload.",

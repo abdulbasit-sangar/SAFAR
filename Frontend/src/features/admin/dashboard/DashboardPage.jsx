@@ -54,7 +54,7 @@ const loadDashboardData = async () => {
   // number below is computed from that list, so a brand-new manager account
   // correctly shows 0 everywhere until they create their first listing.
   // (The old code read Dubai / On-The-Way / Featured from the PUBLIC
-  // endpoints, which always return global numbers — that's why a new
+  // endpoints, which always return global numbers   that's why a new
   // manager saw "Dubai cars 4".)
   const allCars = await fetchAllAdminCars();
 
@@ -77,9 +77,7 @@ const loadDashboardData = async () => {
       car.province === LOCATION_ON_THE_WAY.AMERICA_TO_HERAT ||
       car.province === LOCATION_ON_THE_WAY.DUBAI_TO_HERAT,
   ).length;
-  const featuredCount = allCars.filter(
-    (car) => car.featured === true,
-  ).length;
+  const featuredCount = allCars.filter((car) => car.featured === true).length;
 
   return {
     total: allCars.length,
@@ -141,8 +139,7 @@ function OverviewCard({
 }
 
 function StatusRow({ label, count, total, color, icon: Icon, title }) {
-  const percentage =
-    total > 0 ? Math.min(100, (count / total) * 100) : 0;
+  const percentage = total > 0 ? Math.min(100, (count / total) * 100) : 0;
 
   return (
     <div
@@ -182,10 +179,7 @@ function StatusRow({ label, count, total, color, icon: Icon, title }) {
 export default function DashboardPage() {
   const { t } = useTranslation("admin");
 
-  const { data, loading, error, refetch } = useAsyncData(
-    loadDashboardData,
-    [],
-  );
+  const { data, loading, error, refetch } = useAsyncData(loadDashboardData, []);
 
   // Built during render (not memoized) so labels follow a language switch.
   const insights = !data
@@ -354,7 +348,9 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t border-card pt-4">
-                  <span className="text-sm text-ash">{t("dashboard.totalInventory")}</span>
+                  <span className="text-sm text-ash">
+                    {t("dashboard.totalInventory")}
+                  </span>
                   <span className="text-lg font-semibold tabular-nums text-bone">
                     {formatNumber(data?.total ?? 0)}
                   </span>
@@ -403,9 +399,7 @@ export default function DashboardPage() {
           </section>
 
           <footer className="flex items-center justify-between gap-3 border-t border-card pt-5">
-            <span className="text-xs text-ash">
-              SAFAR Motors
-            </span>
+            <span className="text-xs text-ash">SAFAR Motors</span>
             <span className="flex items-center gap-2 text-xs text-ash/70">
               <Package size={14} />
               {t("dashboard.adminOverview")}

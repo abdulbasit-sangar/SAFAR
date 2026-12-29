@@ -3,11 +3,11 @@ import { useOptionLabel } from "../../i18n/optionLabels.js";
 import { CheckIcon, BoltIcon } from "./icons.jsx";
 
 /**
- * FeaturesList — details-page display. All feature groups live inside one
+ * FeaturesList   details-page display. All feature groups live inside one
  * box; each group keeps its title, with its features as small badges
  * underneath. Same layout on all devices. Renders nothing if the vehicle
  * has no features (old listings created before this feature shipped simply
- * default to an empty array — see car.model.js).
+ * default to an empty array   see car.model.js).
  */
 export const FeaturesList = ({ featureGroups, selectedFeatures }) => {
   const { t } = useTranslation();
@@ -36,10 +36,7 @@ export const FeaturesList = ({ featureGroups, selectedFeatures }) => {
           <h2 className="font-display text-lg font-semibold text-bone">
             {t("features.title")}
           </h2>
-          <span
-            aria-hidden="true"
-            className="chip-glass !py-0.5 font-mono"
-          >
+          <span aria-hidden="true" className="chip-glass !py-0.5 font-mono">
             {total}
           </span>
         </div>
@@ -47,10 +44,7 @@ export const FeaturesList = ({ featureGroups, selectedFeatures }) => {
         {groups.map((g, groupIndex) => (
           <div key={g.group}>
             {groupIndex > 0 && (
-              <div
-                aria-hidden="true"
-                className="border-t border-card my-5"
-              />
+              <div aria-hidden="true" className="border-t border-card my-5" />
             )}
             <p className="flex items-center gap-2 mb-2.5">
               <span
@@ -63,7 +57,10 @@ export const FeaturesList = ({ featureGroups, selectedFeatures }) => {
             </p>
             <ul className="flex flex-wrap gap-2">
               {g.features.map((feature) => (
-                <li key={feature} className="chip-glass !px-3 !py-1.5 !text-[13px]">
+                <li
+                  key={feature}
+                  className="chip-glass !px-3 !py-1.5 !text-[13px]"
+                >
                   <CheckIcon className="h-3.5 w-3.5 text-icon-success shrink-0" />
                   <span>{label("feature", feature)}</span>
                 </li>

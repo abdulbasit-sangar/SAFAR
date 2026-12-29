@@ -5,7 +5,7 @@ const STORE_NAME = "create-listing-images";
 
 const keyFor = (userKey) => `images:${userKey}`;
 
-// Minimal promise wrapper around IndexedDB — the only browser storage that
+// Minimal promise wrapper around IndexedDB   the only browser storage that
 // can hold File/Blob objects natively (structured clone), with quota far
 // beyond sessionStorage's ~5MB. File objects can NOT be JSON-serialized,
 // which is why the text-field draft (useDraftForm) uses sessionStorage
@@ -108,7 +108,7 @@ export function useDraftImages(userKey) {
         setHydratedKey(storageKey);
       })
       .catch(() => {
-        // IndexedDB unavailable — the uploader still works in memory.
+        // IndexedDB unavailable   the uploader still works in memory.
         if (!cancelled) setHydratedKey(storageKey);
       });
     return () => {
@@ -123,7 +123,7 @@ export function useDraftImages(userKey) {
     if (writeTimer.current) clearTimeout(writeTimer.current);
     writeTimer.current = setTimeout(() => {
       idbSet(storageKey, images.filter(isRestorableFile)).catch(() => {
-        // Quota exceeded or unavailable — the form still works in memory.
+        // Quota exceeded or unavailable   the form still works in memory.
       });
     }, 400);
     return () => {

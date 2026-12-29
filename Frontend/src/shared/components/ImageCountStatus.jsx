@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { getPublishStatus, getPublishMessages } from "../utils/imageRules.js";
 
 /**
- * ImageCountStatus — the "3 / 20 images" counter plus the publishing rule.
+ * ImageCountStatus   the "3 / 20 images" counter plus the publishing rule.
  *
  * `count` must already be the number that matters for the context:
  *   - Manage Images: images ATTACHED to the listing (never local selections)
@@ -37,7 +37,12 @@ export const ImageCountStatus = ({
   }
 
   return (
-    <div id={id} role="status" aria-live="polite" className={clsx("text-xs", className)}>
+    <div
+      id={id}
+      role="status"
+      aria-live="polite"
+      className={clsx("text-xs", className)}
+    >
       <p className="ltr-isolate font-mono font-semibold text-bone rtl:text-end">
         {text.counterLabel}
       </p>

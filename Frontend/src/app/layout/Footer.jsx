@@ -20,11 +20,11 @@ import logoDark from "../../assets/safarLogo-Dark.svg";
 // stays self-contained: the same four marks, the same colors, the same
 // links. If a mark or a link ever changes, change it in both files.
 
-// WhatsApp — the real WhatsApp mark: the phone handset inside the speech
+// WhatsApp   the real WhatsApp mark: the phone handset inside the speech
 // bubble. The Simple Icons WhatsApp glyph (CC0, verified against the
 // simple-icons repo), in the brand green. WhatsApp Business uses the
 // same glyph; its app badge adds a green rounded square behind it,
-// which this footer deliberately does not use — no boxes.
+// which this footer deliberately does not use   no boxes.
 const WhatsappBrandIcon = ({ className = "" }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <path
@@ -34,7 +34,7 @@ const WhatsappBrandIcon = ({ className = "" }) => (
   </svg>
 );
 
-// YouTube — the platform's own badge: a red rounded rectangle with a
+// YouTube   the platform's own badge: a red rounded rectangle with a
 // white play triangle. A fixed brand mark, so it carries its own colors
 // instead of following the site's icon color system.
 const YoutubeBrandIcon = ({ className = "" }) => (
@@ -44,12 +44,17 @@ const YoutubeBrandIcon = ({ className = "" }) => (
   </svg>
 );
 
-// TikTok — the note mark, drawn as a stem with a flag and a round head.
+// TikTok   the note mark, drawn as a stem with a flag and a round head.
 // TikTok's own logo is black on light backgrounds and white on dark
 // ones, so the note uses currentColor with the theme-flipping text-card
 // color: near-black in light mode, near-white in dark mode.
 const TikTokBrandIcon = ({ className = "" }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
     <path
       fillRule="evenodd"
       d="M14.7 2.5h1.3c1.2 2.5 3 4 5.5 4.2v3.1c-1.5 0-2.9-.4-4.1-1.1v6.7c0 3.7-2.6 6.1-5.9 6.1-3.2 0-5.7-2.3-5.7-5.2 0-2.7 2.2-4.8 5.1-5.1 1.1-.1 2.5.2 3.8 1ZM11.8 13.8c1.5 0 2.6 1.2 2.6 2.6 0 1.5-1.1 2.6-2.6 2.6-1.4 0-2.6-1.1-2.6-2.6 0-1.4 1.2-2.6 2.6-2.6Z"
@@ -57,7 +62,7 @@ const TikTokBrandIcon = ({ className = "" }) => (
   </svg>
 );
 
-// Telegram — the paper plane in the platform's blue, with a white fold
+// Telegram   the paper plane in the platform's blue, with a white fold
 // line from the tip to the center, as in the official mark.
 const TelegramBrandIcon = ({ className = "" }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
@@ -89,7 +94,7 @@ const QUICK_LINKS = [
 // Same six channels, same links, same order as the Follow Us section.
 // Facebook and WhatsApp keep the exact official links; Instagram keeps
 // its existing link; YouTube, TikTok and Telegram link to each
-// platform's home page until Safar handles exist for them — no profile
+// platform's home page until Safar handles exist for them   no profile
 // URLs are invented here. Icon sizes step with the screen (24px on
 // phones, 28px on tablets and desktops) so the single row always fits
 // the brand column on every device.
@@ -135,121 +140,126 @@ const SOCIAL_LINKS = [
 export const Footer = () => {
   const { t } = useTranslation("layout");
   return (
-  <footer className="border-t border-card bg-white text-bone">
-    {/* Main Content Container — same left and right space as the
+    <footer className="border-t border-card bg-white text-bone">
+      {/* Main Content Container   same left and right space as the
         Promoted Vehicles section: container-listing, not the narrower
         container-page. */}
-    <div className="container-listing py-12 sm:py-14">
-      <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-        {/* Brand & Corporate Overview (Col 1-5) */}
-        <div className="space-y-5 lg:col-span-5">
-          <Link
-            to="/"
-            className="inline-block rounded-lg focus-visible:ring-2 focus-visible:ring-brass/70"
-          >
-            <img
-              src={logoLight}
-              alt="Safar"
-              className="logo-light h-9 w-auto object-contain sm:h-10"
-            />
-            <img
-              src={logoDark}
-              alt="Safar"
-              className="logo-dark h-9 w-auto object-contain sm:h-10"
-            />
-          </Link>
+      <div className="container-listing py-12 sm:py-14">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* Brand & Corporate Overview (Col 1-5) */}
+          <div className="space-y-5 lg:col-span-5">
+            <Link
+              to="/"
+              className="inline-block rounded-lg focus-visible:ring-2 focus-visible:ring-brass/70"
+            >
+              <img
+                src={logoLight}
+                alt="Safar"
+                className="logo-light h-9 w-auto object-contain sm:h-10"
+              />
+              <img
+                src={logoDark}
+                alt="Safar"
+                className="logo-dark h-9 w-auto object-contain sm:h-10"
+              />
+            </Link>
 
-          <p className="max-w-md text-sm leading-relaxed text-ash">
-            {t("footer.about")}
-          </p>
+            <p className="max-w-md text-sm leading-relaxed text-ash">
+              {t("footer.about")}
+            </p>
 
-          {/* Social Icons — the same bare brand marks as the Follow Us
+            {/* Social Icons   the same bare brand marks as the Follow Us
               section, in one row. Hover only grows the icon slightly. */}
-          <div>
-            <span className="mb-3 block text-[11px] font-semibold uppercase tracking-wider text-ash">
-              {t("footer.channels")}
-            </span>
-            <div className="flex flex-nowrap items-center gap-3 lg:gap-5">
-              {SOCIAL_LINKS.map(({ href, label, icon: Icon, iconClass }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="rounded-full transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                >
-                  <Icon className={iconClass} />
-                </a>
-              ))}
+            <div>
+              <span className="mb-3 block text-[11px] font-semibold uppercase tracking-wider text-ash">
+                {t("footer.channels")}
+              </span>
+              <div className="flex flex-nowrap items-center gap-3 lg:gap-5">
+                {SOCIAL_LINKS.map(({ href, label, icon: Icon, iconClass }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="rounded-full transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  >
+                    <Icon className={iconClass} />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
 
-        </div>
-
-        {/* Quick Navigation Links (Col 6-8) — plain text rows: no
+          {/* Quick Navigation Links (Col 6-8)   plain text rows: no
             bullet dots, no accent bar on the heading. Hover only
             changes the text color. */}
-        <div className="lg:col-span-3">
-          <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-bone">
-            {t("footer.quickNavigation")}
-          </h3>
-          <ul className="space-y-3">
-            {QUICK_LINKS.map((link) => (
-              <li key={link.to}>
-                <Link
-                  to={link.to}
-                  className="inline-flex items-center text-sm text-ash transition-colors hover:text-brass-dark"
-                >
-                  <span className="font-medium">{t(link.labelKey)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Direct Contact Support Hub (Col 9-12) — plain rows, no
-            boxes or borders around the phone and email. Hover only
-            changes the number/address color. */}
-        <div className="lg:col-span-4">
-          <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-bone">
-            {t("footer.supportHub")}
-          </h3>
-          <div className="space-y-3">
-            {/* Phone */}
-            <a
-              href="tel:+93770957493"
-              className="group flex min-w-0 items-center gap-3"
-            >
-              <PhoneIcon className="h-5 w-5 shrink-0 text-brass" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-ash">
-                  {t("footer.callHotline")}
-                </span>
-                <span className="ltr-isolate block truncate text-sm font-semibold text-bone transition-colors group-hover:text-brass-dark rtl:text-end">
-                  +93 (0) 770957493
-                </span>
-              </span>
-            </a>
-
-            {/* Email */}
-            <a
-              href="mailto:salar.motors10@gmail.com"
-              className="group flex min-w-0 items-center gap-3"
-            >
-              <MailIcon className="h-5 w-5 shrink-0 text-brass" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-ash">
-                  {t("footer.emailDesk")}
-                </span>
-                <span className="ltr-isolate block truncate text-xs font-semibold text-bone transition-colors group-hover:text-brass-dark sm:text-sm rtl:text-end">
-                  salar.motors10@gmail.com
-                </span>
-              </span>
-            </a>
+          <div className="lg:col-span-3">
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-bone">
+              {t("footer.quickNavigation")}
+            </h3>
+            <ul className="space-y-3">
+              {QUICK_LINKS.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="inline-flex items-center text-sm text-ash transition-colors hover:text-brass-dark"
+                  >
+                    <span className="font-medium">{t(link.labelKey)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Language — in the empty space on the right side of the
+          {/* Direct Contact Support Hub (Col 9-12)   plain rows, no
+            boxes or borders around the phone and email. Hover only
+            changes the number/address color. */}
+          <div className="lg:col-span-4">
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-bone">
+              {t("footer.supportHub")}
+            </h3>
+            <div className="space-y-3">
+              {/* Phone */}
+              <a
+                href="tel:+93770957493"
+                className="group flex min-w-0 items-center gap-3"
+              >
+                <PhoneIcon
+                  className="h-5 w-5 shrink-0 text-brass"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-ash">
+                    {t("footer.callHotline")}
+                  </span>
+                  <span className="ltr-isolate block truncate text-sm font-semibold text-bone transition-colors group-hover:text-brass-dark rtl:text-end">
+                    +93 (0) 770957493
+                  </span>
+                </span>
+              </a>
+
+              {/* Email */}
+              <a
+                href="mailto:salar.motors10@gmail.com"
+                className="group flex min-w-0 items-center gap-3"
+              >
+                <MailIcon
+                  className="h-5 w-5 shrink-0 text-brass"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-ash">
+                    {t("footer.emailDesk")}
+                  </span>
+                  <span className="ltr-isolate block truncate text-xs font-semibold text-bone transition-colors group-hover:text-brass-dark sm:text-sm rtl:text-end">
+                    salar.motors10@gmail.com
+                  </span>
+                </span>
+              </a>
+            </div>
+
+            {/* Language   in the empty space on the right side of the
               desktop footer, aligned to the inline-end edge. The menu
               opens upward (menuPlacement="up") and its end edge lines
               up with the button, so it is never cut off at the bottom
@@ -257,32 +267,30 @@ export const Footer = () => {
               contact rows, aligned to the start like the rest of the
               column. No tone prop: default theme-flipping tokens stay
               readable in light and dark mode. */}
-          <div className="mt-6 flex lg:justify-end">
-            <LanguageSwitcher
-              className="w-fit"
-              menuAlign="end"
-              menuPlacement="up"
-              showLabelOnMobile
-            />
+            <div className="mt-6 flex lg:justify-end">
+              <LanguageSwitcher
+                className="w-fit"
+                menuAlign="end"
+                menuPlacement="up"
+                showLabelOnMobile
+              />
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    {/* Bottom Copyright Bar */}
-    <div className="border-t border-card bg-white">
-      <div className="container-listing flex flex-col gap-3 py-4 text-xs text-ash sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2 font-medium">
-          <span className="text-bone">
-            {t("footer.copyright", { year: new Date().getFullYear() })}
-          </span>
-          <span>{t("footer.rights")}</span>
-        </p>
-        <span className="text-ash">
-          {t("footer.disclaimer")}
-        </span>
+      {/* Bottom Copyright Bar */}
+      <div className="border-t border-card bg-white">
+        <div className="container-listing flex flex-col gap-3 py-4 text-xs text-ash sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 font-medium">
+            <span className="text-bone">
+              {t("footer.copyright", { year: new Date().getFullYear() })}
+            </span>
+            <span>{t("footer.rights")}</span>
+          </p>
+          <span className="text-ash">{t("footer.disclaimer")}</span>
+        </div>
       </div>
-    </div>
-  </footer>
+    </footer>
   );
 };

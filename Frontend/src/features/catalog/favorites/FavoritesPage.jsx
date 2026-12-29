@@ -31,7 +31,7 @@ export default function FavoritesPage() {
   }, []);
 
   // Reactive removal: when a heart is un-toggled anywhere (including on
-  // this page's own cards), drop it from the local list immediately —
+  // this page's own cards), drop it from the local list immediately
   // no refetch, no full page refresh (spec requirement #6).
   useEffect(() => {
     if (!ready) return;
@@ -40,7 +40,6 @@ export default function FavoritesPage() {
 
   return (
     <div className="container-listing pb-8 pt-[66px] sm:pb-10 sm:pt-[74px] lg:pt-[68px]">
-
       <BackToCarsButton className="mb-4" />
 
       <h1 className="font-display text-2xl font-semibold text-bone mb-6">

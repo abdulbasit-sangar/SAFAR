@@ -23,7 +23,7 @@ const fields = {
     .trim()
     .max(150)
     .messages({ "string.max": "Title must not exceed 150 characters" }),
-  // Validated against the centralized lists — mirrors the Mongoose enum in
+  // Validated against the centralized lists   mirrors the Mongoose enum in
   // car.model.js so a bad request is rejected before it ever reaches the DB.
   brand: Joi.string()
     .trim()
@@ -38,7 +38,7 @@ const fields = {
   price: Joi.number()
     .min(0)
     .messages({ "number.min": "Price cannot be negative" }),
-  // Currency Selection — must be one of the supported codes (car.constants.js)
+  // Currency Selection   must be one of the supported codes (car.constants.js)
   currency: Joi.string()
     .valid(...CURRENCY_CODES)
     .messages({
@@ -52,7 +52,7 @@ const fields = {
     }),
   city: Joi.string().trim(),
   mileage: Joi.number().min(0),
-  // Mileage Unit — KM or Miles (car.constants.js)
+  // Mileage Unit   KM or Miles (car.constants.js)
   mileageUnit: Joi.string()
     .valid(...MILEAGE_UNITS)
     .messages({
@@ -65,13 +65,13 @@ const fields = {
   engineCC: Joi.number().min(0),
   cylinders: Joi.number().integer().min(1).max(16),
   color: Joi.string().trim(),
-  // VIN — optional; when present must look like a real VIN. Uppercased to
+  // VIN   optional; when present must look like a real VIN. Uppercased to
   // match the Mongoose schema's storage format (case-insensitive input).
   vin: Joi.string().trim().uppercase().pattern(VIN_PATTERN).allow("").messages({
     "string.pattern.base":
       "VIN must be 5–17 characters (letters and numbers, excluding I, O, and Q)",
   }),
-  // Seller Information — now per-listing rather than per-account (spec
+  // Seller Information   now per-listing rather than per-account (spec
   // requirement #1). All optional so listings can omit any of them.
   sellerPhone: Joi.string()
     .trim()
@@ -92,7 +92,7 @@ const fields = {
   sellerLocation: Joi.string().trim().allow("").max(100),
   description: Joi.string().trim().max(2000),
   importedDate: Joi.date(),
-  // Vehicle Features System — every value must be one of the centralized
+  // Vehicle Features System   every value must be one of the centralized
   // VEHICLE_FEATURES list (car.constants.js). Never trust arbitrary feature
   // strings from the client (spec requirement #4).
   features: Joi.array()
@@ -138,7 +138,7 @@ const fields = {
     "string.max": "Address must not exceed 200 characters",
   }),
   // Estimated expenses, all in USD. Every amount is a non-negative number;
-  // the server recomputes expenseTotals itself — expenseTotals is NOT a
+  // the server recomputes expenseTotals itself   expenseTotals is NOT a
   // schema field here, so a client-sent totals object is rejected as an
   // unknown field (and the services overwrite it regardless).
   expenses: Joi.object({
@@ -172,7 +172,7 @@ const fields = {
   }).optional(),
 };
 
-// ─── Create car schema — all required fields enforced ─────────────────────────
+// ─── Create car schema   all required fields enforced ─────────────────────────
 const createCarSchema = Joi.object({
   title: fields.title
     .required()
@@ -220,7 +220,7 @@ const createCarSchema = Joi.object({
   expenses: fields.expenses.optional(),
 });
 
-// ─── Update car schema — all fields optional (PATCH semantics) ────────────────
+// ─── Update car schema   all fields optional (PATCH semantics) ────────────────
 // Only the fields present in the request are changed; omitted fields are never
 // touched. Optional, clearable fields additionally accept "" meaning "clear
 // this value" (handled in updateCarService). Required fields (title, brand,
@@ -265,14 +265,14 @@ const updateCarSchema = Joi.object({
   .min(1)
   .messages({ "object.min": "At least one field must be provided for update" });
 
-// ─── Update features schema — used standalone by PATCH /cars/features/:id ─────
+// ─── Update features schema   used standalone by PATCH /cars/features/:id ─────
 const updateFeaturesSchema = Joi.object({
   features: fields.features.required().messages({
     "any.required": "Features array is required",
   }),
 });
 
-// ─── Remove image schema — used by DELETE /cars/images/:id ────────────────────
+// ─── Remove image schema   used by DELETE /cars/images/:id ────────────────────
 const removeImageSchema = Joi.object({
   public_id: Joi.string().trim().required().messages({
     "any.required": "public_id is required",
@@ -309,7 +309,7 @@ export const validateRemoveImage = validate(removeImageSchema);
 // ─── Parse `features` (and `expenses`) from multipart form-data ─────────────
 // Create Listing sends images as multipart/form-data, so the `features`
 // field arrives as a plain string (a JSON-encoded array) rather than a real
-// array — multer doesn't parse JSON inside text fields. This runs BEFORE
+// array   multer doesn't parse JSON inside text fields. This runs BEFORE
 // validateCreateCar so Joi validates an actual array, not a string. The
 // `expenses` object arrives the same way and is parsed the same way; the
 // exported name stays parseFeaturesField so the route chain is unchanged.

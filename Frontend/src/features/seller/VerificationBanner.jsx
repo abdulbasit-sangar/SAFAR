@@ -15,7 +15,7 @@ export const VerificationBanner = () => {
   const { t } = useTranslation("seller");
   const { admin, refreshSeller } = useAuth();
 
-  // Admin may have decided since this session loaded — always re-read
+  // Admin may have decided since this session loaded   always re-read
   // the status when the banner appears (focus refresh also covers it).
   useEffect(() => {
     refreshSeller?.();
@@ -27,7 +27,10 @@ export const VerificationBanner = () => {
   if (status === "verified") {
     return (
       <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-signal/30 bg-signal/10 px-4 py-3 sm:mx-6 lg:mx-8">
-        <CheckCircleIcon className="h-5 w-5 shrink-0 text-signal-dark" aria-hidden="true" />
+        <CheckCircleIcon
+          className="h-5 w-5 shrink-0 text-signal-dark"
+          aria-hidden="true"
+        />
         <p className="text-sm font-semibold text-bone">
           {t("verification.verifiedMessage")}
           <span className="ms-2 font-normal text-ash">
@@ -55,9 +58,15 @@ export const VerificationBanner = () => {
   return (
     <div className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10 sm:mx-6 sm:flex-row sm:items-center lg:mx-8">
       {isPending ? (
-        <ClipboardCheckIcon className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+        <ClipboardCheckIcon
+          className="h-5 w-5 shrink-0 text-amber-600"
+          aria-hidden="true"
+        />
       ) : (
-        <AlertIcon className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+        <AlertIcon
+          className="h-5 w-5 shrink-0 text-amber-600"
+          aria-hidden="true"
+        />
       )}
       <p className="flex-1 text-sm font-medium text-bone">{message}</p>
       {!isPending && (

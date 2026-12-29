@@ -8,8 +8,8 @@
 // database failures never silently lose tasks.
 //
 // The ImageCleanupTask model is replaced with a faithful in-memory fake
-// that implements the exact filter/update shapes the service uses —
-// including the atomic findOneAndUpdate claim — so the concurrency tests
+// that implements the exact filter/update shapes the service uses
+// including the atomic findOneAndUpdate claim   so the concurrency tests
 // exercise the real claiming logic. ImageKit is mocked at the
 // imagekit.deleteFile seam, so the real deleteFromImageKit /
 // deleteManyFromImageKit code (404 handling, permanent flag) runs.
@@ -22,9 +22,12 @@ process.env.IMAGEKIT_PUBLIC_KEY ||= "test_public";
 process.env.IMAGEKIT_PRIVATE_KEY ||= "test_private";
 process.env.IMAGEKIT_URL_ENDPOINT ||= "https://ik.imagekit.io/test";
 
-const ImageCleanupTask = (await import("../src/models/imageCleanupTask.model.js")).default;
+const ImageCleanupTask = (
+  await import("../src/models/imageCleanupTask.model.js")
+).default;
 const Car = (await import("../src/models/car.model.js")).default;
-const ListingCreation = (await import("../src/models/listingCreation.model.js")).default;
+const ListingCreation = (await import("../src/models/listingCreation.model.js"))
+  .default;
 const imagekit = (await import("../src/config/imagekit.js")).default;
 const {
   processImageCleanupTask,
@@ -42,7 +45,12 @@ const makeFakeTasks = (seed = []) => {
 
   const matchCond = (doc, key, cond) => {
     const val = doc[key];
-    if (cond !== null && typeof cond === "object" && !(cond instanceof Date) && !Array.isArray(cond)) {
+    if (
+      cond !== null &&
+      typeof cond === "object" &&
+      !(cond instanceof Date) &&
+      !Array.isArray(cond)
+    ) {
       for (const [op, arg] of Object.entries(cond)) {
         if (op === "$in") {
           const norm = (v) => (v instanceof Date ? v.getTime() : String(v));
@@ -76,8 +84,11 @@ const makeFakeTasks = (seed = []) => {
   };
 
   const applyUpdate = (doc, update) => {
-    if (update.$set) for (const [k, v] of Object.entries(update.$set)) doc[k] = v;
-    if (update.$inc) for (const [k, v] of Object.entries(update.$inc)) doc[k] = (doc[k] || 0) + v;
+    if (update.$set)
+      for (const [k, v] of Object.entries(update.$set)) doc[k] = v;
+    if (update.$inc)
+      for (const [k, v] of Object.entries(update.$inc))
+        doc[k] = (doc[k] || 0) + v;
   };
 
   return {
@@ -95,7 +106,9 @@ const makeFakeTasks = (seed = []) => {
       return null;
     },
     async find(filter) {
-      return [...docs.values()].filter((d) => matches(d, filter)).map((d) => ({ ...d }));
+      return [...docs.values()]
+        .filter((d) => matches(d, filter))
+        .map((d) => ({ ...d }));
     },
     async updateMany(filter, update) {
       let n = 0;
@@ -111,7 +124,9 @@ const makeFakeTasks = (seed = []) => {
 };
 
 const installTaskMocks = (fake) => {
-  mock.method(ImageCleanupTask, "findOneAndUpdate", (f, u, o) => fake.findOneAndUpdate(f, u, o));
+  mock.method(ImageCleanupTask, "findOneAndUpdate", (f, u, o) =>
+    fake.findOneAndUpdate(f, u, o),
+  );
   mock.method(ImageCleanupTask, "find", (filter) => ({
     sort: () => ({ limit: async () => fake.find(filter) }),
   }));
@@ -182,14 +197,18 @@ test("concurrent claim: exactly one worker wins", async () => {
   let inFlight = 0;
   const waiting = [];
   const orig = ImageCleanupTask.findOneAndUpdate;
-  mock.method(ImageCleanupTask, "findOneAndUpdate", async (filter, update, opts) => {
-    if (update?.$set?.status === "processing" && update?.$set?.claimedBy) {
-      inFlight++;
-      if (inFlight < 3) await new Promise((r) => waiting.push(r));
-      else waiting.forEach((r) => r());
-    }
-    return orig(filter, update, opts);
-  });
+  mock.method(
+    ImageCleanupTask,
+    "findOneAndUpdate",
+    async (filter, update, opts) => {
+      if (update?.$set?.status === "processing" && update?.$set?.claimedBy) {
+        inFlight++;
+        if (inFlight < 3) await new Promise((r) => waiting.push(r));
+        else waiting.forEach((r) => r());
+      }
+      return orig(filter, update, opts);
+    },
+  );
 
   const results = await Promise.all([
     processImageCleanupTask({ _id: "task1" }, "worker-a"),
@@ -317,7 +336,7 @@ test("image_delete skips images referenced by another listing, pulls its own", a
     }),
   ]);
   installTaskMocks(fake);
-  // Referenced by a DIFFERENT car — must be retained.
+  // Referenced by a DIFFERENT car   must be retained.
   mockReferences("car2", ["img1"]);
   const deleted = [];
   mockDeleteFile(async (fileId) => {
@@ -388,7 +407,10 @@ test("temporary ImageKit failure retries with backoff", async () => {
   assert.equal(result.status, "failed");
   assert.equal(result.attempts, 1);
   const delay = result.nextAttemptAt.getTime() - before;
-  assert.ok(delay >= 55_000 && delay <= 65_000, `first retry ~60s, got ${delay}ms`);
+  assert.ok(
+    delay >= 55_000 && delay <= 65_000,
+    `first retry ~60s, got ${delay}ms`,
+  );
 });
 
 test("backoff grows with attempts", async () => {
@@ -403,7 +425,10 @@ test("backoff grows with attempts", async () => {
   assert.equal(result.attempts, 6);
   const delay = result.nextAttemptAt.getTime() - before;
   // 60s * 2^(6-1) = 1920s
-  assert.ok(delay >= 1900_000 && delay <= 1940_000, `6th attempt ~1920s, got ${delay}ms`);
+  assert.ok(
+    delay >= 1900_000 && delay <= 1940_000,
+    `6th attempt ~1920s, got ${delay}ms`,
+  );
 });
 
 test("attempts beyond the max reach the exhausted final state", async () => {
@@ -415,7 +440,11 @@ test("attempts beyond the max reach the exhausted final state", async () => {
   const result = await processImageCleanupTask({ _id: "task1" }, "worker-a");
   assert.equal(result.status, "exhausted");
   assert.equal(result.attempts, 10);
-  assert.equal(result.nextAttemptAt, null, "exhausted tasks are never rescheduled");
+  assert.equal(
+    result.nextAttemptAt,
+    null,
+    "exhausted tasks are never rescheduled",
+  );
   assert.match(result.lastError, /will not retry/);
 });
 
@@ -463,14 +492,18 @@ test("database failure during claim never loses the task", async (t) => {
   mock.method(ListingCreation, "find", () => ({ limit: async () => [] }));
   // Only the claim itself fails; the guarded last-resort update must still
   // run (and correctly do nothing, since the claim never happened).
-  mock.method(ImageCleanupTask, "findOneAndUpdate", async (filter, update, opts) => {
-    if (update?.$inc) throw new Error("connection reset");
-    return fake.findOneAndUpdate(filter, update, opts);
-  });
+  mock.method(
+    ImageCleanupTask,
+    "findOneAndUpdate",
+    async (filter, update, opts) => {
+      if (update?.$inc) throw new Error("connection reset");
+      return fake.findOneAndUpdate(filter, update, opts);
+    },
+  );
 
   await processPendingImageCleanup("worker-a");
   const doc = fake.get("task1");
-  assert.equal(doc.status, "pending", "task untouched — still eligible");
+  assert.equal(doc.status, "pending", "task untouched   still eligible");
   assert.equal(doc.attempts, 0, "claim never happened");
 });
 
@@ -490,7 +523,10 @@ test("shutdown releases in-flight leases for immediate reclaim", async (t) => {
 
   const released = await releaseWorkerLeases("worker-a");
   assert.equal(released, 1);
-  assert.ok(fake.get("task1").leaseUntil.getTime() < Date.now(), "lease expired now");
+  assert.ok(
+    fake.get("task1").leaseUntil.getTime() < Date.now(),
+    "lease expired now",
+  );
 
   // Cleanup: let A finish; its guarded completion still applies (it owns it).
   releaseA.forEach((r) => r());

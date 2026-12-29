@@ -59,8 +59,7 @@ const parseSortSelection = (sortValue) => {
   const parts = String(sortValue || "").split(",");
   return {
     priceSort:
-      parts.find((part) => part === "price_asc" || part === "price_desc") ||
-      "",
+      parts.find((part) => part === "price_asc" || part === "price_desc") || "",
     mileageSort: parts.includes("mileage_low"),
   };
 };
@@ -287,7 +286,7 @@ export default function FilterResultsPage({
   }, [appliedKey]);
 
   // Same centralized options as the FilterPanel (GET /api/cars/options,
-  // cached/deduped) — brands, models per brand, years. No hardcoded lists.
+  // cached/deduped)   brands, models per brand, years. No hardcoded lists.
   const {
     options: carOptions,
     loading: carOptionsLoading,
@@ -361,7 +360,7 @@ export default function FilterResultsPage({
   const handleInlineSearch = () => applyInlineFilters(pendingFilters);
 
   // The × in a field removes that filter at once: clear the field (and the
-  // model when the brand goes — a model belongs to its brand), then search
+  // model when the brand goes   a model belongs to its brand), then search
   // with the rest, so the fields always show exactly what the list is
   // filtered by afterwards.
   const clearInlineField = (key) => {
@@ -395,9 +394,7 @@ export default function FilterResultsPage({
 
   const activeCount = FILTER_KEYS.filter(
     (key) =>
-      key !== "sort" &&
-      !(fixedProvince && key === "province") &&
-      filters[key],
+      key !== "sort" && !(fixedProvince && key === "province") && filters[key],
   ).length;
 
   const activeChips = useMemo(
@@ -412,30 +409,30 @@ export default function FilterResultsPage({
 
   // The router still passes an English fixedTitle; the shown title is looked
   // up by the category value and falls back to that English title.
-const categoryTitle = fixedProvince
-  ? t(`categories.${optionKey(fixedProvince)}`, { defaultValue: fixedTitle })
-  : t("categories.allCars", { defaultValue: "All Cars" });
+  const categoryTitle = fixedProvince
+    ? t(`categories.${optionKey(fixedProvince)}`, { defaultValue: fixedTitle })
+    : t("categories.allCars", { defaultValue: "All Cars" });
 
-// One banner per category page: same size, layout and overlay everywhere,
-// only the photo and the subtitle change. The photos are the site's own
-// Frontend/public/Images files, so this patch stays text-only and the
-// images load exactly like the hero and About photos already do.
-const CATEGORY_BANNERS = {
-  all_cars: "/Images/Banner All Cars.jpg",
-  afghanistan: "/Images/Banner AFG Imported.jpg",
-  dubai: "/Images/Banner Dubai.jpg",
-  from_america_to_herat: "/Images/Banner From America to herat.jpg",
-  from_dubai_to_herat: "/Images/Banner From Dubai to herat.jpg",
-  usa_auction_cars: "/Images/Banner USA auction car.jpg",
-};
-const categoryKey = fixedProvince ? optionKey(fixedProvince) : "all_cars";
-const categoryBanner = CATEGORY_BANNERS[categoryKey] || "/Images/Pic4.jpg";
-const categorySubtitle = fixedProvince
-  ? t(`categoryDescriptions.${categoryKey}`, { defaultValue: "" })
-  : t("categoryDescriptions.allCars", {
-      defaultValue:
-        "Browse every vehicle listed on Safar — all makes, all provinces, in one place.",
-    });
+  // One banner per category page: same size, layout and overlay everywhere,
+  // only the photo and the subtitle change. The photos are the site's own
+  // Frontend/public/Images files, so this patch stays text-only and the
+  // images load exactly like the hero and About photos already do.
+  const CATEGORY_BANNERS = {
+    all_cars: "/Images/Banner All Cars.jpg",
+    afghanistan: "/Images/Banner AFG Imported.jpg",
+    dubai: "/Images/Banner Dubai.jpg",
+    from_america_to_herat: "/Images/Banner From America to herat.jpg",
+    from_dubai_to_herat: "/Images/Banner From Dubai to herat.jpg",
+    usa_auction_cars: "/Images/Banner USA auction car.jpg",
+  };
+  const categoryKey = fixedProvince ? optionKey(fixedProvince) : "all_cars";
+  const categoryBanner = CATEGORY_BANNERS[categoryKey] || "/Images/Pic4.jpg";
+  const categorySubtitle = fixedProvince
+    ? t(`categoryDescriptions.${categoryKey}`, { defaultValue: "" })
+    : t("categoryDescriptions.allCars", {
+        defaultValue:
+          "Browse every vehicle listed on Safar   all makes, all provinces, in one place.",
+      });
 
   const showSponsored = activeCount === 0;
 
@@ -444,7 +441,7 @@ const categorySubtitle = fixedProvince
   const isUsaPage = fixedProvince === LOCATION_USA_AUCTION;
 
   // Query identity: any change of filters, sort or category starts a fresh
-  // list. Legacy ?page= links are ignored — the list is one continuous scroll.
+  // list. Legacy ?page= links are ignored   the list is one continuous scroll.
   const queryKey = useMemo(
     () => JSON.stringify([fixedProvince, filters]),
     [fixedProvince, filters],
@@ -518,7 +515,6 @@ const categorySubtitle = fixedProvince
     window.scrollTo({ top: 0 });
   };
 
-
   const sponsoredCars = useMemo(() => {
     if (!showSponsored) return [];
     const cars = sponsoredData?.cars || [];
@@ -581,7 +577,7 @@ const categorySubtitle = fixedProvince
                 {categoryTitle}
               </h1>
               {categorySubtitle && (
-              <p className="mt-1 max-w-2xl text-[10px] leading-snug text-white/90 sm:text-xs lg:text-sm">
+                <p className="mt-1 max-w-2xl text-[10px] leading-snug text-white/90 sm:text-xs lg:text-sm">
                   {categorySubtitle}
                 </p>
               )}
@@ -594,7 +590,7 @@ const categorySubtitle = fixedProvince
             across tabs. Fields wrap proportionally below xl (two per row
             on phones, equal flexible widths above) and sit in one row
             from xl up. */}
-<div className="relative z-10 -mt-6 mx-0 flex flex-wrap items-center gap-1.5 rounded-lg border border-card bg-card px-2 py-1 shadow-lg sm:-mt-8 sm:mx-6 sm:gap-2 sm:px-3 sm:py-1.5 xl:flex-nowrap [&_button.h-11]:h-9 [&_button.h-11]:text-[11px] [&_button.h-11]:leading-tight [&_button>span]:whitespace-normal [&_button>span]:overflow-visible [&_button>span]:text-clip [&_button>span]:break-words [&_button>span.pe-9]:pe-6 [&_button.h-6]:end-7 [&_button.h-11>svg]:h-3.5 [&_button.h-11>svg]:w-3.5 sm:[&_button.h-11]:h-11 sm:[&_button.h-11]:text-sm sm:[&_button.h-11]:leading-5 sm:[&_button>span]:truncate sm:[&_button>span.pe-9]:pe-9 sm:[&_button.h-6]:end-9 sm:[&_button.h-11>svg]:h-4 sm:[&_button.h-11>svg]:w-4">
+        <div className="relative z-10 -mt-6 mx-0 flex flex-wrap items-center gap-1.5 rounded-lg border border-card bg-card px-2 py-1 shadow-lg sm:-mt-8 sm:mx-6 sm:gap-2 sm:px-3 sm:py-1.5 xl:flex-nowrap [&_button.h-11]:h-9 [&_button.h-11]:text-[11px] [&_button.h-11]:leading-tight [&_button>span]:whitespace-normal [&_button>span]:overflow-visible [&_button>span]:text-clip [&_button>span]:break-words [&_button>span.pe-9]:pe-6 [&_button.h-6]:end-7 [&_button.h-11>svg]:h-3.5 [&_button.h-11>svg]:w-3.5 sm:[&_button.h-11]:h-11 sm:[&_button.h-11]:text-sm sm:[&_button.h-11]:leading-5 sm:[&_button>span]:truncate sm:[&_button>span.pe-9]:pe-9 sm:[&_button.h-6]:end-9 sm:[&_button.h-11>svg]:h-4 sm:[&_button.h-11>svg]:w-4">
           {/* One row, left to right, equal-width fields (lg and up; the
               fields wrap below that so they stay usable on small screens):
               Make → Model → Year → Fuel Type → Transmission → Body Type
@@ -631,9 +627,7 @@ const categorySubtitle = fixedProvince
               options={modelOptions}
               placeholder={inlinePlaceholder("filters.anyModel")}
               disabled={
-                !pendingFilters.brand ||
-                carOptionsLoading ||
-                !!carOptionsError
+                !pendingFilters.brand || carOptionsLoading || !!carOptionsError
               }
               disabledLabel={
                 carOptionsError
@@ -713,14 +707,13 @@ const categorySubtitle = fixedProvince
               setMobilePanelOpen(true);
             }}
             className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm"
-            >
+          >
             <FilterIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
             <span>
               {t("results.filterAndSort")}
               {activeCount > 0 && ` (${activeCount})`}
             </span>
           </button>
-
         </div>
       </div>
 
@@ -790,10 +783,7 @@ const categorySubtitle = fixedProvince
               // Combined price + mileage travels as one comma value
               // ("price_asc,mileage_low"); no chip picked = default
               // order, which stays out of the URL exactly as before.
-              sort: [
-                pendingPriceSort,
-                pendingMileageSort ? "mileage_low" : "",
-              ]
+              sort: [pendingPriceSort, pendingMileageSort ? "mileage_low" : ""]
                 .filter(Boolean)
                 .join(","),
             })

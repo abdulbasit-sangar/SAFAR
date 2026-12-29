@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { CloseIcon } from "./icons.jsx";
 
 /**
- * Modal — minimal accessible dialog shell (backdrop click + Escape to
+ * Modal   minimal accessible dialog shell (backdrop click + Escape to
  * close, scroll lock while open). No existing modal component in this
- * project, so this is intentionally generic — reusable anywhere a modal is
+ * project, so this is intentionally generic   reusable anywhere a modal is
  * needed, not just for Edit Features.
  */
 export const Modal = ({ open, onClose, title, children }) => {

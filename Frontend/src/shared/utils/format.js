@@ -1,5 +1,5 @@
 /**
- * CURRENCY_SYMBOLS — mirrors Backend/src/constants/car.constants.js
+ * CURRENCY_SYMBOLS   mirrors Backend/src/constants/car.constants.js
  * (CURRENCIES). Kept as a small static map on the frontend rather than
  * fetched, since it's used in `formatPrice`, a plain utility function that
  * runs everywhere (cards, details, admin tables) without guaranteed access
@@ -10,7 +10,7 @@ import { intlLocale, isRtlLanguage, NUMBER_LOCALE } from "../../i18n/config.js";
 import { translateOption } from "../../i18n/optionLabels.js";
 import { LOCATION_USA_AUCTION } from "../constants/locations.js";
 
-// Sale-time formatting lives in saleTime.js (pure, no i18n dependency —
+// Sale-time formatting lives in saleTime.js (pure, no i18n dependency
 // it always renders in English). Re-exported here so call sites that
 // already import from format.js can use it without a second import.
 export { formatSaleTime } from "./saleTime.js";
@@ -36,22 +36,22 @@ const CURRENCY_SYMBOLS = {
 };
 
 /**
- * formatPrice — renders a car price with its currency, reusably, everywhere
+ * formatPrice   renders a car price with its currency, reusably, everywhere
  * a price is shown (cards, featured/sponsored, details, search, similar,
- * admin listings). Price is always a plain Number in the database — this
+ * admin listings). Price is always a plain Number in the database   this
  * is the ONLY place formatting happens, never stored as a formatted string.
  */
 export const formatPrice = (price, currency = "USD") => {
-  if (price === undefined || price === null) return "—";
+  if (price === undefined || price === null) return " ";
   const amount = formatNumber(price);
   const symbol = CURRENCY_SYMBOLS[currency] || currency || "";
   return isolateLtr(symbol ? `${amount} ${symbol}` : amount);
 };
 
 /**
- * formatMileage — reusable everywhere mileage is shown. Unit is stored
- * separately from the numeric value (Car.mileageUnit) — never baked into
- * the number itself — so this is the only place "85,000 km" vs
+ * formatMileage   reusable everywhere mileage is shown. Unit is stored
+ * separately from the numeric value (Car.mileageUnit)   never baked into
+ * the number itself   so this is the only place "85,000 km" vs
  * "52,000 mi" text is assembled.
  */
 export const formatMileage = (mileage, unit = "km") => {
@@ -66,7 +66,7 @@ export const formatMileage = (mileage, unit = "km") => {
  */
 export const getPrimaryImage = (car) => car?.images?.[0]?.url || null;
 
-/** Number of images a car has — used by the camera-count badge on CarCard. */
+/** Number of images a car has   used by the camera-count badge on CarCard. */
 export const imageCount = (car) => car?.images?.length || 0;
 
 export const carTitle = (car) =>
@@ -80,14 +80,13 @@ export const carLocation = (car) =>
     .join(isRtlLanguage(i18n.language) ? "، " : ", ");
 
 // Public location: USA Auction Cars listings show the address entered with
-// the listing, or "USA" when none was entered — the province label ("USA
+// the listing, or "USA" when none was entered   the province label ("USA
 // Auction Cars") must never appear as a location on a public surface.
 // Every other listing keeps carLocation exactly. carLocation itself is
 // unchanged: the admin row still shows the province.
 export const publicCarLocation = (car) => {
   if (car?.province === LOCATION_USA_AUCTION) {
-    const address =
-      typeof car?.address === "string" ? car.address.trim() : "";
+    const address = typeof car?.address === "string" ? car.address.trim() : "";
     return address || "USA";
   }
   return carLocation(car);

@@ -9,10 +9,7 @@ import {
   publicCarLocation,
 } from "../utils/format.js";
 import { formatSaleTime } from "../utils/saleTime.js";
-import {
-  toExpenseAmount,
-  usaEstimatedTotal,
-} from "../utils/expenseTotals.js";
+import { toExpenseAmount, usaEstimatedTotal } from "../utils/expenseTotals.js";
 import { optimizedImageUrl, buildSrcSet } from "../utils/imagekit.js";
 import {
   CalendarIcon,
@@ -23,12 +20,12 @@ import {
   WhatsappIcon,
 } from "./icons.jsx";
 
-// The business WhatsApp number — the same official number already used in
+// The business WhatsApp number   the same official number already used in
 // Footer.jsx, FollowUsSection.jsx and MembershipSection.jsx.
 const BUSINESS_WHATSAPP_NUMBER = "93770957493";
 
 /**
- * UsaAuctionRow — one big professional row per USA Auction Cars listing,
+ * UsaAuctionRow   one big professional row per USA Auction Cars listing,
  * used by the USA page list instead of the card grid (see
  * FilterResultsPage.jsx). Photo at the start, details in the middle,
  * price/action at the end; stacks vertically on mobile. The flex row
@@ -60,7 +57,7 @@ export const UsaAuctionRow = ({ car }) => {
   return (
     <article className="overflow-hidden rounded-xl border border-card bg-card shadow-card transition-all duration-300 hover:border-brass/40 hover:shadow-card-hover">
       <div className="flex flex-col sm:flex-row">
-        {/* PHOTO — links to the detail page, like CarCard. */}
+        {/* PHOTO   links to the detail page, like CarCard. */}
         <Link
           to={`/cars/${car._id}`}
           className="relative block w-full shrink-0 overflow-hidden bg-graphite-100 sm:w-52 lg:w-60"

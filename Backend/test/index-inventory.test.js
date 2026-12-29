@@ -2,7 +2,7 @@
 //
 // The Car index set is a deliberate, audited strategy (see the 2026-11-04
 // index audit). This test snapshots the exact index definitions so that any
-// future add/remove is a conscious, reviewed change — not an accident.
+// future add/remove is a conscious, reviewed change   not an accident.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ test("car index inventory matches the audited set", () => {
 
   // Audited 2026-11-04: 17 indexes. Removed as redundant/dead: single-field
   // brand (dominated by {brand,price} prefix), single-field price (dominated
-  // by {isHidden,price} — every price query filters isHidden), single-field
+  // by {isHidden,price}   every price query filters isHidden), single-field
   // isHidden (five compounds share the prefix), {isHidden,isSold} (no query
   // combines both). Added: images.public_id (multikey, for pre-deletion
   // reference checks that otherwise scan the whole collection per delete).
@@ -60,7 +60,11 @@ test("removed indexes stay removed", () => {
   const has = (obj) => specs.includes(specKey(obj));
   assert.equal(has({ brand: 1 }), false, "single-field brand is redundant");
   assert.equal(has({ price: 1 }), false, "single-field price is redundant");
-  assert.equal(has({ isHidden: 1 }), false, "single-field isHidden is redundant");
+  assert.equal(
+    has({ isHidden: 1 }),
+    false,
+    "single-field isHidden is redundant",
+  );
   assert.equal(
     has({ isHidden: 1, isSold: 1 }),
     false,

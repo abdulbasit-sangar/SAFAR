@@ -35,7 +35,7 @@ export const ImageGallery = ({ images = [], title }) => {
     );
   }
 
-  // A single photo doesn't benefit from a mosaic — just show it full-size.
+  // A single photo doesn't benefit from a mosaic   just show it full-size.
   if (images.length === 1) {
     return (
       <>
@@ -86,7 +86,10 @@ export const ImageGallery = ({ images = [], title }) => {
               aria-label={
                 isLastTile
                   ? t("gallery.viewAll", { count: images.length })
-                  : t("gallery.viewImage", { index: i + 1, total: images.length })
+                  : t("gallery.viewImage", {
+                      index: i + 1,
+                      total: images.length,
+                    })
               }
               className="relative aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden bg-graphite-100 border border-card shadow-card cursor-zoom-in group"
             >
@@ -94,7 +97,11 @@ export const ImageGallery = ({ images = [], title }) => {
                 src={optimizedImageUrl(img.url, { width: 480 })}
                 srcSet={buildSrcSet(img.url, [320, 480, 640])}
                 sizes="(min-width: 1024px) 300px, 45vw"
-                alt={t("gallery.imageAlt", { title, index: i + 1, total: images.length })}
+                alt={t("gallery.imageAlt", {
+                  title,
+                  index: i + 1,
+                  total: images.length,
+                })}
                 loading={i === 0 ? "eager" : "lazy"}
                 decoding="async"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
@@ -160,8 +167,10 @@ const ImageLightbox = ({ images, title, active, onChangeActive, onClose }) => {
       if (event.key === "Escape") onClose();
       // Arrow keys follow what is on screen: the "next" button sits on the
       // left in RTL, so ArrowLeft advances there.
-      else if (event.key === "ArrowLeft" && showNav) (isRtl ? goNext : goPrev)();
-      else if (event.key === "ArrowRight" && showNav) (isRtl ? goPrev : goNext)();
+      else if (event.key === "ArrowLeft" && showNav)
+        (isRtl ? goNext : goPrev)();
+      else if (event.key === "ArrowRight" && showNav)
+        (isRtl ? goPrev : goNext)();
     };
     window.addEventListener("keydown", handleKeyDown);
 
@@ -212,7 +221,11 @@ const ImageLightbox = ({ images, title, active, onChangeActive, onClose }) => {
         src={optimizedImageUrl(images[active]?.url, { width: 1600 })}
         srcSet={buildSrcSet(images[active]?.url, [640, 900, 1200, 1600, 2000])}
         sizes="100vw"
-        alt={t("gallery.imageAlt", { title, index: active + 1, total: images.length })}
+        alt={t("gallery.imageAlt", {
+          title,
+          index: active + 1,
+          total: images.length,
+        })}
         decoding="async"
         className={clsx(
           "object-contain select-none max-w-[96vw]",

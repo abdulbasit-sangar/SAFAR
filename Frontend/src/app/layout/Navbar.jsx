@@ -150,7 +150,7 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
   const { openAuth } = useAuthModal();
   const { t } = useTranslation("layout");
   const { isAuthenticated } = useSellerAuth();
-  // Logged-out Sign in / Sign up dropdown — same mechanism as
+  // Logged-out Sign in / Sign up dropdown   same mechanism as
   // OnTheWayDropdown below. Hover/focus opens it on desktop; tapping
   // toggles it on touch screens. Clicking the Account icon itself
   // never navigates anywhere when logged out. Signed-in sellers and
@@ -189,7 +189,10 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
           className={mobileNavLinkClass}
           onClick={onNavigate}
         >
-          <UserIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+          <UserIcon
+            className="h-5 w-5 shrink-0 text-current"
+            aria-hidden="true"
+          />
           <span>{t("nav.account")}</span>
         </NavLink>
       );
@@ -206,7 +209,10 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
             openAuth("signIn");
           }}
         >
-          <SignInIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+          <SignInIcon
+            className="h-5 w-5 shrink-0 text-current"
+            aria-hidden="true"
+          />
           <span>{t("nav.signIn")}</span>
         </button>
         <button
@@ -217,7 +223,10 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
             openAuth("signUp");
           }}
         >
-          <SignUpIcon className="h-5 w-5 shrink-0 text-current" aria-hidden="true" />
+          <SignUpIcon
+            className="h-5 w-5 shrink-0 text-current"
+            aria-hidden="true"
+          />
           <span>{t("nav.signUp")}</span>
         </button>
       </>
@@ -251,7 +260,10 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
         )
       }
     >
-      <UserIcon className="h-5 w-5 shrink-0 text-current lg:h-[18px] lg:w-[18px]" aria-hidden="true" />
+      <UserIcon
+        className="h-5 w-5 shrink-0 text-current lg:h-[18px] lg:w-[18px]"
+        aria-hidden="true"
+      />
       <span className="hidden xl:inline">{t("nav.account")}</span>
     </NavLink>
   );
@@ -291,7 +303,10 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
           }}
           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
-          <SignInIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+          <SignInIcon
+            className="h-[18px] w-[18px] shrink-0"
+            aria-hidden="true"
+          />
           <span>{t("nav.signIn")}</span>
         </button>
         <button
@@ -303,7 +318,10 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
           }}
           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-bone transition-colors hover:bg-graphite-100"
         >
-          <SignUpIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+          <SignUpIcon
+            className="h-[18px] w-[18px] shrink-0"
+            aria-hidden="true"
+          />
           <span>{t("nav.signUp")}</span>
         </button>
       </div>
@@ -358,7 +376,9 @@ const OnTheWayDropdown = () => {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <span className="max-w-[9rem] truncate xl:max-w-none">{activeLink ? t(activeLink.labelKey) : t("nav.onTheWay")}</span>
+        <span className="max-w-[9rem] truncate xl:max-w-none">
+          {activeLink ? t(activeLink.labelKey) : t("nav.onTheWay")}
+        </span>
         <ChevronDownIcon
           className={clsx(
             "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
@@ -499,111 +519,111 @@ export const Navbar = () => {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {/* Full-width navbar — edge to edge, no floating pill. */}
+      {/* Full-width navbar   edge to edge, no floating pill. */}
       <div className="glass-nav">
         <div className="container-listing flex h-[56px] items-start justify-between gap-2 pt-[10px] sm:h-[64px] sm:gap-3 sm:pt-[13px] lg:h-[58px] lg:gap-3 lg:pt-[12px]">
-            {/* Logo */}
-            <NavLink
-              to="/"
-              className="mt-1 flex shrink-0 items-center self-start lg:mt-0"
-              onClick={() => setOpen(false)}
-            >
-              <img
-                src={logoLight}
-                alt={t("nav.logoAlt")}
-                className="logo-light h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
-              />
-              <img
-                src={logoDark}
-                alt={t("nav.logoAlt")}
-                className="logo-dark h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
-              />
-            </NavLink>
+          {/* Logo */}
+          <NavLink
+            to="/"
+            className="mt-1 flex shrink-0 items-center self-start lg:mt-0"
+            onClick={() => setOpen(false)}
+          >
+            <img
+              src={logoLight}
+              alt={t("nav.logoAlt")}
+              className="logo-light h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
+            />
+            <img
+              src={logoDark}
+              alt={t("nav.logoAlt")}
+              className="logo-dark h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
+            />
+          </NavLink>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden items-stretch justify-center gap-3 self-stretch lg:flex xl:gap-5 2xl:gap-6">
-              {NAV_LINKS.map((link) =>
-                link.to === "/" ? (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.end}
-                    className={navLinkClass}
-                  >
-                    <span>{t(link.labelKey)}</span>
-                  </NavLink>
-                ) : (
-                  <CategoryNavLink
-                    key={link.to}
-                    to={link.to}
-                    label={t(link.labelKey)}
-                    className={navLinkClass}
-                  />
-                ),
-              )}
+          {/* Desktop Navigation */}
+          <nav className="hidden items-stretch justify-center gap-3 self-stretch lg:flex xl:gap-5 2xl:gap-6">
+            {NAV_LINKS.map((link) =>
+              link.to === "/" ? (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.end}
+                  className={navLinkClass}
+                >
+                  <span>{t(link.labelKey)}</span>
+                </NavLink>
+              ) : (
+                <CategoryNavLink
+                  key={link.to}
+                  to={link.to}
+                  label={t(link.labelKey)}
+                  className={navLinkClass}
+                />
+              ),
+            )}
 
-              <OnTheWayDropdown />
-            </nav>
+            <OnTheWayDropdown />
+          </nav>
 
-            {/* Search, Language, Account, Favorites, and Mobile Menu */}
-            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-              {/* Desktop search field: constant width per breakpoint,
+          {/* Search, Language, Account, Favorites, and Mobile Menu */}
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+            {/* Desktop search field: constant width per breakpoint,
                   stepping down with the rest of the navbar so items
                   never merge or overlap at narrower widths. Submitting
                   reuses the existing search behaviour. */}
-              <form
-                onSubmit={handleSearchSubmit}
-                className="relative me-1 hidden shrink-0 lg:block"
-                role="search"
-              >
-                <label htmlFor="navbar-search-input" className="sr-only">
-                  {t("nav.searchCars")}
-                </label>
-                <SearchIcon
-                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash"
-                  aria-hidden="true"
-                />
-                <input
-                  id="navbar-search-input"
-                  type="search"
-                  value={keyword}
-                  onChange={(event) => setKeyword(event.target.value)}
-                  placeholder={t("nav.searchPlaceholder")}
+            <form
+              onSubmit={handleSearchSubmit}
+              className="relative me-1 hidden shrink-0 lg:block"
+              role="search"
+            >
+              <label htmlFor="navbar-search-input" className="sr-only">
+                {t("nav.searchCars")}
+              </label>
+              <SearchIcon
+                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash"
+                aria-hidden="true"
+              />
+              <input
+                id="navbar-search-input"
+                type="search"
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+                placeholder={t("nav.searchPlaceholder")}
                 className="h-10 w-40 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-64 2xl:w-96"
-                />
-              </form>
+              />
+            </form>
 
-              <LanguageSwitcher />
-              <ThemeToggle />
+            <LanguageSwitcher />
+            <ThemeToggle />
 
-              <button
-                type="button"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 sm:h-10 sm:w-10 lg:hidden"
-                aria-label={t("nav.searchVehicles")}
-                onClick={() => setSearchOpen(true)}
-              >
-                <SearchIcon className="h-[18px] w-[18px]" />
-              </button>
+            <button
+              type="button"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 sm:h-10 sm:w-10 lg:hidden"
+              aria-label={t("nav.searchVehicles")}
+              onClick={() => setSearchOpen(true)}
+            >
+              <SearchIcon className="h-[18px] w-[18px]" />
+            </button>
 
-              <AccountLink />
+            <AccountLink />
 
-              <FavoritesIconLink count={favoritesCount} />
+            <FavoritesIconLink count={favoritesCount} />
 
-              <button
-                type="button"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 sm:h-10 sm:w-10 lg:hidden"
-                aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
-                aria-expanded={open}
-                onClick={() => setOpen((value) => !value)}
-              >
-                {open ? (
-                  <CloseIcon className="h-5 w-5" />
-                ) : (
-                  <MenuIcon className="h-5 w-5" />
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 sm:h-10 sm:w-10 lg:hidden"
+              aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
+              aria-expanded={open}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? (
+                <CloseIcon className="h-5 w-5" />
+              ) : (
+                <MenuIcon className="h-5 w-5" />
+              )}
+            </button>
           </div>
+        </div>
       </div>
 
       {/* Mobile Drawer Overlay */}
@@ -694,14 +714,10 @@ export const Navbar = () => {
               ),
             )}
 
-            <MobileOnTheWaySection
-              onNavigate={() => setOpen(false)}
-            />
+            <MobileOnTheWaySection onNavigate={() => setOpen(false)} />
 
             <AccountLink drawer onNavigate={() => setOpen(false)} />
           </div>
-
-
         </div>
       </nav>
 

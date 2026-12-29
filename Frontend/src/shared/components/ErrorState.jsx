@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { RotateCw } from "lucide-react";
 
 // Compact load-failure block: a small title, one short line, and the
-// retry control below it — a try-again arrow icon on its own, no text
+// retry control below it   a try-again arrow icon on its own, no text
 // button. The icon is the button: a static circular arrow (RotateCw),
 // not a spinner. Clicking it retries; the "Try again" wording stays as
 // its accessible label and hover tooltip. RotateCw is imported

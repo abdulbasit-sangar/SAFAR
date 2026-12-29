@@ -1,5 +1,5 @@
 /**
- * theme.js — light/dark mode helpers.
+ * theme.js   light/dark mode helpers.
  *
  * The initial theme is applied by the inline script in index.html BEFORE
  * first paint (no light/dark flash). Everything here runs after that and
@@ -39,7 +39,7 @@ const applyTheme = (theme, persist) => {
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
-      /* private mode — theme just won't persist */
+      /* private mode   theme just won't persist */
     }
   }
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));

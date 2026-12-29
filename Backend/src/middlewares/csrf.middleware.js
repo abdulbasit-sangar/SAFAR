@@ -23,7 +23,7 @@ const csrfCookieOptionsFor = (req) =>
 // Split-host production (frontend and API on different sites) makes
 // the CSRF cookie a THIRD-PARTY cookie. Even with SameSite=None +
 // Secure, browsers may refuse to store/send it (Safari ITP, Chrome
-// incognito, Brave, strict tracking protection — very common on
+// incognito, Brave, strict tracking protection   very common on
 // phones). Classic double-submit then fails every login with
 // "Invalid CSRF token" no matter how correct the cookie attributes
 // are, because the cookie simply never arrives.
@@ -32,14 +32,13 @@ const csrfCookieOptionsFor = (req) =>
 // expire. A cross-site attacker cannot read the token (CORS blocks
 // reading the response) and cannot forge the signature, so a valid
 // signed header token proves the request came from our own frontend
-// JS — the same guarantee double-submit gives, without depending on
+// JS   the same guarantee double-submit gives, without depending on
 // third-party cookie storage. The cookie is still set and the old
 // header==cookie check still passes as a fallback (local dev,
 // older clients).
 let processSecret = null;
 const csrfSecret = () => {
-  const fromEnv =
-    process.env.CSRF_SECRET || process.env.ACCESS_TOKEN_SECRET;
+  const fromEnv = process.env.CSRF_SECRET || process.env.ACCESS_TOKEN_SECRET;
   if (fromEnv) return fromEnv;
   // ACCESS_TOKEN_SECRET is required (>=32 chars) by server.js in
   // every real deployment. This per-process fallback only covers
@@ -50,10 +49,7 @@ const csrfSecret = () => {
 };
 
 const sign = (payload) =>
-  crypto
-    .createHmac("sha256", csrfSecret())
-    .update(payload)
-    .digest("base64url");
+  crypto.createHmac("sha256", csrfSecret()).update(payload).digest("base64url");
 
 export const issueCsrfToken = () => {
   const expires = Date.now() + CSRF_MAX_AGE;
@@ -80,7 +76,7 @@ export const isValidSignedCsrfToken = (token) => {
 const ANONYMOUS_FAVORITES_MUTATION = /^\/api\/favorites\/[^/]+\/?$/;
 
 // Guest USA-auction requests (POST /api/auctions/:id/requests) are
-// anonymous by design — no account exists — so they are exempt exactly
+// anonymous by design   no account exists   so they are exempt exactly
 // like anonymous favorites. Nothing else under /api/auctions is exempt:
 // every admin mutation still needs the CSRF header.
 const ANONYMOUS_AUCTION_REQUEST = /^\/api\/auctions\/[^/]+\/requests\/?$/;

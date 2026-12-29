@@ -3,7 +3,7 @@ import { EXACT, PATTERNS } from "./apiMessageMap.js";
 
 // Maps the backend's (English) error messages to translation keys so every
 // toast / inline error shows in the active language WITHOUT changing the API
-// contract. Anything not mapped falls back to the server's own text — never
+// contract. Anything not mapped falls back to the server's own text   never
 // to a raw translation key. The table lives in apiMessageMap.js.
 
 const tr = (key, message, params = {}) =>

@@ -1,4 +1,4 @@
-// Legacy aliases — managers are sellers now (see seller.controller.js).
+// Legacy aliases   managers are sellers now (see seller.controller.js).
 export {
   registerSeller as registerManager,
   loginSeller as loginManager,

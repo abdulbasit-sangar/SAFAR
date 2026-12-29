@@ -1,4 +1,4 @@
-// Auth session isolation — superadmin and seller sessions must be fully
+// Auth session isolation   superadmin and seller sessions must be fully
 // independent: separate refresh-token cookies, separate refresh/logout/me
 // endpoints, and strict role validation on refresh. No database needed:
 // the Admin model is mocked and real JWTs are signed with test secrets.
@@ -14,11 +14,8 @@ process.env.IMAGEKIT_PRIVATE_KEY ||= "test_private";
 process.env.IMAGEKIT_URL_ENDPOINT ||= "https://ik.imagekit.io/test";
 
 const { default: Admin } = await import("../src/models/admin.model.js");
-const {
-  generateTokenPair,
-  refreshCookieNameForRole,
-  REFRESH_COOKIE_NAMES,
-} = await import("../src/utils/tokenUtils.js");
+const { generateTokenPair, refreshCookieNameForRole, REFRESH_COOKIE_NAMES } =
+  await import("../src/utils/tokenUtils.js");
 const authService = await import("../src/services/auth.service.js");
 const authController = await import("../src/controllers/auth.controller.js");
 const managerController =
@@ -127,10 +124,7 @@ const tokenPairFor = (role, id) =>
 test("refresh cookies are role-scoped and distinct", () => {
   assert.equal(refreshCookieNameForRole("superadmin"), "adminRefreshToken");
   assert.equal(refreshCookieNameForRole("seller"), "sellerRefreshToken");
-  assert.notEqual(
-    REFRESH_COOKIE_NAMES.superadmin,
-    REFRESH_COOKIE_NAMES.seller,
-  );
+  assert.notEqual(REFRESH_COOKIE_NAMES.superadmin, REFRESH_COOKIE_NAMES.seller);
 });
 
 // ── simultaneous login ───────────────────────────────────────────────────────
@@ -159,7 +153,7 @@ test("superadmin and seller can log in simultaneously with separate cookies", as
 
   assert.equal(adminRes.statusCode, 200);
   assert.equal(mgrRes.statusCode, 200);
-  // Each login sets ONLY its own role's cookie — no shared "refreshToken".
+  // Each login sets ONLY its own role's cookie   no shared "refreshToken".
   assert.ok(adminRes.cookies["adminRefreshToken"]);
   assert.ok(!("sellerRefreshToken" in adminRes.cookies));
   assert.ok(!("refreshToken" in adminRes.cookies));
@@ -195,7 +189,10 @@ test("refreshing one session never disturbs the other", async () => {
 
   const adminHashBefore = adminDoc.refreshToken;
   const { accessToken, refreshToken: newMgrRefresh } =
-    await authService.refreshAccessTokenService(mgrPair.refreshToken, "manager");
+    await authService.refreshAccessTokenService(
+      mgrPair.refreshToken,
+      "manager",
+    );
 
   assert.ok(accessToken);
   assert.equal(managerDoc.refreshToken, hashSecret(newMgrRefresh)); // rotated
@@ -213,14 +210,10 @@ test("refreshing one session never disturbs the other", async () => {
 
 test("logout revokes only that role's session and clears only its cookie", async () => {
   const updates = [];
-  mock.method(
-    Admin,
-    "findByIdAndUpdate",
-    async (id, update) => {
-      updates.push({ id, update });
-      return null;
-    },
-  );
+  mock.method(Admin, "findByIdAndUpdate", async (id, update) => {
+    updates.push({ id, update });
+    return null;
+  });
 
   await authService.logoutAdminService("admin1");
   assert.equal(updates.length, 1);
@@ -379,7 +372,7 @@ test("page reload: each session is restored from its refresh cookie alone", asyn
 // treated as "no check needed".
 
 // A "legacy" pair: signed exactly like a real one, but WITHOUT the
-// tokenVersion claim — as issued before the fix.
+// tokenVersion claim   as issued before the fix.
 const legacyPair = (role, id) => {
   const base = { _id: id, email: `${id}@test.local`, role };
   return {
@@ -426,7 +419,11 @@ test("legacy access token is rejected after a revocation bumped the version", as
 
 test("versioned access token with a mismatched version is rejected", async () => {
   const pair = tokenPairFor("superadmin", "v1"); // token carries version 0
-  const doc = makeDoc({ _id: "v1", email: "v1@test.local", role: "superadmin" });
+  const doc = makeDoc({
+    _id: "v1",
+    email: "v1@test.local",
+    role: "superadmin",
+  });
   doc.tokenVersion = 2;
   mock.method(Admin, "findById", () => query(doc));
   const req = { headers: { authorization: `Bearer ${pair.accessToken}` } };
@@ -438,11 +435,20 @@ test("versioned access token with a mismatched version is rejected", async () =>
 
 test("malformed tokenVersion claim (null) is rejected, never bypassed", async () => {
   const bad = jwt.sign(
-    { _id: "m1", email: "m1@test.local", role: "superadmin", tokenVersion: null },
+    {
+      _id: "m1",
+      email: "m1@test.local",
+      role: "superadmin",
+      tokenVersion: null,
+    },
     process.env.ACCESS_TOKEN_SECRET,
     { algorithm: "HS256", expiresIn: "15m" },
   );
-  const doc = makeDoc({ _id: "m1", email: "m1@test.local", role: "superadmin" });
+  const doc = makeDoc({
+    _id: "m1",
+    email: "m1@test.local",
+    role: "superadmin",
+  });
   mock.method(Admin, "findById", () => query(doc));
   const req = { headers: { authorization: `Bearer ${bad}` } };
   const err = await runMiddleware(verifyJWT, req);
@@ -463,11 +469,15 @@ test("legacy refresh token migrates cleanly while account version is 0", async (
     await authService.refreshAccessTokenService(refreshToken, "superadmin");
   assert.ok(accessToken);
   assert.ok(rotated);
-  // The newly issued pair carries the version claim — the session is now
+  // The newly issued pair carries the version claim   the session is now
   // fully versioned with no user-visible interruption.
-  const decodedAccess = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET, {
-    algorithms: ["HS256"],
-  });
+  const decodedAccess = jwt.verify(
+    accessToken,
+    process.env.ACCESS_TOKEN_SECRET,
+    {
+      algorithms: ["HS256"],
+    },
+  );
   const decodedRefresh = jwt.verify(rotated, process.env.REFRESH_TOKEN_SECRET, {
     algorithms: ["HS256"],
   });

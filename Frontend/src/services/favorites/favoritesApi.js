@@ -1,6 +1,6 @@
 import { apiClient } from "../api/client.js";
 
-// GET /api/favorites — this device's saved cars
+// GET /api/favorites   this device's saved cars
 export const fetchFavorites = async () => {
   const { data } = await apiClient.get("/favorites");
   return data.data; // { cars, favoritedCarIds }

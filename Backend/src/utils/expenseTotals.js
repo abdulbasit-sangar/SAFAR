@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Estimated-expense totals for USA Auction Cars listings (pure functions —
+// Estimated-expense totals for USA Auction Cars listings (pure functions
 // no imports from the app, so they are unit-testable standalone and shared
 // by createCarService / updateCarService / expenseConfig.service.js).
 //
@@ -10,7 +10,7 @@
 //   totalOther           = otherExpenses
 //   totalEstimatedCost   = totalCopart + totalUsaTransport + totalAfghanistan
 //                          + totalOther
-// The winning bid is counted EXACTLY ONCE — it lives inside totalCopart and
+// The winning bid is counted EXACTLY ONCE   it lives inside totalCopart and
 // is never added again at the top level. The server recomputes these totals
 // on every create/update and stores them; client-sent totals are ignored.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ export const toExpenseAmount = (value) => {
 
 // Normalize a raw expenses payload into the full grouped shape (every field
 // present as a non-negative number, expenseNotes as a string). Unknown
-// fields are dropped — only the fields in EXPENSE_GROUPS survive.
+// fields are dropped   only the fields in EXPENSE_GROUPS survive.
 export const normalizeExpenses = (expenses = {}) => {
   const source = expenses && typeof expenses === "object" ? expenses : {};
   const normalized = {};
@@ -74,10 +74,7 @@ export const computeExpenseTotals = (expenses = {}) => {
 // Copart buyer fee from the percentage rule: clamp(winningBid * pct, min,
 // max). Returns 0 when there is no winning bid yet. The rule argument lets
 // the DB-backed ExpenseConfig override the code defaults.
-export const computeBuyerFee = (
-  winningBid,
-  rule = DEFAULT_BUYER_FEE_RULE,
-) => {
+export const computeBuyerFee = (winningBid, rule = DEFAULT_BUYER_FEE_RULE) => {
   const bid = toExpenseAmount(winningBid);
   if (bid === 0) return 0;
   const percentage = Number(rule?.percentage);

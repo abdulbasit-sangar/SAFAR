@@ -1,10 +1,4 @@
-import {
-  Children,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { Children, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
@@ -44,15 +38,15 @@ import { optimizedImageUrl, buildSrcSet } from "../utils/imagekit.js";
 const PREFIX_CURRENCIES = { USD: "$", EUR: "€" };
 
 const compactPrice = (price, currency = "USD") => {
-  if (price === undefined || price === null) return "—";
+  if (price === undefined || price === null) return " ";
   const amount = formatNumber(price);
   const prefix = PREFIX_CURRENCIES[currency] || currency || "";
   return isolateLtr(`${prefix} ${amount}`.trim());
 };
 
 /**
- * variant="default" — the original card (used by Home, Search, Favorites…).
- * variant="compact" — smaller listing card: price first, then title, then the
+ * variant="default"   the original card (used by Home, Search, Favorites…).
+ * variant="compact"   smaller listing card: price first, then title, then the
  *                     spec chips (year / mileage / fuel / location / VIN).
  *                     Used by the catalog tabs and the All listings page.
  */
@@ -74,7 +68,7 @@ export const CarCard = ({
   const mileage = formatMileage(car.mileage, car.mileageUnit);
 
   // USA cards show the entered address (or "USA"), never the province
-  // label — see publicCarLocation.
+  // label   see publicCarLocation.
   const location = publicCarLocation(car);
   const fuelTypeLabel = label("fuelType", car.fuelType);
   const imageTotal = imageUrls.length;
@@ -221,8 +215,8 @@ export const CarCard = ({
               className="absolute start-1 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-transparent text-white opacity-0 transition-all duration-200 group-hover:opacity-100 hover:scale-110 active:scale-95 sm:start-1.5"
             >
               <ChevronLeftIcon
-              strokeWidth={2.5}
-              className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
+                strokeWidth={2.5}
+                className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
               />
             </button>
 
@@ -234,7 +228,7 @@ export const CarCard = ({
             >
               <ChevronRightIcon
                 strokeWidth={2.5}
-              className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
+                className="h-8 w-8 text-brass-dark [filter:drop-shadow(0_0_2px_rgba(255,255,255,1))_drop-shadow(0_0_4px_rgba(255,255,255,1))_drop-shadow(0_0_8px_rgba(255,255,255,1))]"
               />
             </button>
           </>
@@ -274,7 +268,12 @@ export const CarCard = ({
             {carTitle(car)}
           </h3>
 
-          {(car.year || mileage || fuelTypeLabel || location || car.registrationNumber || (car.vin && !isUsa)) && (
+          {(car.year ||
+            mileage ||
+            fuelTypeLabel ||
+            location ||
+            car.registrationNumber ||
+            (car.vin && !isUsa)) && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {car.year && (
                 <span className="chip-glass">
@@ -318,7 +317,9 @@ export const CarCard = ({
 
               {car.vin && !isUsa && (
                 <span className="chip-glass font-mono" title={car.vin}>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">VIN</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">
+                    VIN
+                  </span>
                   {car.vin}
                 </span>
               )}
@@ -345,7 +346,12 @@ export const CarCard = ({
             )}
           </div>
 
-          {(car.year || mileage || fuelTypeLabel || location || car.registrationNumber || (car.vin && !isUsa)) && (
+          {(car.year ||
+            mileage ||
+            fuelTypeLabel ||
+            location ||
+            car.registrationNumber ||
+            (car.vin && !isUsa)) && (
             <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
               {car.year && (
                 <span className="chip-glass">
@@ -389,7 +395,9 @@ export const CarCard = ({
 
               {car.vin && !isUsa && (
                 <span className="chip-glass font-mono" title={car.vin}>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">VIN</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-icon-secondary">
+                    VIN
+                  </span>
                   {car.vin}
                 </span>
               )}
@@ -403,7 +411,7 @@ export const CarCard = ({
 };
 
 /**
- * CarCardGrid — responsive vehicle listing grid.
+ * CarCardGrid   responsive vehicle listing grid.
  *
  * Mobile:       1 column
  * Small:        2 columns
@@ -425,7 +433,7 @@ export const CarCardGrid = ({ children, dense = false }) => (
 );
 
 /**
- * CarCardRow — one horizontally scrollable row of cards (used by the
+ * CarCardRow   one horizontally scrollable row of cards (used by the
  * Sponsored section). Scrolls both ways with: touch swipe, trackpad /
  * shift+wheel, mouse click-and-drag, and the left/right arrow buttons.
  * Must sit inside a `.container-listing` (it bleeds into that padding).
@@ -499,7 +507,7 @@ export const CarCardRow = ({
     });
   };
 
-  // Mouse drag only — touch and pen use the browser's native scrolling.
+  // Mouse drag only   touch and pen use the browser's native scrolling.
   const handlePointerDown = (event) => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     const el = scrollerRef.current;

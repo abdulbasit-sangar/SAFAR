@@ -78,7 +78,7 @@ const adminSchema = new mongoose.Schema(
       ref: "Admin",
     },
     verificationDecisionReason: { type: String, trim: true, maxlength: 1000 },
-    // Metadata only — the files themselves live in SellerDocument.
+    // Metadata only   the files themselves live in SellerDocument.
     verificationDocuments: {
       type: [
         {
@@ -112,7 +112,7 @@ const adminSchema = new mongoose.Schema(
     // SECURITY FIX: refreshToken now stores ONLY a SHA-256 hash of the
     // refresh token (see auth.service.js). Field name is kept so existing
     // `.select("+refreshToken")` calls keep working. All existing
-    // plaintext refresh tokens become invalid on deploy — admins must
+    // plaintext refresh tokens become invalid on deploy   admins must
     // log in again once. That is intentional.
     refreshToken: {
       type: String,
@@ -145,7 +145,7 @@ const adminSchema = new mongoose.Schema(
     // SECURITY FIX: One-time-setup atomicity. registerAdminService sets
     // this flag on the initial Super Admin; the partial unique index
     // below makes the claim atomic across concurrent requests AND
-    // backend instances — concurrent losers get E11000 (duplicate key)
+    // backend instances   concurrent losers get E11000 (duplicate key)
     // instead of creating a second admin. The partial filter means
     // ordinary admins/managers (flag unset) are never constrained.
     // No default: the path stays unset (and unindexed) unless set.
@@ -190,7 +190,7 @@ adminSchema.methods.toPublicJSON = function () {
     emailVerificationPending: Boolean(this.emailVerificationPending),
     // Seller profile + verification state. The dashboard banner, the
     // Create Listing gate and My Profile all read these from /me and
-    // from login/register responses — omitting them made verified
+    // from login/register responses   omitting them made verified
     // sellers look unverified forever (frontend defaulted the status).
     avatarUrl: this.avatarUrl || "",
     phone: this.phone || "",
@@ -212,7 +212,7 @@ adminSchema.methods.toPublicJSON = function () {
 
 // Partial unique index: at most one Admin document may carry
 // initialSuperAdmin: true. This is the database-enforced guarantee
-// behind one-time setup — it holds across processes and backend
+// behind one-time setup   it holds across processes and backend
 // instances, unlike the application-level count check in
 // registerAdminService (which remains as a cheap fast path).
 // Defined BEFORE mongoose.model() so autoIndex and createIndexes()

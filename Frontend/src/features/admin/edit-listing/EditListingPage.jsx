@@ -34,7 +34,10 @@ import { ManageImagesModal } from "../manage-listings/ManageImagesModal.jsx";
 const FormSkeleton = () => (
   <div className="space-y-6" aria-busy="true">
     {[0, 1, 2].map((i) => (
-      <div key={i} className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
+      <div
+        key={i}
+        className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4"
+      >
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-11 w-full" />
         <div className="grid sm:grid-cols-2 gap-4">
@@ -113,7 +116,11 @@ function EditListingForm({ car: loadedCar }) {
 
   return (
     <>
-      <form onSubmit={handleSubmit} noValidate className="space-y-6 sm:space-y-8">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-6 sm:space-y-8"
+      >
         {formError && (
           <div
             role="alert"
@@ -155,30 +162,30 @@ function EditListingForm({ car: loadedCar }) {
         {/* Images are superadmin-only: managers may update written info
             but never pictures (enforced by requireRole on the image routes). */}
         {isSuperAdmin && (
-        <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
-          <h2 className="font-display text-lg font-semibold text-bone">
-            {t("edit.sections.imagesStatus")}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            {statusBadges.map((label) => (
-              <span
-                key={label}
-                className="inline-flex h-7 items-center rounded-full border border-card bg-white/60 px-3 text-xs font-medium text-ash"
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-          <p className="text-sm text-ash">{t("edit.imagesStatusHint")}</p>
-          <Button
-            type="button"
-            variant="secondary"
-            className="w-full sm:w-auto"
-            onClick={() => setImagesOpen(true)}
-          >
-            {t("row.manageImages", { count: countValidImages(car.images) })}
-          </Button>
-        </section>
+          <section className="glass-panel rounded-premium-lg p-5 sm:p-6 space-y-4">
+            <h2 className="font-display text-lg font-semibold text-bone">
+              {t("edit.sections.imagesStatus")}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              {statusBadges.map((label) => (
+                <span
+                  key={label}
+                  className="inline-flex h-7 items-center rounded-full border border-card bg-white/60 px-3 text-xs font-medium text-ash"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+            <p className="text-sm text-ash">{t("edit.imagesStatusHint")}</p>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => setImagesOpen(true)}
+            >
+              {t("row.manageImages", { count: countValidImages(car.images) })}
+            </Button>
+          </section>
         )}
 
         <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
@@ -217,7 +224,7 @@ function EditListingForm({ car: loadedCar }) {
 export default function EditListingPage() {
   const { t } = useTranslation("admin");
   const { id } = useParams();
-  const { admin } = useAuth(); 
+  const { admin } = useAuth();
 
   const fetcher = useCallback(() => fetchAdminCarById(id), [id]);
   const { data: car, loading, error, refetch } = useAsyncData(fetcher, [id]);
@@ -236,7 +243,7 @@ export default function EditListingPage() {
       </p>
       <h1 className="font-display text-3xl sm:text-4xl font-semibold text-bone mb-6 sm:mb-8 break-words">
         {t("edit.title")}
-        {car?.title ? ` — ${car.title}` : ""}
+        {car?.title ? `   ${car.title}` : ""}
       </h1>
 
       {loading ? (

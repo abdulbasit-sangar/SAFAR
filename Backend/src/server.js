@@ -40,7 +40,7 @@ const validateEnvironment = () => {
     (process.env.FRONTEND_URL || "").startsWith("https://")
   ) {
     console.warn(
-      "WARNING: FRONTEND_URL is HTTPS but NODE_ENV is not \"production\". " +
+      'WARNING: FRONTEND_URL is HTTPS but NODE_ENV is not "production". ' +
         "This looks like a live deployment running in development mode: " +
         "set NODE_ENV=production on the hosting provider (Render) and redeploy.",
     );
@@ -73,7 +73,7 @@ const validateEnvironment = () => {
       ...googleStatus.invalid.map((name) => `${name} invalid`),
     ];
     console.warn(
-      `WARNING: Google sign-in disabled — ${problems.join(", ")}. ` +
+      `WARNING: Google sign-in disabled   ${problems.join(", ")}. ` +
         "Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI " +
         "on the backend service to enable it.",
     );
@@ -96,15 +96,23 @@ const validateEnvironment = () => {
     }
     // OTP_HASH_SECRET is required in production so OTP/reset hashes are
     // HMACs, not unsalted SHA-256. In development it falls back to SHA-256.
-    if (!process.env.OTP_HASH_SECRET || process.env.OTP_HASH_SECRET.length < 32) {
-      throw new Error("OTP_HASH_SECRET must be at least 32 characters in production");
+    if (
+      !process.env.OTP_HASH_SECRET ||
+      process.env.OTP_HASH_SECRET.length < 32
+    ) {
+      throw new Error(
+        "OTP_HASH_SECRET must be at least 32 characters in production",
+      );
     }
-    // SMTP is required in production — without it, password-reset and
+    // SMTP is required in production   without it, password-reset and
     // manager-verification codes "send" but never arrive. In development
     // the transporter stays lazy so local work doesn't need mail credentials.
-    const missingSmtp = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"].filter(
-      (name) => !process.env[name],
-    );
+    const missingSmtp = [
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_USER",
+      "SMTP_PASS",
+    ].filter((name) => !process.env[name]);
     if (missingSmtp.length > 0) {
       throw new Error(
         `Missing required SMTP environment variables in production: ${missingSmtp.join(", ")}`,
@@ -127,7 +135,7 @@ const validateEnvironment = () => {
     // counters. Set REDIS_URL (Redis) for multi-instance deployments.
     if (!process.env.REDIS_URL?.trim()) {
       console.warn(
-        "WARNING: REDIS_URL is not set — rate limits use per-instance " +
+        "WARNING: REDIS_URL is not set   rate limits use per-instance " +
           "memory stores. Set REDIS_URL (Redis) so all backend instances " +
           "share counters and they survive restarts.",
       );
@@ -135,7 +143,9 @@ const validateEnvironment = () => {
   }
 
   if (process.env.ADMIN_SETUP_TOKEN === "change-me") {
-    throw new Error("ADMIN_SETUP_TOKEN must be changed from its placeholder value");
+    throw new Error(
+      "ADMIN_SETUP_TOKEN must be changed from its placeholder value",
+    );
   }
   if (
     process.env.ADMIN_SETUP_TOKEN &&
@@ -145,15 +155,16 @@ const validateEnvironment = () => {
   }
 };
 
-
-// Manager/Sub-Admin RBAC — legacy "admin" role migration, unchanged.
+// Manager/Sub-Admin RBAC   legacy "admin" role migration, unchanged.
 const migrateLegacyAdminRole = async () => {
   const result = await Admin.updateMany(
     { role: "admin" },
     { $set: { role: "superadmin" } },
   );
   if (result.modifiedCount > 0) {
-    console.log(`Migrated ${result.modifiedCount} legacy admin(s) to "superadmin"`);
+    console.log(
+      `Migrated ${result.modifiedCount} legacy admin(s) to "superadmin"`,
+    );
   }
 };
 
@@ -169,7 +180,7 @@ const startServer = async () => {
     await ListingCreation.createIndexes();
     await ImageCleanupTask.createIndexes();
     await Car.createIndexes();
-    // USA Auction Cars: creates the Auction* indexes (no migration — new
+    // USA Auction Cars: creates the Auction* indexes (no migration   new
     // collections, auto-created on first boot like the others above).
     await AuctionVehicle.createIndexes();
     await AuctionRequest.createIndexes();
@@ -212,7 +223,7 @@ const startServer = async () => {
     reconciliationInterval.unref();
 
     const shutdown = (signal) => {
-      console.log(`${signal} received — shutting down gracefully...`);
+      console.log(`${signal} received   shutting down gracefully...`);
       clearInterval(cleanupInterval);
       clearInterval(reconciliationInterval);
       closeRedis().catch(() => {});

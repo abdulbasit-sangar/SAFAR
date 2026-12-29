@@ -9,7 +9,7 @@ const CreateListingPage = lazy(
 
 // Unverified sellers clicking Create Listing get the verification flow
 // with the required message; verified sellers get the real form. The
-// backend enforces the same rule (SELLER_NOT_VERIFIED) — this is UX.
+// backend enforces the same rule (SELLER_NOT_VERIFIED)   this is UX.
 export default function SellerCreateListingGate() {
   const { admin, refreshSeller } = useAuth();
 

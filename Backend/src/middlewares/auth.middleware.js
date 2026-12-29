@@ -4,7 +4,7 @@ import { ApiError } from "../utils/apiHelpers.js";
 import { asyncHandler } from "../utils/apiHelpers.js";
 
 /**
- * verifyJWT — protects admin-only routes.
+ * verifyJWT   protects admin-only routes.
  * SECURITY FIXES:
  * - Pins algorithms to HS256 (no alg confusion).
  * - Re-checks isActive AND emailVerified on every request.
@@ -31,7 +31,7 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
     });
   } catch (err) {
     if (err.name === "TokenExpiredError") {
-      throw new ApiError(401, "Access token has expired — please refresh");
+      throw new ApiError(401, "Access token has expired   please refresh");
     }
     throw new ApiError(401, "Invalid access token");
   }
@@ -68,7 +68,7 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
     // reuse-revocation bumps the version and permanently invalidates
     // every legacy token. All tokens issued since the fix carry the
     // claim, so a legacy token can only be an old one nearing its
-    // natural expiry (15m access / 7d refresh) — and any revocation
+    // natural expiry (15m access / 7d refresh)   and any revocation
     // since its issuance now kills it instead of being bypassed.
     // Missing the claim is never treated as "no check needed".
     if (tokenVersion !== 0) {
@@ -83,14 +83,19 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
 });
 
 /**
- * requireRole — MUST be used after verifyJWT.
+ * requireRole   MUST be used after verifyJWT.
  */
-export const requireRole = (...allowedRoles) => (req, res, next) => {
-  if (!req.admin) {
-    throw new ApiError(401, "Authentication required");
-  }
-  if (!allowedRoles.includes(req.admin.role)) {
-    throw new ApiError(403, "You do not have permission to perform this action");
-  }
-  next();
-}
+export const requireRole =
+  (...allowedRoles) =>
+  (req, res, next) => {
+    if (!req.admin) {
+      throw new ApiError(401, "Authentication required");
+    }
+    if (!allowedRoles.includes(req.admin.role)) {
+      throw new ApiError(
+        403,
+        "You do not have permission to perform this action",
+      );
+    }
+    next();
+  };

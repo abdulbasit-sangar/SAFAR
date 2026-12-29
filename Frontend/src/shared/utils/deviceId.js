@@ -1,14 +1,14 @@
 /**
- * getDeviceId — returns a random, anonymous per-browser identifier used to
+ * getDeviceId   returns a random, anonymous per-browser identifier used to
  * scope Favorites (see Backend/src/models/favorite.model.js for the full
  * rationale: this project has no public customer accounts, only Admin/
  * Manager auth, so favorites are tied to a device rather than a login).
  *
- * The ID itself carries no personal information — it's a random UUID,
+ * The ID itself carries no personal information   it's a random UUID,
  * generated once and persisted in localStorage so it survives refreshes
  * and repeat visits. It is sent as the `X-Device-Id` header on every
  * request (see services/api/client.js) and is the lookup key the backend
- * uses to persist favorites server-side — never a substitute for real
+ * uses to persist favorites server-side   never a substitute for real
  * authentication.
  */
 const STORAGE_KEY = "salarmotors_device_id";
@@ -39,7 +39,7 @@ export const getDeviceId = () => {
     cachedId = id;
     return id;
   } catch {
-    // Storage unavailable (e.g. privacy mode) — fall back to an in-memory
+    // Storage unavailable (e.g. privacy mode)   fall back to an in-memory
     // ID for this session only; favorites just won't persist across reloads.
     cachedId = generateId();
     return cachedId;

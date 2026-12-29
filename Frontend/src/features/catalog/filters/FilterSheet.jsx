@@ -8,7 +8,7 @@ import { CloseIcon } from "../../../shared/components/icons.jsx";
 // side (right in LTR, mirrored in RTL), starting directly below the
 // fixed navbar and extending to the bottom edge with no gaps. The top
 // offsets match the navbar heights exactly (50px mobile, 58px sm,
-// 52px lg — see Navbar.jsx); keep them in sync if the navbar changes.
+// 52px lg   see Navbar.jsx); keep them in sync if the navbar changes.
 const NAVBAR_TOP_OFFSET = "top-[50px] sm:top-[58px] lg:top-[52px]";
 
 export const FilterSheet = ({
@@ -44,7 +44,7 @@ export const FilterSheet = ({
       aria-label={sheetTitle}
       aria-hidden={!open}
     >
-      {/* BACKDROP — below the navbar only, so the navbar stays visible
+      {/* BACKDROP   below the navbar only, so the navbar stays visible
           and usable above the drawer. */}
       <div
         className={clsx(
@@ -62,9 +62,7 @@ export const FilterSheet = ({
         className={clsx(
           "absolute end-0 bottom-0 z-10 flex w-[min(92vw,420px)] flex-col overflow-hidden border-s border-card bg-white shadow-[0_24px_80px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           NAVBAR_TOP_OFFSET,
-          open
-            ? "translate-x-0"
-            : "ltr:translate-x-full rtl:-translate-x-full",
+          open ? "translate-x-0" : "ltr:translate-x-full rtl:-translate-x-full",
         )}
         onClick={(event) => event.stopPropagation()}
       >
@@ -75,7 +73,7 @@ export const FilterSheet = ({
           onClose={onClose}
         />
 
-        {/* FILTER CONTENT — the panel fills the drawer, scrolls its own
+        {/* FILTER CONTENT   the panel fills the drawer, scrolls its own
             fields and keeps Apply/Reset fixed at the bottom. */}
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       </div>
@@ -86,8 +84,8 @@ export const FilterSheet = ({
 const SheetHeader = ({ title, description, onClose }) => {
   const { t } = useTranslation("catalog");
   return (
-  <header
-    className="
+    <header
+      className="
       flex
       shrink-0
       items-center
@@ -101,10 +99,10 @@ const SheetHeader = ({ title, description, onClose }) => {
       sm:px-5
       sm:py-4
     "
-  >
-    <div className="min-w-0">
-      <h2
-        className="
+    >
+      <div className="min-w-0">
+        <h2
+          className="
           font-display
           text-lg
           font-bold
@@ -112,13 +110,13 @@ const SheetHeader = ({ title, description, onClose }) => {
           text-bone
           sm:text-xl
         "
-      >
-        {title}
-      </h2>
+        >
+          {title}
+        </h2>
 
-      {description && (
-        <p
-          className="
+        {description && (
+          <p
+            className="
             mt-1
             max-w-sm
             text-xs
@@ -126,17 +124,17 @@ const SheetHeader = ({ title, description, onClose }) => {
             text-ash
             sm:text-sm
           "
-        >
-          {description}
-        </p>
-      )}
-    </div>
+          >
+            {description}
+          </p>
+        )}
+      </div>
 
-    <button
-      type="button"
-      onClick={onClose}
-      aria-label={t("filters.closeFilters")}
-      className="
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={t("filters.closeFilters")}
+        className="
         flex
         h-9
         w-9
@@ -159,9 +157,9 @@ const SheetHeader = ({ title, description, onClose }) => {
         sm:h-10
         sm:w-10
       "
-    >
-      <CloseIcon className="h-4 w-4 sm:h-[17px] sm:w-[17px]" />
-    </button>
-  </header>
+      >
+        <CloseIcon className="h-4 w-4 sm:h-[17px] sm:w-[17px]" />
+      </button>
+    </header>
   );
 };

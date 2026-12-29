@@ -20,7 +20,7 @@ export default {
         steel: "#E2E8F0",
         ash: "#475569",
         bone: "#0F172A",
-        /* `brass` is a legacy alias for brand blue — kept so existing
+        /* `brass` is a legacy alias for brand blue   kept so existing
            bg-brass / text-brass / ring-brass / border-brass classes keep
            working. New code should use `brand` instead. Values are the
            user palette exactly: #2563EB / #60A5FA / #1D4ED8. */
@@ -40,7 +40,7 @@ export default {
           navy: "#0F172A",
         },
         /* Semantic success: the mandated #16A34A family (was teal
-           #2F8F7A — same role, on-palette green now). */
+           #2F8F7A   same role, on-palette green now). */
         signal: {
           DEFAULT: "#16A34A",
           light: "#4ADE80",
@@ -54,12 +54,12 @@ export default {
         },
       },
       fontFamily: {
-        // Single primary font throughout the app (spec requirement #7) —
+        // Single primary font throughout the app (spec requirement #7)
         // display/body/mono all resolve to Inter now instead of three
         // separate Google Fonts (Bricolage Grotesque / Inter / IBM Plex
         // Mono previously). Kept as three token names rather than
         // collapsing them to one so existing `font-display`/`font-mono`
-        // classes across the app don't all need renaming — they just all
+        // classes across the app don't all need renaming   they just all
         // render as Inter now.
         // All three resolve to --font-sans (see index.css): Inter for
         // English, an Arabic-script font for Pashto/Dari (Inter has no

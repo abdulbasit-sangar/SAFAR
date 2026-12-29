@@ -34,7 +34,7 @@ export const CONDITION = {
 // Dropdown option sources (Brand / Province / Year / Engine CC)
 //
 // Single source of truth for the four car dropdown fields. The frontend
-// never hardcodes these — it fetches them from GET /api/cars/options
+// never hardcodes these   it fetches them from GET /api/cars/options
 // (see car.controller.js / car.service.js), which reads directly from this
 // file. Keep this file as the only place these lists are edited.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -446,11 +446,11 @@ export const PROVINCES = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Special locations — "Dubai Cars" and "On The Way" categories
+// Special locations   "Dubai Cars" and "On The Way" categories
 //
 // These extend the existing `province` (Location) field rather than
 // introducing a second, parallel category system. A listing's `province`
-// is still a single field on the Car model — it's just no longer limited
+// is still a single field on the Car model   it's just no longer limited
 // to Afghan provinces/cities. The website groups listings into categories
 // by checking which of these special values (if any) a listing's
 // `province` matches:
@@ -462,11 +462,11 @@ export const PROVINCES = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const LOCATION_DUBAI = "Dubai";
 
-// USA Auction Cars — a location type inside the existing Car listing model
+// USA Auction Cars   a location type inside the existing Car listing model
 // (NOT a separate service/model). A listing whose `province` is this value
 // is a USA auction listing: it carries saleTime / lotNumber / directLink /
 // expenses (see car.model.js) and is shown ONLY on the /usa-auction-cars
-// page — the public catalog queries exclude it by default (see
+// page   the public catalog queries exclude it by default (see
 // car.service.js). Added to SPECIAL_LOCATIONS, NOT to PROVINCES.
 export const LOCATION_USA_AUCTION = "USA Auction Cars";
 
@@ -494,7 +494,7 @@ export const SPECIAL_LOCATIONS = [
 // Full set of selectable values for the Location field: the existing
 // Afghan provinces/cities, plus the special categories above. This is what
 // the Mongoose enum, the Joi validator, and the Create/Edit Listing
-// dropdown all consume — PROVINCES itself is untouched.
+// dropdown all consume   PROVINCES itself is untouched.
 export const LOCATIONS = [...PROVINCES, ...SPECIAL_LOCATIONS];
 
 export const ENGINE_CC_OPTIONS = [
@@ -503,11 +503,11 @@ export const ENGINE_CC_OPTIONS = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Vehicle Features — single source of truth for the Features system.
+// Vehicle Features   single source of truth for the Features system.
 //
 // FEATURE_GROUPS is what the frontend renders (grouped checkboxes on Create
 // Listing, grouped display on the details page). VEHICLE_FEATURES is the
-// flat list derived from it — used to validate `Car.features` both at the
+// flat list derived from it   used to validate `Car.features` both at the
 // Mongoose schema level and in car.validator.js, so the client can never
 // write an arbitrary feature string through the API. Add a feature by
 // editing FEATURE_GROUPS only; VEHICLE_FEATURES stays in sync automatically.
@@ -597,7 +597,7 @@ export const FEATURE_GROUPS = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Currency — Add Currency Selection to Vehicle Price
+// Currency   Add Currency Selection to Vehicle Price
 //
 // Single source of truth for supported currencies. Symbol is what's shown
 // next to the formatted number on the frontend (see shared/utils/format.js);
@@ -616,7 +616,7 @@ export const CURRENCY_CODES = CURRENCIES.map((c) => c.code);
 export const DEFAULT_CURRENCY = "USD";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Mileage unit — KM or Miles
+// Mileage unit   KM or Miles
 // ─────────────────────────────────────────────────────────────────────────────
 export const MILEAGE_UNITS = ["km", "miles"];
 export const DEFAULT_MILEAGE_UNIT = "km";
@@ -630,7 +630,7 @@ export const MIN_CAR_YEAR = 2005;
 
 export const getMaxCarYear = () => new Date().getFullYear() + 1;
 
-// Newest year first — matches how a buyer expects a year dropdown to read.
+// Newest year first   matches how a buyer expects a year dropdown to read.
 export const getCarYears = () => {
   const maxYear = getMaxCarYear();
   const years = [];
@@ -641,7 +641,7 @@ export const getCarYears = () => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Listing image rules — single source of truth for the backend.
+// Listing image rules   single source of truth for the backend.
 //   MAX_CAR_IMAGES        hard cap per listing (multer, schema, services)
 //   MIN_IMAGES_TO_PUBLISH required before a listing becomes publicly visible
 //                         (creation, and Unhide). Existing visible listings
@@ -652,7 +652,7 @@ export const MAX_CAR_IMAGES = 20;
 export const MIN_IMAGES_TO_PUBLISH = 5;
 
 // Counts only well-formed, attached images: non-empty url + public_id.
-// Never trust a client-supplied count — callers pass the stored array.
+// Never trust a client-supplied count   callers pass the stored array.
 export const countValidImages = (images) =>
   Array.isArray(images)
     ? images.filter(

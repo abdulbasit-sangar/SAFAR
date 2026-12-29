@@ -4,7 +4,7 @@ import { ApiError } from "../utils/apiHelpers.js";
 // SECURITY FIX: All passwords now have a maximum of 128 characters.
 // Bcrypt truncates at 72 bytes, so an unlimited length gave a false
 // sense of security for very long passphrases. Complexity rules are
-// deliberately not added here — they would break existing accounts —
+// deliberately not added here   they would break existing accounts
 // but the service now enforces lockout and the model enforces min 8.
 const passwordRule = Joi.string().min(8).max(128).required().messages({
   "string.min": "Password must be at least 8 characters",
@@ -54,10 +54,13 @@ const changePasswordSchema = Joi.object({
     "string.max": "New password must not exceed 128 characters",
     "any.required": "New password is required",
   }),
-  confirmPassword: Joi.string().valid(Joi.ref("newPassword")).required().messages({
-    "any.only": "Passwords do not match",
-    "any.required": "Please confirm your new password",
-  }),
+  confirmPassword: Joi.string()
+    .valid(Joi.ref("newPassword"))
+    .required()
+    .messages({
+      "any.only": "Passwords do not match",
+      "any.required": "Please confirm your new password",
+    }),
 });
 export const validateChangePassword = validate(changePasswordSchema);
 
@@ -84,9 +87,12 @@ const resetPasswordSchema = Joi.object({
     "string.max": "New password must not exceed 128 characters",
     "any.required": "New password is required",
   }),
-  confirmPassword: Joi.string().valid(Joi.ref("newPassword")).required().messages({
-    "any.only": "Passwords do not match",
-    "any.required": "Please confirm your new password",
-  }),
+  confirmPassword: Joi.string()
+    .valid(Joi.ref("newPassword"))
+    .required()
+    .messages({
+      "any.only": "Passwords do not match",
+      "any.required": "Please confirm your new password",
+    }),
 });
 export const validateResetPassword = validate(resetPasswordSchema);

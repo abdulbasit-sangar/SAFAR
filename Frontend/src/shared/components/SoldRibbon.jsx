@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 /**
- * SoldRibbon — premium diagonal "SOLD" banner for the top-left corner of a
+ * SoldRibbon   premium diagonal "SOLD" banner for the top-left corner of a
  * vehicle card/image. Renders nothing when `sold` is false so call sites
  * can use it unconditionally.
  *

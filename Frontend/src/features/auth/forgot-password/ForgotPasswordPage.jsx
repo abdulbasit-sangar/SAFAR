@@ -69,7 +69,7 @@ export default function ForgotPasswordPage({ isSeller = false }) {
   // Seller sign-in is the centered modal over home; admin keeps its page.
   const loginPath = isSeller ? "/?auth=signin" : "/admin/login";
 
-  // Countdown for OTP expiry display — purely cosmetic, backend is the
+  // Countdown for OTP expiry display   purely cosmetic, backend is the
   // real source of truth for expiration.
   useEffect(() => {
     if (step !== "otp") return undefined;
@@ -130,7 +130,10 @@ export default function ForgotPasswordPage({ isSeller = false }) {
 
     setSubmitting(true);
     try {
-      const token = await api.verifyResetOtp({ email: email.trim().toLowerCase(), otp: otp.trim() });
+      const token = await api.verifyResetOtp({
+        email: email.trim().toLowerCase(),
+        otp: otp.trim(),
+      });
       setResetToken(token);
       setStep("reset");
     } catch (err) {
@@ -160,7 +163,10 @@ export default function ForgotPasswordPage({ isSeller = false }) {
   };
 
   // ── Step 3: reset password ────────────────────────────────────────────────
-  const [resetForm, setResetForm] = useState({ newPassword: "", confirmPassword: "" });
+  const [resetForm, setResetForm] = useState({
+    newPassword: "",
+    confirmPassword: "",
+  });
 
   const updateResetField = (key) => (e) => {
     setResetForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -216,14 +222,22 @@ export default function ForgotPasswordPage({ isSeller = false }) {
                 }}
                 error={fieldErrors.email}
               />
-              <Button type="submit" variant="primary" className="w-full" loading={submitting}>
+              <Button
+                type="submit"
+                variant="primary"
+                className="w-full"
+                loading={submitting}
+              >
                 {t("forgot.sendOtp")}
               </Button>
             </form>
           </AuthCardPanel>
           <AuthFootnote>
             {t("forgot.remembered")}{" "}
-            <Link to={loginPath} className="text-brass-dark font-medium hover:underline">
+            <Link
+              to={loginPath}
+              className="text-brass-dark font-medium hover:underline"
+            >
               {t("forgot.backToSignIn")}
             </Link>
           </AuthFootnote>
@@ -268,7 +282,12 @@ export default function ForgotPasswordPage({ isSeller = false }) {
                 </span>
               </p>
 
-              <Button type="submit" variant="primary" className="w-full" loading={submitting}>
+              <Button
+                type="submit"
+                variant="primary"
+                className="w-full"
+                loading={submitting}
+              >
                 {t("forgot.verifyOtp")}
               </Button>
 
@@ -297,7 +316,10 @@ export default function ForgotPasswordPage({ isSeller = false }) {
               }}
               className="text-brass-dark font-medium hover:underline"
             >
-              <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+              <span
+                aria-hidden="true"
+                className="inline-block rtl:-scale-x-100"
+              >
                 ←
               </span>{" "}
               {t("forgot.differentEmail")}
@@ -313,7 +335,11 @@ export default function ForgotPasswordPage({ isSeller = false }) {
             title={t("forgot.resetTitle")}
           />
           <AuthCardPanel>
-            <form onSubmit={handleResetPassword} className="space-y-4" noValidate>
+            <form
+              onSubmit={handleResetPassword}
+              className="space-y-4"
+              noValidate
+            >
               <AuthFormError messages={formError} />
               <Input
                 label={t("common.newPassword")}
@@ -338,7 +364,12 @@ export default function ForgotPasswordPage({ isSeller = false }) {
                 onChange={updateResetField("confirmPassword")}
                 error={fieldErrors.confirmPassword}
               />
-              <Button type="submit" variant="primary" className="w-full" loading={submitting}>
+              <Button
+                type="submit"
+                variant="primary"
+                className="w-full"
+                loading={submitting}
+              >
                 {t("forgot.resetSubmit")}
               </Button>
             </form>

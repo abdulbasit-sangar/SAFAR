@@ -2,7 +2,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatCents } from "../utils/auctionMoney.js";
 import { formatAuctionDate } from "../utils/auctionDates.js";
-import { formatMileage, getPrimaryImage } from "../../../shared/utils/format.js";
+import {
+  formatMileage,
+  getPrimaryImage,
+} from "../../../shared/utils/format.js";
 import { AuctionStatusBadge } from "./AuctionStatusBadge.jsx";
 import { AuctionCountdown } from "./AuctionCountdown.jsx";
 
@@ -12,10 +15,19 @@ export const AuctionVehicleCard = ({ vehicle }) => {
   const to = `/usa-auction-cars/${vehicle.slug || vehicle._id}`;
   return (
     <article className="overflow-hidden rounded-premium-lg border border-card bg-card shadow-card transition-shadow hover:shadow-lg">
-      <Link to={to} className="block" aria-label={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
+      <Link
+        to={to}
+        className="block"
+        aria-label={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+      >
         <div className="relative aspect-[16/10] overflow-hidden bg-graphite-100">
           {image ? (
-            <img src={image} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} className="h-full w-full object-cover" loading="lazy" />
+            <img
+              src={image}
+              alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-sm text-ash">
               {vehicle.make} {vehicle.model}
@@ -34,7 +46,9 @@ export const AuctionVehicleCard = ({ vehicle }) => {
           </h3>
         </Link>
         <p className="mt-1 text-sm text-ash">
-          {[vehicle.location?.city, vehicle.location?.state].filter(Boolean).join(", ")}
+          {[vehicle.location?.city, vehicle.location?.state]
+            .filter(Boolean)
+            .join(", ")}
           {vehicle.mileage !== null && vehicle.mileage !== undefined
             ? ` · ${formatMileage(vehicle.mileage, vehicle.mileageUnit)}`
             : ""}
@@ -44,13 +58,18 @@ export const AuctionVehicleCard = ({ vehicle }) => {
           <div>
             <p className="text-xs text-ash">{t("card.currentBid")}</p>
             <p className="font-display text-xl font-bold text-bone">
-              {vehicle.currentBidCents !== null && vehicle.currentBidCents !== undefined
-                ? formatCents(vehicle.currentBidCents, vehicle.currentBidCurrency)
-                : "—"}
+              {vehicle.currentBidCents !== null &&
+              vehicle.currentBidCents !== undefined
+                ? formatCents(
+                    vehicle.currentBidCents,
+                    vehicle.currentBidCurrency,
+                  )
+                : " "}
             </p>
             {vehicle.auctionAt && (
               <p className="mt-1 text-xs text-ash">
-                {t("card.auctionAt")}: {formatAuctionDate(vehicle.auctionAt, vehicle.auctionTimezone)}
+                {t("card.auctionAt")}:{" "}
+                {formatAuctionDate(vehicle.auctionAt, vehicle.auctionTimezone)}
               </p>
             )}
           </div>

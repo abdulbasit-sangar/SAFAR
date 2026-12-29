@@ -8,7 +8,7 @@ import i18n from "./index.js";
 //
 // Lookup is `options:<group>.<normalized value>` with the raw value as the
 // default, so a value the translations don't know yet (e.g. a newly added
-// feature) displays as its original text — never as a translation key.
+// feature) displays as its original text   never as a translation key.
 export const optionKey = (value) =>
   String(value)
     .trim()

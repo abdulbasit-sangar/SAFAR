@@ -19,16 +19,10 @@ const mockRegistrationCounter = (seq = 1) =>
 const ExpenseConfig = (await import("../src/models/expenseConfig.model.js"))
   .default;
 const { default: imagekit } = await import("../src/config/imagekit.js");
-const {
-  LOCATION_USA_AUCTION,
-  SPECIAL_LOCATIONS,
-  PROVINCES,
-  LOCATIONS,
-} = await import("../src/constants/car.constants.js");
-const {
-  DEFAULT_EXPENSES,
-  BUYER_FEE_RULE,
-} = await import("../src/constants/expenseDefaults.js");
+const { LOCATION_USA_AUCTION, SPECIAL_LOCATIONS, PROVINCES, LOCATIONS } =
+  await import("../src/constants/car.constants.js");
+const { DEFAULT_EXPENSES, BUYER_FEE_RULE } =
+  await import("../src/constants/expenseDefaults.js");
 const {
   computeExpenseTotals,
   computeBuyerFee,
@@ -36,9 +30,8 @@ const {
   EMPTY_EXPENSES,
 } = await import("../src/utils/expenseTotals.js");
 const service = await import("../src/services/car.service.js");
-const expenseConfigService = await import(
-  "../src/services/expenseConfig.service.js"
-);
+const expenseConfigService =
+  await import("../src/services/expenseConfig.service.js");
 const validators = await import("../src/validators/car.validator.js");
 
 afterEach(() => mock.restoreAll());
@@ -55,9 +48,7 @@ const baseCreateBody = {
 const runValidation = (middleware, body) =>
   new Promise((resolve, reject) => {
     const req = { body };
-    middleware(req, {}, (error) =>
-      error ? reject(error) : resolve(req.body),
-    );
+    middleware(req, {}, (error) => (error ? reject(error) : resolve(req.body)));
   });
 
 // ── constants & schema ───────────────────────────────────────────────────────
@@ -383,8 +374,10 @@ const installCatalogMocks = (docs) => {
     queries.push(q);
     return q;
   });
-  mock.method(Car, "countDocuments", async (filter) =>
-    docs.filter((d) => matchesFilter(d, filter)).length,
+  mock.method(
+    Car,
+    "countDocuments",
+    async (filter) => docs.filter((d) => matchesFilter(d, filter)).length,
   );
   mock.method(Car, "findOne", (filter) => {
     const found = docs.find((d) => matchesFilter(d, filter));
@@ -400,13 +393,16 @@ test("public list excludes USA auction cars; admin list includes them", async ()
   const pub = await service.getAllCarsService({ page: 1, limit: 10 });
   assert.deepEqual(
     pub.cars.map((c) => c._id),
-    ["691a2b3c4d5e6f7890ab0004", "691a2b3c4d5e6f7890ab0001", "691a2b3c4d5e6f7890ab0002"],
+    [
+      "691a2b3c4d5e6f7890ab0004",
+      "691a2b3c4d5e6f7890ab0001",
+      "691a2b3c4d5e6f7890ab0002",
+    ],
   );
-  const admin = await service.getAllCarsService(
-    { page: 1, limit: 10 },
-    true,
-    { _id: "admin1", role: "superadmin" },
-  );
+  const admin = await service.getAllCarsService({ page: 1, limit: 10 }, true, {
+    _id: "admin1",
+    role: "superadmin",
+  });
   assert.equal(admin.cars.length, 5);
 });
 
@@ -415,7 +411,11 @@ test("filter without a province excludes USA cars; province=USA returns only the
   const all = await service.filterCarsService({ page: 1, limit: 10 });
   assert.deepEqual(
     all.cars.map((c) => c._id),
-    ["691a2b3c4d5e6f7890ab0004", "691a2b3c4d5e6f7890ab0001", "691a2b3c4d5e6f7890ab0002"],
+    [
+      "691a2b3c4d5e6f7890ab0004",
+      "691a2b3c4d5e6f7890ab0001",
+      "691a2b3c4d5e6f7890ab0002",
+    ],
   );
   const usa = await service.filterCarsService({
     page: 1,
@@ -446,7 +446,11 @@ test("keyword search never returns USA auction cars", async () => {
   });
   assert.deepEqual(
     res.cars.map((c) => c._id),
-    ["691a2b3c4d5e6f7890ab0004", "691a2b3c4d5e6f7890ab0001", "691a2b3c4d5e6f7890ab0002"],
+    [
+      "691a2b3c4d5e6f7890ab0004",
+      "691a2b3c4d5e6f7890ab0001",
+      "691a2b3c4d5e6f7890ab0002",
+    ],
   );
 });
 
@@ -554,7 +558,11 @@ test("admin list with excludeUsa=true and no province returns no USA listings", 
   );
   assert.deepEqual(
     res.cars.map((c) => c._id),
-    ["691a2b3c4d5e6f7890ab0004", "691a2b3c4d5e6f7890ab0001", "691a2b3c4d5e6f7890ab0002"],
+    [
+      "691a2b3c4d5e6f7890ab0004",
+      "691a2b3c4d5e6f7890ab0001",
+      "691a2b3c4d5e6f7890ab0002",
+    ],
   );
   assert.ok(res.cars.every((c) => c.province !== LOCATION_USA_AUCTION));
 });
@@ -562,7 +570,11 @@ test("admin list with excludeUsa=true and no province returns no USA listings", 
 test("admin list without excludeUsa still returns everything (dashboard behaviour)", async () => {
   installCatalogMocks(catalogDocs);
   const admin = { _id: "admin1", role: "superadmin" };
-  const noFlag = await service.getAllCarsService({ page: 1, limit: 10 }, true, admin);
+  const noFlag = await service.getAllCarsService(
+    { page: 1, limit: 10 },
+    true,
+    admin,
+  );
   assert.equal(noFlag.cars.length, 5);
   // The flag is opt-in: any value other than the string "true" leaves the
   // list unfiltered, so the dashboard totals keep counting USA listings.
@@ -601,11 +613,16 @@ test("admin keyword search matches a province name", async () => {
     herat.cars.map((c) => c._id),
     ["691a2b3c4d5e6f7890ab0001"],
   );
-  // "USA auction cars" as a keyword matches the USA listings' province —
+  // "USA auction cars" as a keyword matches the USA listings' province
   // in the USA view (province filter set) it finds them; in the default
   // view (excludeUsa) it finds nothing, by design.
   const usaView = await service.getAllCarsService(
-    { page: 1, limit: 10, keyword: "usa auction cars", province: LOCATION_USA_AUCTION },
+    {
+      page: 1,
+      limit: 10,
+      keyword: "usa auction cars",
+      province: LOCATION_USA_AUCTION,
+    },
     true,
     admin,
   );
@@ -618,7 +635,10 @@ test("admin keyword search matches a province name", async () => {
     true,
     admin,
   );
-  assert.deepEqual(defaultView.cars.map((c) => c._id), []);
+  assert.deepEqual(
+    defaultView.cars.map((c) => c._id),
+    [],
+  );
 });
 
 test("admin keyword search matches a VIN, full and partial, case-insensitive", async () => {
@@ -656,14 +676,17 @@ test("admin keyword search matches a 4-digit model year", async () => {
     res.cars.map((c) => c._id),
     ["691a2b3c4d5e6f7890ab0004", "691a2b3c4d5e6f7890ab0001"],
   );
-  // A 3-digit number is not a year — "199" matches nothing here (no year,
+  // A 3-digit number is not a year   "199" matches nothing here (no year,
   // VIN, title or province contains it), so the list must come back empty.
   const three = await service.getAllCarsService(
     { page: 1, limit: 10, keyword: "199" },
     true,
     admin,
   );
-  assert.deepEqual(three.cars.map((c) => c._id), []);
+  assert.deepEqual(
+    three.cars.map((c) => c._id),
+    [],
+  );
 });
 
 test("public search matches a 4-digit year and still excludes USA listings", async () => {
@@ -683,7 +706,10 @@ test("public search matches a 4-digit year and still excludes USA listings", asy
     page: 1,
     limit: 10,
   });
-  assert.deepEqual(usaYear.cars.map((c) => c._id), []);
+  assert.deepEqual(
+    usaYear.cars.map((c) => c._id),
+    [],
+  );
 });
 
 test("featured endpoint never returns USA auction cars", async () => {
@@ -702,7 +728,9 @@ test("featured endpoint never returns USA auction cars", async () => {
 
 test("similar cars stay in their own world: Afghan source, USA source", async () => {
   installCatalogMocks(catalogDocs);
-  const afghan = await service.getSimilarCarsService("691a2b3c4d5e6f7890ab0001");
+  const afghan = await service.getSimilarCarsService(
+    "691a2b3c4d5e6f7890ab0001",
+  );
   assert.deepEqual(
     afghan.cars.map((c) => c._id),
     ["691a2b3c4d5e6f7890ab0004"],
@@ -718,7 +746,11 @@ test("similar cars stay in their own world: Afghan source, USA source", async ()
 
 test("sale_time sort uses an aggregation with nulls last and strips the helper", async () => {
   const aggregateDocs = [
-    { _id: "a", saleTime: new Date("2026-11-24T17:00:00Z"), _saleSort: new Date("2026-11-24T17:00:00Z") },
+    {
+      _id: "a",
+      saleTime: new Date("2026-11-24T17:00:00Z"),
+      _saleSort: new Date("2026-11-24T17:00:00Z"),
+    },
     { _id: "b", _saleSort: new Date("9999-12-31T00:00:00.000Z") },
   ];
   let capturedPipeline;
@@ -832,7 +864,12 @@ test("update recomputes totals from stored expenses and never resets them to def
   // An expenses edit replaces the whole object and recomputes.
   const edited = await service.updateCarService(
     "665f1c2e8f1b2c0012345678",
-    { expenses: { copart: { winningBidPrice: 6000 }, afghanistan: { customsDuty: 800 } } },
+    {
+      expenses: {
+        copart: { winningBidPrice: 6000 },
+        afghanistan: { customsDuty: 800 },
+      },
+    },
     { _id: "admin1", role: "superadmin" },
   );
   assert.equal(edited.expenses.usaTransport.oceanShippingFee, 0);
@@ -928,7 +965,13 @@ test("car schema carries the four new USA fields and validates them", () => {
   assert.match(errors.interiorColor.message, /120 characters/);
   assert.match(errors.address.message, /200 characters/);
   // Every enum value is accepted.
-  for (const titleType of ["clean", "salvage", "rebuilt", "junk", "parts_only"]) {
+  for (const titleType of [
+    "clean",
+    "salvage",
+    "rebuilt",
+    "junk",
+    "parts_only",
+  ]) {
     const ok = new Car({ ...baseCreateBody, titleType });
     assert.equal(ok.validateSync(), undefined, titleType);
   }
@@ -995,7 +1038,7 @@ test("create saves the four new USA fields and leaves totals untouched", async (
   assert.equal(created.engineType, "2.5L 4");
   assert.equal(created.interiorColor, "Black");
   assert.equal(created.address, "1234 W Mockingbird Ln, Dallas, TX 75201");
-  // No expenses were sent, so the totals stay at zero — the new fields
+  // No expenses were sent, so the totals stay at zero   the new fields
   // do not disturb the totals rule or the price.
   assert.deepEqual(created.expenseTotals, {
     totalCopart: 0,
@@ -1118,7 +1161,7 @@ test("update validation accepts auctionProvider and clears it with an empty stri
 
 // Hidden-fields case: the USA form hides condition, engineCC, importedDate
 // and currency, and the price auto-fill sends 0 when the expense total is 0.
-// None of those needs a backend change — price is required but min 0, and
+// None of those needs a backend change   price is required but min 0, and
 // the other four are optional in both the Joi create schema and the model.
 test("USA create with price 0 and no hidden fields passes validation", async () => {
   const body = await runValidation(validators.validateCreateCar, {
@@ -1182,7 +1225,7 @@ test("create saves a USA car with price 0, no hidden fields, and auctionProvider
   assert.equal("engineCC" in created, false);
   assert.equal("importedDate" in created, false);
   assert.equal("currency" in created, false);
-  // All-zero expenses stay at zero — the new field does not disturb totals.
+  // All-zero expenses stay at zero   the new field does not disturb totals.
   assert.deepEqual(created.expenseTotals, {
     totalCopart: 0,
     totalUsaTransport: 0,
@@ -1261,8 +1304,10 @@ test("USA public list projection includes auctionProvider", async () => {
     };
     return q;
   });
-  mock.method(Car, "countDocuments", async (filter) =>
-    docs.filter((d) => matchesFilter(d, filter)).length,
+  mock.method(
+    Car,
+    "countDocuments",
+    async (filter) => docs.filter((d) => matchesFilter(d, filter)).length,
   );
 
   const usa = await service.filterCarsService({

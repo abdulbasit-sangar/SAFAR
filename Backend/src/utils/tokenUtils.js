@@ -8,14 +8,16 @@ export const parseDurationMs = (value, fallbackMs) => {
   const match = value.trim().match(/^(\d+)(ms|s|m|h|d)$/);
   if (!match) return fallbackMs;
   const amount = Number(match[1]);
-  const unit = { ms: 1, s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[match[2]];
+  const unit = { ms: 1, s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[
+    match[2]
+  ];
   return amount * unit;
 };
 
 const DEFAULT_REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
- * Access token — 15 minutes by default, HS256 pinned.
+ * Access token   15 minutes by default, HS256 pinned.
  * Payload must contain { _id, email, role, tokenVersion }.
  */
 export const generateAccessToken = (payload) => {
@@ -26,7 +28,7 @@ export const generateAccessToken = (payload) => {
 };
 
 /**
- * Refresh token — 7 days by default, HS256 pinned.
+ * Refresh token   7 days by default, HS256 pinned.
  * SECURITY NOTE: Never store this value in plaintext. auth.service.js
  * now stores only its SHA-256 hash (see hashSecret in otpUtils.js).
  * A 256-bit random token hashed with SHA-256 is safe at rest; a
@@ -54,7 +56,10 @@ export const generateTokenPair = (payload) => {
 export const cookieOptionsFor = (req) =>
   crossSiteCookieOptions(req, {
     httpOnly: true,
-    maxAge: parseDurationMs(process.env.REFRESH_TOKEN_EXPIRY, DEFAULT_REFRESH_MS),
+    maxAge: parseDurationMs(
+      process.env.REFRESH_TOKEN_EXPIRY,
+      DEFAULT_REFRESH_MS,
+    ),
     // Path is kept as "/" deliberately: the logout controller clears this
     // cookie, and a narrower path here could leave the old cookie behind
     // if clearCookie is called without the same path.
@@ -70,7 +75,7 @@ export const cookieOptions = cookieOptionsFor(undefined);
  * SESSION ISOLATION: each role gets its own refresh-token cookie name.
  * Previously both roles shared the single "refreshToken" cookie, so
  * logging in as a manager overwrote the superadmin's cookie (and vice
- * versa) — the two sessions could never coexist in one browser.
+ * versa)   the two sessions could never coexist in one browser.
  */
 export const REFRESH_COOKIE_NAMES = {
   superadmin: "adminRefreshToken",

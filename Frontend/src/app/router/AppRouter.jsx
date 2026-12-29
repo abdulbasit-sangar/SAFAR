@@ -130,11 +130,7 @@ const AuthEntryRedirect = ({ mode }) => {
   const params = new URLSearchParams({ auth: mode });
   if (GOOGLE_ERROR_CODES.has(error)) params.set("error", error);
   return (
-    <Navigate
-      to={`/?${params.toString()}`}
-      state={location.state}
-      replace
-    />
+    <Navigate to={`/?${params.toString()}`} state={location.state} replace />
   );
 };
 
@@ -142,7 +138,7 @@ const AuthEntryRedirect = ({ mode }) => {
 //   /admin/*  -> superadmin only, login at /admin/login
 //   /seller/* -> seller only,     sign-in via the centered modal window
 // Sellers never get the /admin/sellers page. The backend still
-// enforces this with requireRole("superadmin") — RoleRoute is UX only.
+// enforces this with requireRole("superadmin")   RoleRoute is UX only.
 // Legacy /manager/* URLs redirect to their /seller/* equivalents.
 // NOTE: the routes are written out twice on purpose, as direct <Route>
 // children. React Router does not reliably flatten a <Route> list passed
@@ -152,211 +148,255 @@ const AuthEntryRedirect = ({ mode }) => {
 export const AppRouter = () => (
   <BrowserRouter>
     <AuthModalProvider>
-    <Routes>
-      {/* ── Public site ─────────────────────────────────────────────── */}
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/listings" element={<FilterResultsPage />} />
-        <Route
-          path="/imported-cars"
-          element={
-            <FilterResultsPage
-              fixedProvince={LOCATION_AFGHANISTAN}
-              fixedTitle="Imported Cars"
-            />
-          }
-        />
-        <Route
-          path="/dubai-cars"
-          element={
-            <FilterResultsPage
-              fixedProvince={LOCATION_DUBAI}
-              fixedTitle="Dubai Cars"
-            />
-          }
-        />
-        <Route
-          path="/usa-auction-cars"
-          element={
-            <FilterResultsPage
-              fixedProvince={LOCATION_USA_AUCTION}
-              fixedTitle="USA Auction Cars"
-              defaultSort="sale_time"
-            />
-          }
-        />
-        <Route
-          path="/on-the-way/from-america-to-herat"
-          element={
-            <FilterResultsPage
-              fixedProvince={LOCATION_ON_THE_WAY.AMERICA_TO_HERAT}
-              fixedTitle="From America to Herat"
-            />
-          }
-        />
-        <Route
-          path="/on-the-way/from-dubai-to-herat"
-          element={
-            <FilterResultsPage
-              fixedProvince={LOCATION_ON_THE_WAY.DUBAI_TO_HERAT}
-              fixedTitle="From Dubai to Herat"
-            />
-          }
-        />
-        <Route path="/search" element={withSuspense(<SearchResultsPage />)} />
-        <Route path="/filter" element={<RedirectToListings />} />
-        <Route path="/cars/:id" element={withSuspense(<CarDetailsPage />)} />
-        <Route path="/favorites" element={withSuspense(<FavoritesPage />)} />
-        <Route
-          path="/usa-auction-cars"
-          element={withSuspense(<AuctionListPage />)}
-        />
-        <Route
-          path="/usa-auction-cars/:slugOrId"
-          element={withSuspense(<AuctionDetailPage />)}
-        />
-      </Route>
+      <Routes>
+        {/* ── Public site ─────────────────────────────────────────────── */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/listings" element={<FilterResultsPage />} />
+          <Route
+            path="/imported-cars"
+            element={
+              <FilterResultsPage
+                fixedProvince={LOCATION_AFGHANISTAN}
+                fixedTitle="Imported Cars"
+              />
+            }
+          />
+          <Route
+            path="/dubai-cars"
+            element={
+              <FilterResultsPage
+                fixedProvince={LOCATION_DUBAI}
+                fixedTitle="Dubai Cars"
+              />
+            }
+          />
+          <Route
+            path="/usa-auction-cars"
+            element={
+              <FilterResultsPage
+                fixedProvince={LOCATION_USA_AUCTION}
+                fixedTitle="USA Auction Cars"
+                defaultSort="sale_time"
+              />
+            }
+          />
+          <Route
+            path="/on-the-way/from-america-to-herat"
+            element={
+              <FilterResultsPage
+                fixedProvince={LOCATION_ON_THE_WAY.AMERICA_TO_HERAT}
+                fixedTitle="From America to Herat"
+              />
+            }
+          />
+          <Route
+            path="/on-the-way/from-dubai-to-herat"
+            element={
+              <FilterResultsPage
+                fixedProvince={LOCATION_ON_THE_WAY.DUBAI_TO_HERAT}
+                fixedTitle="From Dubai to Herat"
+              />
+            }
+          />
+          <Route path="/search" element={withSuspense(<SearchResultsPage />)} />
+          <Route path="/filter" element={<RedirectToListings />} />
+          <Route path="/cars/:id" element={withSuspense(<CarDetailsPage />)} />
+          <Route path="/favorites" element={withSuspense(<FavoritesPage />)} />
+          <Route
+            path="/usa-auction-cars"
+            element={withSuspense(<AuctionListPage />)}
+          />
+          <Route
+            path="/usa-auction-cars/:slugOrId"
+            element={withSuspense(<AuctionDetailPage />)}
+          />
+        </Route>
 
-      {/* ── Auth screens — footer, no navbar ────────────────────────── */}
-      <Route element={<AuthLayout />}>
-        {/* ── Separate logins ─────────────────────────────────────── */}
-        {/* Main admin only */}
-        <Route
-          path="/admin/login"
-          element={
-            <GuestOnlyRoute>{withSuspense(<AdminLoginPage />)}</GuestOnlyRoute>
-          }
-        />
-        <Route
-          path="/admin/register"
-          element={
-            <GuestOnlyRoute>{withSuspense(<RegisterPage />)}</GuestOnlyRoute>
-          }
-        />
-        <Route
-          path="/admin/forgot-password"
-          element={
-            <GuestOnlyRoute>
-              {withSuspense(<ForgotPasswordPage />)}
-            </GuestOnlyRoute>
-          }
-        />
-        {/* Seller sign-in/up is the centered modal window only; the
+        {/* ── Auth screens   footer, no navbar ────────────────────────── */}
+        <Route element={<AuthLayout />}>
+          {/* ── Separate logins ─────────────────────────────────────── */}
+          {/* Main admin only */}
+          <Route
+            path="/admin/login"
+            element={
+              <GuestOnlyRoute>
+                {withSuspense(<AdminLoginPage />)}
+              </GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/admin/register"
+            element={
+              <GuestOnlyRoute>{withSuspense(<RegisterPage />)}</GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/admin/forgot-password"
+            element={
+              <GuestOnlyRoute>
+                {withSuspense(<ForgotPasswordPage />)}
+              </GuestOnlyRoute>
+            }
+          />
+          {/* Seller sign-in/up is the centered modal window only; the
             old full-page URLs redirect home and open it. */}
+          <Route
+            path="/seller/login"
+            element={<AuthEntryRedirect mode="signin" />}
+          />
+          <Route
+            path="/seller/register"
+            element={<AuthEntryRedirect mode="signup" />}
+          />
+          <Route
+            path="/seller/google/complete"
+            element={withSuspense(<GoogleCompletePage />)}
+          />
+          <Route
+            path="/seller/forgot-password"
+            element={
+              <GuestOnlyRoute>
+                {withSuspense(<ForgotPasswordPage isSeller />)}
+              </GuestOnlyRoute>
+            }
+          />
+          {/* Legacy manager URLs   redirect, do not break bookmarks */}
+          <Route
+            path="/manager/login"
+            element={<AuthEntryRedirect mode="signin" />}
+          />
+          <Route
+            path="/manager/register"
+            element={<AuthEntryRedirect mode="signup" />}
+          />
+          <Route
+            path="/manager/pending"
+            element={<AuthEntryRedirect mode="signin" />}
+          />
+          <Route
+            path="/manager/forgot-password"
+            element={<Navigate to="/seller/forgot-password" replace />}
+          />
+          <Route
+            path="/admin/register-manager"
+            element={<AuthEntryRedirect mode="signup" />}
+          />
+        </Route>
+
+        {/* ── Protected: main admin area ──────────────────────────────── */}
         <Route
-          path="/seller/login"
-          element={<AuthEntryRedirect mode="signin" />}
-        />
-        <Route
-          path="/seller/register"
-          element={<AuthEntryRedirect mode="signup" />}
-        />
-        <Route
-          path="/seller/google/complete"
-          element={withSuspense(<GoogleCompletePage />)}
-        />
-        <Route
-          path="/seller/forgot-password"
+          path="/admin"
           element={
-            <GuestOnlyRoute>
-              {withSuspense(<ForgotPasswordPage isSeller />)}
-            </GuestOnlyRoute>
+            <RoleRoute allowedRoles={["superadmin"]} loginPath="/admin/login">
+              <AdminLayout />
+            </RoleRoute>
           }
-        />
-        {/* Legacy manager URLs — redirect, do not break bookmarks */}
-        <Route path="/manager/login" element={<AuthEntryRedirect mode="signin" />} />
-        <Route path="/manager/register" element={<AuthEntryRedirect mode="signup" />} />
-        <Route path="/manager/pending" element={<AuthEntryRedirect mode="signin" />} />
-        <Route path="/manager/forgot-password" element={<Navigate to="/seller/forgot-password" replace />} />
-        <Route
-          path="/admin/register-manager"
-          element={<AuthEntryRedirect mode="signup" />}
-        />
-      </Route>
+        >
+          <Route path="dashboard" element={withSuspense(<DashboardPage />)} />
+          <Route
+            path="listings"
+            element={withSuspense(<ManageListingsPage />)}
+          />
+          <Route
+            path="listings/usa-auction-cars"
+            element={withSuspense(
+              <ManageListingsPage
+                fixedProvince={LOCATION_USA_AUCTION}
+                fixedTitle="USA Auction Cars"
+              />,
+            )}
+          />
+          <Route
+            path="listings/create"
+            element={withSuspense(<CreateListingPage />)}
+          />
+          <Route
+            path="listings/:id/edit"
+            element={withSuspense(<EditListingPage />)}
+          />
+          <Route path="profile" element={withSuspense(<ProfilePage />)} />
+          <Route
+            path="sellers"
+            element={
+              <SuperAdminOnlyRoute>
+                {withSuspense(<SellersPage />)}
+              </SuperAdminOnlyRoute>
+            }
+          />
+          <Route
+            path="managers"
+            element={<Navigate to="/admin/sellers" replace />}
+          />
+        </Route>
 
-      {/* ── Protected: main admin area ──────────────────────────────── */}
-      <Route
-        path="/admin"
-        element={
-          <RoleRoute allowedRoles={["superadmin"]} loginPath="/admin/login">
-            <AdminLayout />
-          </RoleRoute>
-        }
-      >
-        <Route path="dashboard" element={withSuspense(<DashboardPage />)} />
-        <Route path="listings" element={withSuspense(<ManageListingsPage />)} />
+        {/* ── Protected: seller area ─────────────────────────────────── */}
         <Route
-          path="listings/usa-auction-cars"
-          element={withSuspense(
-            <ManageListingsPage
-              fixedProvince={LOCATION_USA_AUCTION}
-              fixedTitle="USA Auction Cars"
-            />,
-          )}
-        />
-        <Route
-          path="listings/create"
-          element={withSuspense(<CreateListingPage />)}
-        />
-        <Route
-          path="listings/:id/edit"
-          element={withSuspense(<EditListingPage />)}
-        />
-        <Route path="profile" element={withSuspense(<ProfilePage />)} />
-        <Route
-          path="sellers"
+          path="/seller"
           element={
-            <SuperAdminOnlyRoute>
-              {withSuspense(<SellersPage />)}
-            </SuperAdminOnlyRoute>
+            <RoleRoute allowedRoles={["seller"]} loginPath="/?auth=signin">
+              <AdminLayout />
+            </RoleRoute>
           }
-        />
-        <Route path="managers" element={<Navigate to="/admin/sellers" replace />} />
-      </Route>
+        >
+          <Route index element={<Navigate to="/seller/dashboard" replace />} />
+          <Route path="dashboard" element={withSuspense(<DashboardPage />)} />
+          <Route
+            path="listings"
+            element={withSuspense(<ManageListingsPage />)}
+          />
+          <Route
+            path="listings/usa-auction-cars"
+            element={withSuspense(
+              <ManageListingsPage
+                fixedProvince={LOCATION_USA_AUCTION}
+                fixedTitle="USA Auction Cars"
+              />,
+            )}
+          />
+          <Route
+            path="listings/create"
+            element={withSuspense(<SellerCreateListingGate />)}
+          />
+          <Route
+            path="listings/:id/edit"
+            element={withSuspense(<EditListingPage />)}
+          />
+          <Route path="profile" element={withSuspense(<SellerProfilePage />)} />
+          <Route
+            path="verification"
+            element={withSuspense(<VerificationPage />)}
+          />
+          <Route
+            path="membership"
+            element={withSuspense(<SellerMembershipPage />)}
+          />
+          <Route
+            path="payments"
+            element={withSuspense(<SellerPaymentsPage />)}
+          />
+          <Route
+            path="notifications"
+            element={withSuspense(<SellerNotificationsPage />)}
+          />
+          <Route
+            path="settings"
+            element={withSuspense(<SellerSettingsPage />)}
+          />
+        </Route>
 
-      {/* ── Protected: seller area ─────────────────────────────────── */}
-      <Route
-        path="/seller"
-        element={
-          <RoleRoute allowedRoles={["seller"]} loginPath="/?auth=signin">
-            <AdminLayout />
-          </RoleRoute>
-        }
-      >
-        <Route index element={<Navigate to="/seller/dashboard" replace />} />
-        <Route path="dashboard" element={withSuspense(<DashboardPage />)} />
-        <Route path="listings" element={withSuspense(<ManageListingsPage />)} />
+        {/* Legacy manager area   redirect every old URL to /seller/* */}
         <Route
-          path="listings/usa-auction-cars"
-          element={withSuspense(
-            <ManageListingsPage
-              fixedProvince={LOCATION_USA_AUCTION}
-              fixedTitle="USA Auction Cars"
-            />,
-          )}
+          path="/manager/*"
+          element={<Navigate to="/seller/dashboard" replace />}
         />
         <Route
-          path="listings/create"
-          element={withSuspense(<SellerCreateListingGate />)}
+          path="/manager"
+          element={<Navigate to="/seller/dashboard" replace />}
         />
-        <Route
-          path="listings/:id/edit"
-          element={withSuspense(<EditListingPage />)}
-        />
-        <Route path="profile" element={withSuspense(<SellerProfilePage />)} />
-        <Route path="verification" element={withSuspense(<VerificationPage />)} />
-        <Route path="membership" element={withSuspense(<SellerMembershipPage />)} />
-        <Route path="payments" element={withSuspense(<SellerPaymentsPage />)} />
-        <Route path="notifications" element={withSuspense(<SellerNotificationsPage />)} />
-        <Route path="settings" element={withSuspense(<SellerSettingsPage />)} />
-      </Route>
 
-      {/* Legacy manager area — redirect every old URL to /seller/* */}
-      <Route path="/manager/*" element={<Navigate to="/seller/dashboard" replace />} />
-      <Route path="/manager" element={<Navigate to="/seller/dashboard" replace />} />
-
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </AuthModalProvider>
   </BrowserRouter>
 );

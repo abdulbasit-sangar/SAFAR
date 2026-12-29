@@ -19,7 +19,8 @@ import {
 const apply = process.argv.includes("--apply");
 
 const main = async () => {
-  if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is not configured.");
+  if (!process.env.MONGODB_URI)
+    throw new Error("MONGODB_URI is not configured.");
   await mongoose.connect(process.env.MONGODB_URI);
   try {
     await Car.createIndexes();
@@ -35,7 +36,7 @@ const main = async () => {
       .lean();
 
     // Never start below the highest number already issued, even if the
-    // counter document was lost — scan existing numbers once.
+    // counter document was lost   scan existing numbers once.
     const existing = await Car.find({ registrationNumber: /^SAF-\d+$/ })
       .select("registrationNumber")
       .lean();
@@ -43,7 +44,9 @@ const main = async () => {
       const seq = Number(car.registrationNumber.slice(4));
       return Number.isSafeInteger(seq) ? Math.max(max, seq) : max;
     }, 0);
-    const counter = await Counter.findById(REGISTRATION_NUMBER_COUNTER_ID).lean();
+    const counter = await Counter.findById(
+      REGISTRATION_NUMBER_COUNTER_ID,
+    ).lean();
     let seq = Math.max(counter?.seq ?? 0, maxExisting);
 
     console.log(
@@ -51,7 +54,7 @@ const main = async () => {
         `next number would be ${formatRegistrationNumber(seq + 1)}.`,
     );
     if (!apply) {
-      console.log("Dry run only — re-run with --apply to write.");
+      console.log("Dry run only   re-run with --apply to write.");
       return;
     }
 

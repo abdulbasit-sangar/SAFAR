@@ -8,13 +8,17 @@ const validate = (schema) => (req, res, next) => {
     stripUnknown: true,
   });
   if (error) {
-    throw new ApiError(400, "Validation failed", error.details.map((d) => d.message));
+    throw new ApiError(
+      400,
+      "Validation failed",
+      error.details.map((d) => d.message),
+    );
   }
   req.body = value;
   next();
 };
 
-// Role is never a client field — the backend hard-codes "seller".
+// Role is never a client field   the backend hard-codes "seller".
 const registerSellerSchema = Joi.object({
   username: Joi.string().trim().min(2).max(80),
   name: Joi.string().trim().min(2).max(80),
@@ -74,8 +78,11 @@ const setPasswordSchema = Joi.object({
     "string.min": "New password must be at least 8 characters",
     "string.max": "New password must not exceed 128 characters",
   }),
-  confirmPassword: Joi.string().valid(Joi.ref("newPassword")).required().messages({
-    "any.only": "Passwords do not match",
-  }),
+  confirmPassword: Joi.string()
+    .valid(Joi.ref("newPassword"))
+    .required()
+    .messages({
+      "any.only": "Passwords do not match",
+    }),
 });
 export const validateSetPassword = validate(setPasswordSchema);

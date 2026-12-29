@@ -9,7 +9,7 @@ import {
   usaEstimatedTotal,
 } from "./expenseTotals.js";
 
-test("winning bid is counted exactly once — inside totalCopart only", () => {
+test("winning bid is counted exactly once   inside totalCopart only", () => {
   const totals = computeExpenseTotals({
     copart: { winningBidPrice: 5000, buyerFee: 500 },
     usaTransport: { oceanShippingFee: 1200 },

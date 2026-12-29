@@ -1,4 +1,4 @@
-// Estimated-expense totals for USA Auction Cars listings (pure functions —
+// Estimated-expense totals for USA Auction Cars listings (pure functions
 // no imports, so they are unit-testable standalone and shared by the form,
 // the create page and the details page).
 //
@@ -9,7 +9,7 @@
 //   totalOther         = otherExpenses
 //   totalEstimatedCost = totalCopart + totalUsaTransport + totalAfghanistan
 //                        + totalOther
-// The winning bid is counted EXACTLY ONCE — it lives inside totalCopart
+// The winning bid is counted EXACTLY ONCE   it lives inside totalCopart
 // and is never added again at the top level. The server recomputes these
 // totals on every create/update and stores them; the client never sends
 // expenseTotals.
@@ -53,7 +53,7 @@ export const toExpenseAmount = (value) => {
 
 // Normalize a raw expenses payload into the full grouped shape (every
 // field present as a non-negative number, expenseNotes as a string).
-// Unknown fields are dropped — only the fields in EXPENSE_GROUPS survive.
+// Unknown fields are dropped   only the fields in EXPENSE_GROUPS survive.
 export const normalizeExpenses = (expenses = {}) => {
   const source = expenses && typeof expenses === "object" ? expenses : {};
   const normalized = {};
@@ -70,7 +70,7 @@ export const normalizeExpenses = (expenses = {}) => {
   return normalized;
 };
 
-// Every expense field at zero, no notes. Fresh object on every call —
+// Every expense field at zero, no notes. Fresh object on every call
 // never share references between form state and defaults.
 export const EMPTY_EXPENSES = () => normalizeExpenses({});
 
@@ -99,7 +99,7 @@ export const computeExpenseTotals = (expenses = {}) => {
 
 // Display total for a USA Auction Cars listing: the server-stored total
 // when present (the server recomputes it on every create/update), otherwise
-// computed from the stored expenses — the same rule, so list cards (which
+// computed from the stored expenses   the same rule, so list cards (which
 // only get the stored totals) and the details page (which recomputes the
 // per-group subtotals) can never disagree.
 export const usaEstimatedTotal = (car = {}) => {
@@ -118,10 +118,7 @@ export const DEFAULT_BUYER_FEE_RULE = {
 // Copart buyer fee from the percentage rule: clamp(winningBid * pct, min,
 // max). Returns 0 when there is no winning bid yet. Mirrors the backend
 // rule in Backend/src/utils/expenseTotals.js.
-export const computeBuyerFee = (
-  winningBid,
-  rule = DEFAULT_BUYER_FEE_RULE,
-) => {
+export const computeBuyerFee = (winningBid, rule = DEFAULT_BUYER_FEE_RULE) => {
   const bid = toExpenseAmount(winningBid);
   if (bid === 0) return 0;
   const percentage = Number(rule?.percentage);

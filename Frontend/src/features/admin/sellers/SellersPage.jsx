@@ -31,7 +31,12 @@ import { VerifiedBadge } from "../../seller/VerificationBanner.jsx";
 export default function SellersPage() {
   const { t } = useTranslation("seller");
   const toast = useToast();
-  const { data: sellers, loading, error, refetch } = useAsyncData(fetchSellers, []);
+  const {
+    data: sellers,
+    loading,
+    error,
+    refetch,
+  } = useAsyncData(fetchSellers, []);
   const { data: activity } = useAsyncData(fetchActivityLog, []);
   const [localSellers, setLocalSellers] = useState(null);
   const [pending, setPending] = useState(null);
@@ -43,7 +48,9 @@ export default function SellersPage() {
   const syncLocal = (updater) =>
     setLocalSellers((prev) => updater(prev ?? sellers ?? []));
   const stamp = (value) =>
-    value ? formatDate(value, { dateStyle: "medium", timeStyle: "short" }) : t("admin.never");
+    value
+      ? formatDate(value, { dateStyle: "medium", timeStyle: "short" })
+      : t("admin.never");
 
   const run = async (seller, action, fn, successKey) => {
     setPending({ id: seller._id, action });
@@ -94,7 +101,11 @@ export default function SellersPage() {
   };
 
   const statusVariant = (status) =>
-    status === "verified" ? "signal" : status === "pending" ? "brass" : "danger";
+    status === "verified"
+      ? "signal"
+      : status === "pending"
+        ? "brass"
+        : "danger";
 
   return (
     <div className="container-page py-8 sm:py-10">
@@ -120,12 +131,23 @@ export default function SellersPage() {
             const expanded = expandedId === seller._id;
             const busy = pending?.id === seller._id;
             return (
-              <div key={seller._id} className="rounded-premium-lg border border-card bg-card p-4 shadow-card">
+              <div
+                key={seller._id}
+                className="rounded-premium-lg border border-card bg-card p-4 shadow-card"
+              >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   {seller.avatarUrl ? (
-                    <img src={seller.avatarUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" referrerPolicy="no-referrer" />
+                    <img
+                      src={seller.avatarUrl}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                      referrerPolicy="no-referrer"
+                    />
                   ) : (
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brass/15 font-bold text-brass-dark" aria-hidden="true">
+                    <div
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brass/15 font-bold text-brass-dark"
+                      aria-hidden="true"
+                    >
                       {(seller.username || "S").trim().charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -136,24 +158,34 @@ export default function SellersPage() {
                       </h3>
                       <VerifiedBadge status={seller.verificationStatus} />
                       <Badge variant={statusVariant(seller.verificationStatus)}>
-                        {t(`verification.status.${seller.verificationStatus || "unverified"}`)}
+                        {t(
+                          `verification.status.${seller.verificationStatus || "unverified"}`,
+                        )}
                       </Badge>
                       <Badge variant={seller.isActive ? "signal" : "danger"}>
-                        {seller.isActive ? t("admin.active") : t("admin.deactivated")}
+                        {seller.isActive
+                          ? t("admin.active")
+                          : t("admin.deactivated")}
                       </Badge>
                     </div>
                     <p className="ltr-isolate mt-1 font-mono text-xs text-ash rtl:text-end">
                       {seller.email}
                     </p>
                     <p className="mt-1 text-xs text-ash">
-                      {t("admin.lastLogin", { date: stamp(seller.lastLogin) })} ·{" "}
-                      {t("admin.created", { date: stamp(seller.createdAt) })}
+                      {t("admin.lastLogin", { date: stamp(seller.lastLogin) })}{" "}
+                      · {t("admin.created", { date: stamp(seller.createdAt) })}
                       {seller.verificationSubmittedAt &&
                         ` · ${t("admin.submitted", { date: stamp(seller.verificationSubmittedAt) })}`}
                     </p>
                   </div>
                   <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                    <Button size="admin" variant="secondary" onClick={() => setExpandedId(expanded ? null : seller._id)}>
+                    <Button
+                      size="admin"
+                      variant="secondary"
+                      onClick={() =>
+                        setExpandedId(expanded ? null : seller._id)
+                      }
+                    >
                       {expanded ? t("admin.hideDetails") : t("admin.inspect")}
                     </Button>
                     {seller.verificationStatus !== "verified" && (
@@ -166,10 +198,20 @@ export default function SellersPage() {
                         {t("admin.approve")}
                       </Button>
                     )}
-                    <Button size="admin" variant="danger" onClick={() => setDecision({ seller, type: "reject" })}>
+                    <Button
+                      size="admin"
+                      variant="danger"
+                      onClick={() => setDecision({ seller, type: "reject" })}
+                    >
                       {t("admin.reject")}
                     </Button>
-                    <Button size="admin" variant="secondary" onClick={() => setDecision({ seller, type: "needs_info" })}>
+                    <Button
+                      size="admin"
+                      variant="secondary"
+                      onClick={() =>
+                        setDecision({ seller, type: "needs_info" })
+                      }
+                    >
                       {t("admin.requestInfo")}
                     </Button>
                     {seller.isActive ? (
@@ -178,8 +220,19 @@ export default function SellersPage() {
                         variant="danger"
                         loading={busy && pending.action === "deactivate"}
                         onClick={() => {
-                          if (window.confirm(t("admin.confirmDeactivate", { name: seller.username }))) {
-                            run(seller, "deactivate", () => deactivateSeller(seller._id), "admin.deactivatedToast");
+                          if (
+                            window.confirm(
+                              t("admin.confirmDeactivate", {
+                                name: seller.username,
+                              }),
+                            )
+                          ) {
+                            run(
+                              seller,
+                              "deactivate",
+                              () => deactivateSeller(seller._id),
+                              "admin.deactivatedToast",
+                            );
                           }
                         }}
                       >
@@ -190,7 +243,14 @@ export default function SellersPage() {
                         size="admin"
                         variant="primary"
                         loading={busy && pending.action === "activate"}
-                        onClick={() => run(seller, "activate", () => activateSeller(seller._id), "admin.activatedToast")}
+                        onClick={() =>
+                          run(
+                            seller,
+                            "activate",
+                            () => activateSeller(seller._id),
+                            "admin.activatedToast",
+                          )
+                        }
                       >
                         {t("admin.activate")}
                       </Button>
@@ -200,9 +260,22 @@ export default function SellersPage() {
                       variant="secondary"
                       loading={busy && pending.action === "delete"}
                       onClick={async () => {
-                        if (!window.confirm(t("admin.confirmDelete", { name: seller.username }))) return;
-                        const ok = await run(seller, "delete", () => deleteSeller(seller._id), "admin.deletedToast");
-                        if (ok) syncLocal((prev) => prev.filter((s) => s._id !== seller._id));
+                        if (
+                          !window.confirm(
+                            t("admin.confirmDelete", { name: seller.username }),
+                          )
+                        )
+                          return;
+                        const ok = await run(
+                          seller,
+                          "delete",
+                          () => deleteSeller(seller._id),
+                          "admin.deletedToast",
+                        );
+                        if (ok)
+                          syncLocal((prev) =>
+                            prev.filter((s) => s._id !== seller._id),
+                          );
                       }}
                     >
                       {t("admin.delete")}
@@ -225,19 +298,36 @@ export default function SellersPage() {
                             : "",
                         ],
                         [t("verification.businessName"), seller.businessName],
-                        [t("verification.businessDetails"), seller.businessDetails],
+                        [
+                          t("verification.businessDetails"),
+                          seller.businessDetails,
+                        ],
                         [
                           t("admin.signInMethods"),
                           (seller.authProviders || ["password"])
-                            .map((p) => (p === "google" ? "Google" : t("settings.emailPassword")))
+                            .map((p) =>
+                              p === "google"
+                                ? "Google"
+                                : t("settings.emailPassword"),
+                            )
                             .join(" · "),
                         ],
-                        [t("admin.emailVerified"), seller.emailVerified ? t("admin.yes") : t("admin.no")],
-                        [t("admin.decisionReason"), seller.verificationDecisionReason],
+                        [
+                          t("admin.emailVerified"),
+                          seller.emailVerified ? t("admin.yes") : t("admin.no"),
+                        ],
+                        [
+                          t("admin.decisionReason"),
+                          seller.verificationDecisionReason,
+                        ],
                       ].map(([label, value]) => (
                         <div key={label}>
-                          <dt className="text-xs uppercase tracking-wider text-ash">{label}</dt>
-                          <dd className="mt-0.5 font-medium text-bone">{value || "—"}</dd>
+                          <dt className="text-xs uppercase tracking-wider text-ash">
+                            {label}
+                          </dt>
+                          <dd className="mt-0.5 font-medium text-bone">
+                            {value || " "}
+                          </dd>
                         </div>
                       ))}
                     </dl>
@@ -248,16 +338,30 @@ export default function SellersPage() {
                       {seller.verificationDocuments?.length ? (
                         <ul className="mt-2 space-y-2">
                           {seller.verificationDocuments.map((doc) => (
-                            <li key={doc.documentId} className="flex flex-wrap items-center gap-3 text-sm">
-                              <span className="font-medium text-bone">{doc.originalName}</span>
+                            <li
+                              key={doc.documentId}
+                              className="flex flex-wrap items-center gap-3 text-sm"
+                            >
+                              <span className="font-medium text-bone">
+                                {doc.originalName}
+                              </span>
                               <span className="text-xs text-ash">
-                                {doc.mimeType} · {Math.max(1, Math.round((doc.size || 0) / 1024))} KB
+                                {doc.mimeType} ·{" "}
+                                {Math.max(
+                                  1,
+                                  Math.round((doc.size || 0) / 1024),
+                                )}{" "}
+                                KB
                               </span>
                               <Button
                                 size="admin"
                                 variant="secondary"
                                 onClick={() =>
-                                  downloadSellerDocument(seller._id, doc.documentId, doc.originalName).catch((err) =>
+                                  downloadSellerDocument(
+                                    seller._id,
+                                    doc.documentId,
+                                    doc.originalName,
+                                  ).catch((err) =>
                                     toast.error(parseApiError(err).message),
                                   )
                                 }
@@ -268,7 +372,9 @@ export default function SellersPage() {
                           ))}
                         </ul>
                       ) : (
-                        <p className="mt-1 text-sm text-ash">{t("verification.noDocuments")}</p>
+                        <p className="mt-1 text-sm text-ash">
+                          {t("verification.noDocuments")}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -278,18 +384,27 @@ export default function SellersPage() {
           })}
         </div>
       ) : (
-        <EmptyState title={t("admin.emptyTitle")} description={t("admin.emptyDescription")} />
+        <EmptyState
+          title={t("admin.emptyTitle")}
+          description={t("admin.emptyDescription")}
+        />
       )}
 
       {decision && (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="w-full max-w-md rounded-premium-lg border border-card bg-card p-6 shadow-card">
             <h2 className="font-display text-xl font-semibold text-bone">
               {decision.type === "approve"
                 ? t("admin.approveTitle", { name: decision.seller.username })
                 : decision.type === "reject"
                   ? t("admin.rejectTitle", { name: decision.seller.username })
-                  : t("admin.requestInfoTitle", { name: decision.seller.username })}
+                  : t("admin.requestInfoTitle", {
+                      name: decision.seller.username,
+                    })}
             </h2>
             <p className="mt-2 text-sm text-ash">
               {decision.type === "approve"
@@ -308,7 +423,14 @@ export default function SellersPage() {
               </div>
             )}
             <div className="mt-6 flex gap-3">
-              <Button variant="secondary" className="flex-1" onClick={() => { setDecision(null); setReason(""); }}>
+              <Button
+                variant="secondary"
+                className="flex-1"
+                onClick={() => {
+                  setDecision(null);
+                  setReason("");
+                }}
+              >
                 {t("admin.cancel")}
               </Button>
               <Button
@@ -335,15 +457,20 @@ export default function SellersPage() {
           </h2>
           <ul className="space-y-2">
             {activity.slice(0, 50).map((entry) => (
-              <li key={entry._id} className="rounded-xl border border-card bg-card px-4 py-3 text-sm shadow-card">
+              <li
+                key={entry._id}
+                className="rounded-xl border border-card bg-card px-4 py-3 text-sm shadow-card"
+              >
                 <span className="font-semibold text-bone">{entry.action}</span>
                 <span className="text-ash">
                   {" · "}
-                  {entry.actor?.username || entry.actorRole || "—"}
+                  {entry.actor?.username || entry.actorRole || " "}
                   {" · "}
                   {stamp(entry.createdAt)}
                 </span>
-                {entry.details && <p className="mt-1 text-ash">{entry.details}</p>}
+                {entry.details && (
+                  <p className="mt-1 text-ash">{entry.details}</p>
+                )}
               </li>
             ))}
           </ul>

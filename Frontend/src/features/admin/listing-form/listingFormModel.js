@@ -1,7 +1,10 @@
 // Maps between a saved listing and the Create/Edit form's string-based state,
 // and builds the minimal PATCH payload (only what the admin actually changed).
 
-import { utcIsoToKabulWallTime, kabulWallTimeToUtcIso } from "../../../shared/utils/saleTime.js";
+import {
+  utcIsoToKabulWallTime,
+  kabulWallTimeToUtcIso,
+} from "../../../shared/utils/saleTime.js";
 import {
   EMPTY_EXPENSES,
   normalizeExpenses,
@@ -75,7 +78,8 @@ export const carToForm = (car) => {
 };
 
 const sameSet = (a, b) =>
-  a.length === b.length && [...a].sort().join("\u0000") === [...b].sort().join("\u0000");
+  a.length === b.length &&
+  [...a].sort().join("\u0000") === [...b].sort().join("\u0000");
 
 /**
  * Only fields whose value differs from the loaded listing are returned, so a
@@ -100,7 +104,7 @@ export const buildUpdatePayload = (form, original) => {
   }
 
   // Expenses are compared as normalized numbers, and sent as one whole
-  // object when anything changed — the backend recomputes the totals.
+  // object when anything changed   the backend recomputes the totals.
   // saleTime is compared as wall-time strings above, matching the form.
   const nextExpenses = normalizeExpenses(form.expenses ?? {});
   const prevExpenses = normalizeExpenses(original.expenses ?? {});

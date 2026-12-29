@@ -46,12 +46,12 @@ const errorHandler = (err, req, res, next) => {
     error = new ApiError(
       503,
       "We lost the connection to the database while saving your changes. " +
-        "Nothing was saved for this attempt — please check Manage Listings, " +
+        "Nothing was saved for this attempt   please check Manage Listings, " +
         "and try again if your listing isn't there.",
     );
   }
 
-const statusCode = error.statusCode || 500;
+  const statusCode = error.statusCode || 500;
   const message = error.message || "Internal Server Error";
   const errors = error.errors || [];
   // Stack traces only in local development. An HTTPS deployment
@@ -74,4 +74,3 @@ const statusCode = error.statusCode || 500;
 };
 
 export default errorHandler;
-

@@ -5,12 +5,12 @@ import { SunIcon, MoonIcon } from "./icons.jsx";
 import { getTheme, toggleTheme, THEME_EVENT, THEMES } from "../theme/theme.js";
 
 /**
- * ThemeToggle — light/dark mode switch. Rendered in the navbar (and the
+ * ThemeToggle   light/dark mode switch. Rendered in the navbar (and the
  * admin header). A single round icon button matching the navbar's other
  * icon buttons (search / favorites): it shows the moon in light mode
  * and the sun in dark mode, and tapping it switches. The choice
  * persists in localStorage and follows the OS preference until the
- * user picks explicitly. Only the presentation changed — the
+ * user picks explicitly. Only the presentation changed   the
  * theme-switching behaviour (toggleTheme / THEME_EVENT) is exactly as
  * before.
  */
@@ -42,10 +42,7 @@ export const ThemeToggle = ({ className = "" }) => {
         className,
       )}
     >
-      <Icon
-        className="h-5 w-5 lg:h-[18px] lg:w-[18px]"
-        aria-hidden="true"
-      />
+      <Icon className="h-5 w-5 lg:h-[18px] lg:w-[18px]" aria-hidden="true" />
     </button>
   );
 };

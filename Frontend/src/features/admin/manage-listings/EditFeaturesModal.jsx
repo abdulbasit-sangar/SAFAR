@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal } from "../../../shared/components/Modal.jsx";
@@ -7,7 +6,7 @@ import { Button } from "../../../shared/components/Button.jsx";
 import { useCarOptions } from "../../../shared/hooks/useCarOptions.js";
 
 // The page keeps this modal mounted with car={null} while closed, and useState
-// only reads its initial value once — so state must live in an inner form that
+// only reads its initial value once   so state must live in an inner form that
 // is mounted per car. Otherwise a listing opens with no features checked (or
 // with the previously edited car's), and saving would overwrite its features.
 export const EditFeaturesModal = (props) => {

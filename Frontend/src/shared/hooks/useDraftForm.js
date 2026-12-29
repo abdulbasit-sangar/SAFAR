@@ -27,7 +27,7 @@ const readDraft = (key, initial) => {
  * Drafts are namespaced per user (`userKey`), so a manager and a
  * superadmin on the same device never see each other's drafts.
  * File objects (e.g. selected images) are NOT JSON-serializable and are
- * therefore never persisted — only plain field values survive.
+ * therefore never persisted   only plain field values survive.
  *
  * Returns [form, setForm, clearDraft]. Call clearDraft() after a
  * successful submit (and on explicit cancel) so a stale draft doesn't
@@ -61,7 +61,7 @@ export function useDraftForm(initial, userKey) {
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(form));
       } catch {
-        // Storage full or unavailable — the form still works in memory.
+        // Storage full or unavailable   the form still works in memory.
       }
     }, 250);
     return () => clearTimeout(id);

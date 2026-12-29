@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { parseApiError } from "../../services/api/client.js";
 
 /**
- * useInfiniteCars — continuous, append-only loading of a paginated listing.
+ * useInfiniteCars   continuous, append-only loading of a paginated listing.
  *
  * `fetchPage(page)` must resolve `{ cars, pagination: { hasNextPage, totalCars } }`
  * (the existing /api/cars/filter and /api/cars/search contract). Pagination is
@@ -18,7 +18,7 @@ import { parseApiError } from "../../services/api/client.js";
  * observed with a generous rootMargin so the next batch starts before the
  * user reaches the bottom. The observer is re-created after each batch, so a
  * sentinel that is still on screen (short batch / tall screen) keeps loading
- * until the screen is filled or results run out — always one request at a time.
+ * until the screen is filled or results run out   always one request at a time.
  */
 
 const EMPTY = { cars: [], nextPage: 1, hasMore: true, totalCars: 0 };

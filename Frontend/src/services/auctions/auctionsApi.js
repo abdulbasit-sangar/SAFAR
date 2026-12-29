@@ -4,13 +4,13 @@ import { cached, cacheKey, invalidateCache } from "../api/cache.js";
 
 // USA Auction Cars API. Public list/detail are cached like the car
 // catalog (30s); admin calls are never cached. The guest request POST
-// goes through a plain axios instance with NO auth/CSRF — the backend
+// goes through a plain axios instance with NO auth/CSRF   the backend
 // exempts POST /api/auctions/:id/requests from CSRF exactly like
 // anonymous favorites (see csrf.middleware.js and client.js), so the
 // session client's CSRF handshake must not run for it.
 const guestClient = axios.create({ baseURL: BASE_URL, timeout: 15000 });
 
-// GET /api/auctions — public, published vehicles only
+// GET /api/auctions   public, published vehicles only
 export const fetchAuctionVehicles = async (params = {}) => {
   return cached(cacheKey("auctions", params), async () => {
     const { data } = await apiClient.get("/auctions", { params });
@@ -18,15 +18,17 @@ export const fetchAuctionVehicles = async (params = {}) => {
   });
 };
 
-// GET /api/auctions/:slugOrId — public detail + latest sent/approved estimate
+// GET /api/auctions/:slugOrId   public detail + latest sent/approved estimate
 export const fetchAuctionVehicle = async (slugOrId) => {
   return cached(cacheKey("auction", { id: slugOrId }), async () => {
-    const { data } = await apiClient.get(`/auctions/${encodeURIComponent(slugOrId)}`);
+    const { data } = await apiClient.get(
+      `/auctions/${encodeURIComponent(slugOrId)}`,
+    );
     return data.data; // { vehicle, estimate }
   });
 };
 
-// POST /api/auctions/:id/requests — guest, no account. Idempotency-Key
+// POST /api/auctions/:id/requests   guest, no account. Idempotency-Key
 // makes a retried submit return the existing request instead of a duplicate.
 export const submitAuctionRequest = async (id, payload, idempotencyKey) => {
   const { data } = await guestClient.post(`/auctions/${id}/requests`, payload, {
@@ -98,10 +100,14 @@ export const deleteAuctionVehicle = async (id) => {
 export const addAuctionImages = async (id, imageFiles = []) => {
   const formData = new FormData();
   imageFiles.forEach((file) => formData.append("images", file));
-  const { data } = await apiClient.patch(`/auctions/admin/${id}/images`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-    timeout: UPLOAD_TIMEOUT_MS,
-  });
+  const { data } = await apiClient.patch(
+    `/auctions/admin/${id}/images`,
+    formData,
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: UPLOAD_TIMEOUT_MS,
+    },
+  );
   invalidateCache();
   return data.data.vehicle;
 };
@@ -109,10 +115,14 @@ export const addAuctionImages = async (id, imageFiles = []) => {
 export const replaceAuctionImages = async (id, imageFiles = []) => {
   const formData = new FormData();
   imageFiles.forEach((file) => formData.append("images", file));
-  const { data } = await apiClient.put(`/auctions/admin/${id}/images`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-    timeout: UPLOAD_TIMEOUT_MS,
-  });
+  const { data } = await apiClient.put(
+    `/auctions/admin/${id}/images`,
+    formData,
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: UPLOAD_TIMEOUT_MS,
+    },
+  );
   invalidateCache();
   return data.data.vehicle;
 };
@@ -126,7 +136,10 @@ export const removeAuctionImage = async (id, publicId) => {
 };
 
 export const reorderAuctionImages = async (id, order) => {
-  const { data } = await apiClient.patch(`/auctions/admin/${id}/images/reorder`, { order });
+  const { data } = await apiClient.patch(
+    `/auctions/admin/${id}/images/reorder`,
+    { order },
+  );
   invalidateCache();
   return data.data.vehicle;
 };
@@ -142,59 +155,88 @@ export const fetchAdminAuctionRequest = async (id) => {
 };
 
 export const updateAuctionRequestStatus = async (id, status, note) => {
-  const { data } = await apiClient.patch(`/auctions/admin/requests/${id}/status`, {
-    status,
-    ...(note ? { note } : {}),
-  });
+  const { data } = await apiClient.patch(
+    `/auctions/admin/requests/${id}/status`,
+    {
+      status,
+      ...(note ? { note } : {}),
+    },
+  );
   return data.data.request;
 };
 
 export const createQuotation = async (requestId, payload) => {
-  const { data } = await apiClient.post(`/auctions/admin/requests/${requestId}/quotations`, payload);
+  const { data } = await apiClient.post(
+    `/auctions/admin/requests/${requestId}/quotations`,
+    payload,
+  );
   return data.data.quotation;
 };
 
 export const fetchQuotations = async (requestId) => {
-  const { data } = await apiClient.get(`/auctions/admin/requests/${requestId}/quotations`);
+  const { data } = await apiClient.get(
+    `/auctions/admin/requests/${requestId}/quotations`,
+  );
   return data.data.quotations;
 };
 
 export const sendQuotation = async (id) => {
-  const { data } = await apiClient.patch(`/auctions/admin/quotations/${id}/send`);
+  const { data } = await apiClient.patch(
+    `/auctions/admin/quotations/${id}/send`,
+  );
   return data.data.quotation;
 };
 
 export const approveQuotation = async (id, byCustomerName) => {
-  const { data } = await apiClient.patch(`/auctions/admin/quotations/${id}/approve`, { byCustomerName });
+  const { data } = await apiClient.patch(
+    `/auctions/admin/quotations/${id}/approve`,
+    { byCustomerName },
+  );
   return data.data.quotation;
 };
 
 export const rejectQuotation = async (id, byCustomerName) => {
-  const { data } = await apiClient.patch(`/auctions/admin/quotations/${id}/reject`, { byCustomerName });
+  const { data } = await apiClient.patch(
+    `/auctions/admin/quotations/${id}/reject`,
+    { byCustomerName },
+  );
   return data.data.quotation;
 };
 
 export const createBidRecord = async (requestId, payload) => {
-  const { data } = await apiClient.post(`/auctions/admin/requests/${requestId}/bids`, payload);
+  const { data } = await apiClient.post(
+    `/auctions/admin/requests/${requestId}/bids`,
+    payload,
+  );
   return data.data.bid;
 };
 
 export const fetchBids = async (requestId) => {
-  const { data } = await apiClient.get(`/auctions/admin/requests/${requestId}/bids`);
+  const { data } = await apiClient.get(
+    `/auctions/admin/requests/${requestId}/bids`,
+  );
   return data.data.bids;
 };
 
 export const createShipment = async (requestId, payload) => {
-  const { data } = await apiClient.post(`/auctions/admin/requests/${requestId}/shipments`, payload);
+  const { data } = await apiClient.post(
+    `/auctions/admin/requests/${requestId}/shipments`,
+    payload,
+  );
   return data.data.shipment;
 };
 
 export const updateShipment = async (id, payload) => {
-  const { data } = await apiClient.patch(`/auctions/admin/shipments/${id}`, payload);
+  const { data } = await apiClient.patch(
+    `/auctions/admin/shipments/${id}`,
+    payload,
+  );
   return data.data.shipment;
 };
 
 export const fetchShipmentByRequest = async (requestId) => {
-  const { data } = await apiClient.get(`/auctions/admin/requests/${requestId}/shipments`);
+  const { data } = await apiClient.get(
+    `/auctions/admin/requests/${requestId}/shipments`,
+  );
   return data.data.shipment;
 };

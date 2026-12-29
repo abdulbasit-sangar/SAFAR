@@ -10,7 +10,7 @@ import {
 // WhatsApp number: the same official number already used in Footer.jsx.
 // Prices: $50 for 1 month and $90 for 2 months are the prices the owner
 // gave, with unlimited car listings. `was` is the regular price shown
-// struck through — $80 a month, so $160 for two months. If `was` changes,
+// struck through   $80 a month, so $160 for two months. If `was` changes,
 // change the "save" line for that plan in home.json to match.
 const MEMBERSHIP_WHATSAPP_NUMBER = "93770957493";
 
@@ -22,8 +22,8 @@ const PLANS = [
 const BENEFIT_KEYS = ["b1", "b2", "b3", "b4"];
 
 // Theme-adaptive band artwork: the gradient is built from the site's own
-// CSS variables, so it flips with the theme toggle — a clear pale-blue wash
-// in light mode, fairly dark deep blue in dark mode — with no JavaScript
+// CSS variables, so it flips with the theme toggle   a clear pale-blue wash
+// in light mode, fairly dark deep blue in dark mode   with no JavaScript
 // theme listener. The gradient mirrors in RTL, like the slider. The only
 // decoration on the band is the small halftone dots below.
 const BAND = (isRtl) =>

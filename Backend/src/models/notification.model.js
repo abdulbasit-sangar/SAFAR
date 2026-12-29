@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 // In-app notifications (seller verification + listing review decisions,
 // admin alerts for new submissions). One collection, recipient = Admin doc
-// (superadmin or seller — sellers live in the Admin collection).
+// (superadmin or seller   sellers live in the Admin collection).
 const notificationSchema = new mongoose.Schema(
   {
     recipient: {

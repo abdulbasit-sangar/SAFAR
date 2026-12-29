@@ -54,7 +54,9 @@ export default function LoginPage({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const dashboard = dashboardPath || (expectedRole === "seller" ? "/seller/dashboard" : "/admin/dashboard");
+  const dashboard =
+    dashboardPath ||
+    (expectedRole === "seller" ? "/seller/dashboard" : "/admin/dashboard");
   const isSeller = expectedRole === "seller";
   const googleError =
     initialError || new URLSearchParams(location.search).get("error");
@@ -86,13 +88,22 @@ export default function LoginPage({
       // Never trust a stored `from` path from the other area: a seller
       // who was bounced from /admin/... must not land back in /admin.
       const fromPath = location.state?.from?.pathname;
-      const fromArea = fromPath?.startsWith("/seller/") ? "seller" : fromPath?.startsWith("/admin/") ? "superadmin" : null;
-      const redirectTo = fromArea === expectedRole ? fromPath : (me?.role === "seller" ? "/seller/dashboard" : "/admin/dashboard");
+      const fromArea = fromPath?.startsWith("/seller/")
+        ? "seller"
+        : fromPath?.startsWith("/admin/")
+          ? "superadmin"
+          : null;
+      const redirectTo =
+        fromArea === expectedRole
+          ? fromPath
+          : me?.role === "seller"
+            ? "/seller/dashboard"
+            : "/admin/dashboard";
       if (onSuccess) onSuccess();
       else navigate(redirectTo || dashboard, { replace: true });
     } catch (err) {
       // Correct password but email code still owed: backend sent a
-      // fresh code — go straight to code entry, then the dashboard.
+      // fresh code   go straight to code entry, then the dashboard.
       if (isSeller && getAuthErrorCode(err) === "EMAIL_NOT_VERIFIED") {
         setCodeStep({ email: form.email.trim().toLowerCase() });
         toast.success(tSeller("auth.emailCode.sentToast"));
@@ -131,63 +142,84 @@ export default function LoginPage({
           />
         ) : (
           <>
-        <div className="space-y-4">
-          {isSeller && <GoogleButton />}
-          {isSeller && googleError && (
-            <AuthFormError
-              messages={[
-                googleError === "google_admin_email"
-                  ? tSeller("auth.googleAdminEmail")
-                  : googleError === "google_not_configured"
-                    ? tSeller("auth.googleNotConfigured")
-                    : tSeller("auth.googleFailed"),
-              ]}
-            />
-          )}
-        </div>
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
-          <AuthFormError messages={formError} />
+            <div className="space-y-4">
+              {isSeller && <GoogleButton />}
+              {isSeller && googleError && (
+                <AuthFormError
+                  messages={[
+                    googleError === "google_admin_email"
+                      ? tSeller("auth.googleAdminEmail")
+                      : googleError === "google_not_configured"
+                        ? tSeller("auth.googleNotConfigured")
+                        : tSeller("auth.googleFailed"),
+                  ]}
+                />
+              )}
+            </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
+              <AuthFormError messages={formError} />
 
-          <Input
-            label={t("common.email")}
-            type="email"
-            autoComplete="email"
-            required
-            value={form.email}
-            onChange={updateField("email")}
-            error={fieldErrors.email}
-          />
-          <div className="relative">
-            <Input
-              label={t("common.password")}
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              required
-              value={form.password}
-              onChange={updateField("password")}
-              error={fieldErrors.password}
-              className="pe-12"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute end-3.5 top-[22px] h-11 flex items-center justify-center text-ash hover:text-bone transition-colors focus:outline-none"
-              aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
-            >
-              {showPassword ? <EyeOffIcon className="h-[18px] w-[18px]" /> : <EyeIcon className="h-[18px] w-[18px]" />}
-            </button>
-          </div>
+              <Input
+                label={t("common.email")}
+                type="email"
+                autoComplete="email"
+                required
+                value={form.email}
+                onChange={updateField("email")}
+                error={fieldErrors.email}
+              />
+              <div className="relative">
+                <Input
+                  label={t("common.password")}
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={form.password}
+                  onChange={updateField("password")}
+                  error={fieldErrors.password}
+                  className="pe-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute end-3.5 top-[22px] h-11 flex items-center justify-center text-ash hover:text-bone transition-colors focus:outline-none"
+                  aria-label={
+                    showPassword
+                      ? t("common.hidePassword")
+                      : t("common.showPassword")
+                  }
+                >
+                  {showPassword ? (
+                    <EyeOffIcon className="h-[18px] w-[18px]" />
+                  ) : (
+                    <EyeIcon className="h-[18px] w-[18px]" />
+                  )}
+                </button>
+              </div>
 
-          <div className="flex justify-end">
-            <Link to={isSeller ? "/seller/forgot-password" : "/admin/forgot-password"} onClick={onClose} className="text-xs text-brass-dark hover:underline">
-              {t("login.forgot")}
-            </Link>
-          </div>
+              <div className="flex justify-end">
+                <Link
+                  to={
+                    isSeller
+                      ? "/seller/forgot-password"
+                      : "/admin/forgot-password"
+                  }
+                  onClick={onClose}
+                  className="text-xs text-brass-dark hover:underline"
+                >
+                  {t("login.forgot")}
+                </Link>
+              </div>
 
-          <Button type="submit" variant="primary" className="w-full" loading={submitting}>
-            {t("common.signIn")}
-          </Button>
-        </form>
+              <Button
+                type="submit"
+                variant="primary"
+                className="w-full"
+                loading={submitting}
+              >
+                {t("common.signIn")}
+              </Button>
+            </form>
           </>
         )}
       </AuthCardPanel>
@@ -206,7 +238,10 @@ export default function LoginPage({
       ) : (
         <AuthFootnote>
           {t("login.firstTime")}{" "}
-          <Link to="/admin/register" className="text-brass-dark font-medium hover:underline">
+          <Link
+            to="/admin/register"
+            className="text-brass-dark font-medium hover:underline"
+          >
             {t("login.registerInitial")}
           </Link>
         </AuthFootnote>

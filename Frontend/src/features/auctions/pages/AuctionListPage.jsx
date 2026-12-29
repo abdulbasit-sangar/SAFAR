@@ -11,13 +11,22 @@ import { ErrorState } from "../../../shared/components/ErrorState.jsx";
 import { CarCardSkeleton } from "../../../shared/components/Skeleton.jsx";
 import { Pagination } from "../../../shared/components/Pagination.jsx";
 
-// Public list — classic page pagination (not infinite scroll): the
+// Public list   classic page pagination (not infinite scroll): the
 // auction API returns { vehicles, pagination } and the shared Pagination
 // component consumes it directly. Filters live in the URL query string
 // so a filtered view is shareable and survives a reload.
 const FILTER_KEYS = [
-  "make", "model", "yearFrom", "yearTo", "state", "titleType",
-  "minPrice", "maxPrice", "auctionStatus", "runAndDrive", "sort",
+  "make",
+  "model",
+  "yearFrom",
+  "yearTo",
+  "state",
+  "titleType",
+  "minPrice",
+  "maxPrice",
+  "auctionStatus",
+  "runAndDrive",
+  "sort",
 ];
 
 const readFilters = (params) => {
@@ -38,8 +47,10 @@ export const AuctionListPage = () => {
   const fetcher = useCallback(
     async ({ signal }) => {
       const params = { ...filters, page, limit: 12 };
-      if (params.minPrice) params.minBidCents = Math.round(Number(params.minPrice) * 100);
-      if (params.maxPrice) params.maxBidCents = Math.round(Number(params.maxPrice) * 100);
+      if (params.minPrice)
+        params.minBidCents = Math.round(Number(params.minPrice) * 100);
+      if (params.maxPrice)
+        params.maxBidCents = Math.round(Number(params.maxPrice) * 100);
       delete params.minPrice;
       delete params.maxPrice;
       return fetchAuctionVehicles(params, signal);
@@ -47,12 +58,19 @@ export const AuctionListPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [searchParams.toString()],
   );
-  const { data, error, loading, refetch } = useAsyncData(fetcher, [searchParams.toString()]);
+  const { data, error, loading, refetch } = useAsyncData(fetcher, [
+    searchParams.toString(),
+  ]);
 
   const setFilters = (next) => {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(next)) {
-      if (value !== undefined && value !== null && value !== "" && !(key === "sort" && value === "upcoming")) {
+      if (
+        value !== undefined &&
+        value !== null &&
+        value !== "" &&
+        !(key === "sort" && value === "upcoming")
+      ) {
         params.set(key, value);
       }
     }
@@ -73,17 +91,28 @@ export const AuctionListPage = () => {
   return (
     <main className="container-listing mx-auto px-4 py-6 sm:py-8">
       <header className="mb-6">
-        <h1 className="font-display text-2xl font-bold text-bone sm:text-3xl">{t("list.title")}</h1>
-        <p className="mt-2 max-w-3xl text-sm text-ash sm:text-base">{t("subtitle")}</p>
+        <h1 className="font-display text-2xl font-bold text-bone sm:text-3xl">
+          {t("list.title")}
+        </h1>
+        <p className="mt-2 max-w-3xl text-sm text-ash sm:text-base">
+          {t("subtitle")}
+        </p>
         <p className="mt-2 max-w-3xl text-xs text-ash">{t("disclaimer")}</p>
       </header>
 
-      <AuctionFilters filters={filters} onChange={setFilters} onClear={clearFilters} />
+      <AuctionFilters
+        filters={filters}
+        onChange={setFilters}
+        onClear={clearFilters}
+      />
 
       {error ? (
         <ErrorState onRetry={refetch} />
       ) : loading && !data ? (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+        <div
+          className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          aria-busy="true"
+        >
           {Array.from({ length: 6 }).map((_, i) => (
             <CarCardSkeleton key={i} />
           ))}
@@ -99,14 +128,18 @@ export const AuctionListPage = () => {
       ) : (
         <>
           <p className="mt-6 text-sm text-ash" role="status">
-            {t("list.results", { count: pagination?.totalVehicles ?? vehicles.length })}
+            {t("list.results", {
+              count: pagination?.totalVehicles ?? vehicles.length,
+            })}
           </p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {vehicles.map((vehicle) => (
               <AuctionVehicleCard key={vehicle._id} vehicle={vehicle} />
             ))}
           </div>
-          {pagination && <Pagination pagination={pagination} onPageChange={onPageChange} />}
+          {pagination && (
+            <Pagination pagination={pagination} onPageChange={onPageChange} />
+          )}
         </>
       )}
 

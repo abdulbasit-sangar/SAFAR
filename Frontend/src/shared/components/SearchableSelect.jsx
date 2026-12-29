@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
@@ -26,20 +25,20 @@ export const SearchableSelect = ({
   // rounded-md, h-11 trigger instead of rounded-xl h-12; `showClearButton`
   // renders a
   // small × inside the field when a value is selected, calling `onClear`
-  // when given (otherwise it clears via onChange("")). Both are opt-in —
+  // when given (otherwise it clears via onChange("")). Both are opt-in
   // every existing use renders exactly as before.
   compact = false,
   showClearButton = false,
   onClear,
   // Filter accordion rows: `autoOpen` opens the dropdown as soon as the
   // field appears, so one click on the row header expands the row AND
-  // opens the dropdown — no second click on the field itself. These
+  // opens the dropdown   no second click on the field itself. These
   // dropdowns also always open below the row, never above it (see
   // updatePosition). Opt-in; every other use opens on trigger click
   // and may flip above exactly as before.
   autoOpen = false,
   // Filter accordion rows: `hideTrigger` removes the placeholder field
-  // entirely — clicking the row shows the dropdown list directly.
+  // entirely   clicking the row shows the dropdown list directly.
   // `onClose` fires whenever the dropdown
   // closes ("select" after picking a value, "dismiss" otherwise) so
   // the row can collapse instead of leaving an empty gap. Both opt-in;
@@ -67,20 +66,16 @@ export const SearchableSelect = ({
     const spaceBelow = window.innerHeight - rect.bottom - 12;
     const spaceAbove = rect.top - 12;
     // Filter accordion rows (`autoOpen`) always display the dropdown
-    // below the row — never flip above it. If space below is short,
+    // below the row   never flip above it. If space below is short,
     // the panel height is capped to that space (no 120px floor) and
     // the option list scrolls inside the panel instead.
     const openBelow =
-      autoOpen ||
-      spaceBelow >= desiredHeight ||
-      spaceBelow >= spaceAbove;
+      autoOpen || spaceBelow >= desiredHeight || spaceBelow >= spaceAbove;
 
     const availableSpace = openBelow ? spaceBelow : spaceAbove;
     const maxHeight = Math.min(
       desiredHeight,
-      autoOpen
-        ? Math.max(0, availableSpace)
-        : Math.max(120, availableSpace),
+      autoOpen ? Math.max(0, availableSpace) : Math.max(120, availableSpace),
     );
 
     const width = Math.min(rect.width, window.innerWidth - 24);
@@ -90,9 +85,7 @@ export const SearchableSelect = ({
     );
 
     setPosition({
-      top: openBelow
-        ? rect.bottom + 6
-        : rect.top - maxHeight - 6,
+      top: openBelow ? rect.bottom + 6 : rect.top - maxHeight - 6,
       left,
       width,
       maxHeight,
@@ -184,25 +177,18 @@ export const SearchableSelect = ({
           {label && (
             <label htmlFor={id} className={labelClassName}>
               {label}
-              {required && (
-                <span className="text-danger ms-1">*</span>
-              )}
+              {required && <span className="text-danger ms-1">*</span>}
             </label>
           )}
 
           {hideTrigger && !disabled ? (
-            // Accordion rows: no placeholder field at all — this
+            // Accordion rows: no placeholder field at all   this
             // zero-height anchor only positions the dropdown panel
             // directly under the row header. The panel itself is the
             // whole UI. A disabled field
             // (options loading, Model before Brand) still renders
             // below so the user sees why nothing opened.
-            <div
-              ref={triggerRef}
-              id={id}
-              aria-hidden="true"
-              className="h-0"
-            />
+            <div ref={triggerRef} id={id} aria-hidden="true" className="h-0" />
           ) : (
             <div className="relative">
               <button
@@ -224,10 +210,7 @@ export const SearchableSelect = ({
                   className={clsx(
                     "truncate text-start",
                     selectedOption ? "text-bone" : "text-ash",
-                    showClearButton &&
-                      selectedOption &&
-                      !disabled &&
-                      "pe-9",
+                    showClearButton && selectedOption && !disabled && "pe-9",
                   )}
                 >
                   {disabled
@@ -248,9 +231,7 @@ export const SearchableSelect = ({
               {showClearButton && selectedOption && !disabled && (
                 <button
                   type="button"
-                  onClick={() =>
-                    onClear ? onClear() : onChange("")
-                  }
+                  onClick={() => (onClear ? onClear() : onChange(""))}
                   aria-label={t("select.clear")}
                   className="absolute end-9 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ash transition-colors hover:bg-graphite-950/5 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40"
                 >
@@ -355,13 +336,9 @@ export const SearchableSelect = ({
                         : "text-bone hover:bg-brass/8",
                     )}
                   >
-                    <span className="truncate">
-                      {shownPlaceholder}
-                    </span>
+                    <span className="truncate">{shownPlaceholder}</span>
 
-                    {!value && (
-                      <CheckIcon className="h-4 w-4 shrink-0" />
-                    )}
+                    {!value && <CheckIcon className="h-4 w-4 shrink-0" />}
                   </button>
                 </li>
               )}

@@ -5,15 +5,21 @@
 // only a fallback for before that response arrives (or if it fails), so the
 // UI never has to guess differently from the server once it has loaded.
 //
-// Pure functions, no React — covered by imageRules.test.js.
+// Pure functions, no React   covered by imageRules.test.js.
 
 export const IMAGE_LIMITS = Object.freeze({ min: 5, max: 20 });
 
 // Accepts the `imageLimits` object from /cars/options (or nothing) and always
 // returns a sane { min, max }.
 export const resolveImageLimits = (fromServer) => {
-  const min = Number.isInteger(fromServer?.min) && fromServer.min > 0 ? fromServer.min : IMAGE_LIMITS.min;
-  const max = Number.isInteger(fromServer?.max) && fromServer.max >= min ? fromServer.max : IMAGE_LIMITS.max;
+  const min =
+    Number.isInteger(fromServer?.min) && fromServer.min > 0
+      ? fromServer.min
+      : IMAGE_LIMITS.min;
+  const max =
+    Number.isInteger(fromServer?.max) && fromServer.max >= min
+      ? fromServer.max
+      : IMAGE_LIMITS.max;
   return { min, max };
 };
 
@@ -71,4 +77,6 @@ export const remainingSlots = (attachedCount, limits = IMAGE_LIMITS) =>
 
 // Local files that may be selected for upload: real, non-empty File-likes.
 export const countSelectableFiles = (files) =>
-  Array.isArray(files) ? files.filter((f) => f && Number(f.size) > 0).length : 0;
+  Array.isArray(files)
+    ? files.filter((f) => f && Number(f.size) > 0).length
+    : 0;

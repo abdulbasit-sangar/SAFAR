@@ -2,7 +2,7 @@ import { useAsyncData } from "./useAsyncData.js";
 import { fetchCarOptions } from "../../services/cars/carsApi.js";
 
 /**
- * useCarOptions — fetches the centralized car dropdown options
+ * useCarOptions   fetches the centralized car dropdown options
  * (brands, provinces, years, engineCC, fuelTypes, bodyTypes, transmissions,
  * conditions) from GET /api/cars/options.
  *
@@ -13,7 +13,7 @@ import { fetchCarOptions } from "../../services/cars/carsApi.js";
  * mounting this hook in multiple components at once does not cause
  * multiple network calls.
  *
- * `options` is null until the fetch resolves — callers should fall back to
+ * `options` is null until the fetch resolves   callers should fall back to
  * an empty array for any list they read off it while loading.
  */
 export const useCarOptions = () => {

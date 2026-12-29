@@ -30,7 +30,7 @@ const getCompletedCar = async (record) => {
 // (reached only when the admin resubmits with the same Idempotency-Key), so
 // passive status polling (getListingCreationStatus, used by the frontend's
 // waitForCreationStatus loop) could never observe it and would poll
-// "processing" forever until it gave up — the exact reported bug.
+// "processing" forever until it gave up   the exact reported bug.
 const reconcileProcessingRecord = async (record) => {
   if (record.status !== "processing") return record;
 
@@ -193,7 +193,7 @@ export const getListingCreationStatus = async (adminId, key) => {
     idempotencyKey: key,
   });
   if (!record) throw new ApiError(404, "Listing creation was not found");
-  // Reconcile on every poll, not just on a fresh submit — this is the fix
+  // Reconcile on every poll, not just on a fresh submit   this is the fix
   // that lets a client waiting on waitForCreationStatus() actually observe
   // a Car that was persisted but never got its completion write recorded.
   record = await reconcileProcessingRecord(record);

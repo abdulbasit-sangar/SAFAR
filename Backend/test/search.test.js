@@ -57,7 +57,7 @@ const docs = [
     bodyType: "Sedan",
     vin: "JTDBR32E642019876",
     isHidden: false,
-    featured: true, // sponsored — must still be findable by search
+    featured: true, // sponsored   must still be findable by search
     createdAt: new Date("2026-01-04T00:00:00Z"),
   },
   {
@@ -120,10 +120,21 @@ const installMocks = () => {
       _sort: null,
       _skip: 0,
       _limit: null,
-      select() { return q; },
-      sort(s) { q._sort = s; return q; },
-      skip(n) { q._skip = n; return q; },
-      limit(n) { q._limit = n; return q; },
+      select() {
+        return q;
+      },
+      sort(s) {
+        q._sort = s;
+        return q;
+      },
+      skip(n) {
+        q._skip = n;
+        return q;
+      },
+      limit(n) {
+        q._limit = n;
+        return q;
+      },
       async lean() {
         let out = docs.filter((d) => matchesFilter(d, q._filter));
         out = [...out].sort((a, b) => b.createdAt - a.createdAt);
@@ -133,8 +144,10 @@ const installMocks = () => {
     };
     return q;
   });
-  mock.method(Car, "countDocuments", async (filter) =>
-    docs.filter((d) => matchesFilter(d, filter)).length,
+  mock.method(
+    Car,
+    "countDocuments",
+    async (filter) => docs.filter((d) => matchesFilter(d, filter)).length,
   );
 };
 

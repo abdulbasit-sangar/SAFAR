@@ -6,7 +6,7 @@ import { useEscapeKey } from "../hooks/useEscapeKey.js";
 import { ChevronDownIcon, CheckIcon, GlobeIcon } from "./icons.jsx";
 
 /**
- * LanguageSwitcher — English / پښتو / دری.
+ * LanguageSwitcher   English / پښتو / دری.
  *
  *  variant="menu"  compact dropdown for the navbar (listbox pattern).
  *  variant="list"  always-visible radio-style list for the mobile drawer.
@@ -25,9 +25,9 @@ export const LanguageSwitcher = ({
   onChanged,
   className,
   // menuAlign="end" (default): the dropdown's inline-end edge lines up
-  // with the button — right for a button at the inline-end edge of the
+  // with the button   right for a button at the inline-end edge of the
   // screen (navbar, admin header). menuAlign="start": the dropdown opens
-  // toward the page interior — right for a button at the inline-start
+  // toward the page interior   right for a button at the inline-start
   // edge, e.g. the footer selector, whose "end" dropdown used to run
   // off the screen edge on mobile and get cropped.
   // showLabelOnMobile: keep the language name + chevron on phones too,
@@ -36,7 +36,7 @@ export const LanguageSwitcher = ({
   // button on mobile (default false).
   menuAlign = "end",
   showLabelOnMobile = false,
-  // menuPlacement="up": the dropdown opens above the button — for the
+  // menuPlacement="up": the dropdown opens above the button   for the
   // footer selector, so the menu is never cut off at the bottom of
   // the page. Default "down" keeps navbar/admin behaviour unchanged.
   menuPlacement = "down",

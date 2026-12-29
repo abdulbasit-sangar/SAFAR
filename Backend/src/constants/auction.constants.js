@@ -1,8 +1,8 @@
-// USA Auction Cars — single source of truth for auction enums, status
+// USA Auction Cars   single source of truth for auction enums, status
 // transitions, sort options and the SAFAR service fee.
 //
 // DESIGN DECISIONS (owner's §18 questions were unanswered at build time;
-// these are safe defaults, not final policy — see the module docblock in
+// these are safe defaults, not final policy   see the module docblock in
 // auction.service.js for the full list):
 //  - Guests may submit requests without an account (no customer accounts
 //    exist; favorites are deviceId-based, same pattern).
@@ -28,11 +28,16 @@ export const AUCTION_STATUSES = [
   "unknown",
 ];
 
-export const PUBLICATION_STATUSES = ["draft", "published", "hidden", "archived"];
+export const PUBLICATION_STATUSES = [
+  "draft",
+  "published",
+  "hidden",
+  "archived",
+];
 
 // Publication transitions an admin may request. "draft" is only reached by
 // creating a vehicle; archive is terminal for the public listing (a vehicle
-// can be re-published from "hidden", not from "archived" — archived means
+// can be re-published from "hidden", not from "archived"   archived means
 // the record is kept for history only).
 export const PUBLICATION_TRANSITIONS = {
   draft: ["published", "hidden", "archived"],
@@ -125,7 +130,7 @@ export const MILEAGE_UNITS = ["km", "miles"];
 
 export const MAX_AUCTION_IMAGES = 20;
 
-// ─── SAFAR service fee (integer minor units — never floats) ────────────────
+// ─── SAFAR service fee (integer minor units   never floats) ────────────────
 // Read once at import from env so the value lives in exactly one place.
 // The fee is enforced in auction.service.js: any quotation line with
 // category "safar_service_fee" must equal this amount.
@@ -141,7 +146,7 @@ export const getSafarServiceFee = () => ({
     process.env.AUCTION_SERVICE_FEE_POLICY_VERSION || "2026-11-20-v1",
 });
 
-// Sort map — every sort ends with an _id tie-breaker (same rule as
+// Sort map   every sort ends with an _id tie-breaker (same rule as
 // car.service.js) so equal values keep a deterministic order.
 export const AUCTION_SORT_MAP = {
   upcoming: { auctionAt: 1, _id: 1 },
@@ -153,7 +158,12 @@ export const AUCTION_SORT_MAP = {
 
 export const AUCTION_SORT_KEYS = Object.keys(AUCTION_SORT_MAP);
 
-export const PUBLIC_AUCTION_SORT_KEYS = ["upcoming", "newest", "price_asc", "price_desc"];
+export const PUBLIC_AUCTION_SORT_KEYS = [
+  "upcoming",
+  "newest",
+  "price_asc",
+  "price_desc",
+];
 
 // A request from the same phone for the same vehicle inside this window is
 // treated as a duplicate and returns the existing request (200) instead of

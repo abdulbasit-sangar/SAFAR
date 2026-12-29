@@ -7,7 +7,7 @@ import LoginPage from "../login/LoginPage.jsx";
 import SellerSignUpForm from "../seller-register/SellerSignUpForm.jsx";
 import { safeSellerReturnPath } from "../../../shared/utils/authReturnPath.js";
 
-// Centered Sign In / Sign Up window over the current page — the only
+// Centered Sign In / Sign Up window over the current page   the only
 // seller auth UI (the duplicate full pages were removed; old
 // /seller/login and /seller/register URLs redirect home and open
 // this window). Validation, Google sign-in, and the email-code step

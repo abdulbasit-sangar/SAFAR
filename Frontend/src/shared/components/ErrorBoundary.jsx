@@ -13,7 +13,7 @@ export class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    // Kept minimal on purpose — no external error-reporting service is
+    // Kept minimal on purpose   no external error-reporting service is
     // configured in this project. Wire one up here if/when you add one.
     console.error("Unhandled UI error:", error, info);
   }
@@ -29,7 +29,9 @@ export class ErrorBoundary extends Component {
         <div className="min-h-screen flex items-center justify-center px-6 bg-graphite-950">
           <div className="text-center max-w-sm glass-panel-strong rounded-premium-lg px-8 py-10">
             <div className="w-14 h-14 rounded-full bg-danger/10 border border-danger/25 flex items-center justify-center mx-auto mb-6">
-              <span className="text-danger font-display text-xl font-semibold">!</span>
+              <span className="text-danger font-display text-xl font-semibold">
+                !
+              </span>
             </div>
             <h1 className="font-display text-3xl font-semibold text-bone mb-3">
               {i18n.t("errorBoundary.title", { ns: "common" })}

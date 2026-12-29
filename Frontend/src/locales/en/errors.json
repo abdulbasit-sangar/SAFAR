@@ -62,7 +62,7 @@
     "listingDeletePending": "The listing deletion is still pending. Please try again in a moment.",
     "reorderInvalid": "The image order is not valid. Please reload the page and try again.",
     "idempotencyKeyRequired": "Your request could not be verified. Please reload the page and try again.",
-    "dbConnection": "We lost the connection to the database while saving. Nothing was saved for this attempt — please check Manage Listings, and try again if your listing isn't there.",
+    "dbConnection": "We lost the connection to the database while saving. Nothing was saved for this attempt   please check Manage Listings, and try again if your listing isn't there.",
     "sellerNotFound": "Seller not found.",
     "sellerNotVerified": "Your account is not verified yet. Complete your seller profile to get verified and start publishing vehicles.",
     "googleFailed": "Google sign-in failed. Please try again.",

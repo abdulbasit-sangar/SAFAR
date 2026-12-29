@@ -100,7 +100,7 @@ const finishRelatedOperation = async (task, deletedPublicIds) => {
   }
   if (task.operation === "image_delete" && task.carId && task.imagePublicId) {
     // Only pull the reference when the file was actually deleted from
-    // ImageKit — never drop a reference to an image we retained.
+    // ImageKit   never drop a reference to an image we retained.
     if (deletedPublicIds.includes(task.imagePublicId)) {
       await Car.findByIdAndUpdate(task.carId, {
         $pull: { images: { public_id: task.imagePublicId } },
@@ -114,7 +114,7 @@ const finishRelatedOperation = async (task, deletedPublicIds) => {
 // - upload_rollback: the images must be referenced by nothing at all.
 // - image_delete / listing_delete: only the task's own listing may
 //   reference them (its reference is removed by finishRelatedOperation).
-// Anything else is retained — never deleted.
+// Anything else is retained   never deleted.
 const partitionDeletableImages = async (task) => {
   const images = task.images || [];
   if (!images.length) return { safe: [], unsafe: [] };
@@ -154,10 +154,14 @@ const partitionDeletableImages = async (task) => {
 
 const recordFailure = async (claimed, failures, workerId) => {
   const error = failures
-    .map((item) => `${item.public_id || "image"}: ${item.error || "unknown error"}`)
+    .map(
+      (item) =>
+        `${item.public_id || "image"}: ${item.error || "unknown error"}`,
+    )
     .join("; ")
     .slice(0, 2000);
-  const permanent = failures.length > 0 && failures.every((item) => item.permanent);
+  const permanent =
+    failures.length > 0 && failures.every((item) => item.permanent);
   const attempts = claimed.attempts || 0;
 
   if (permanent || attempts >= MAX_ATTEMPTS) {
@@ -181,7 +185,7 @@ const recordFailure = async (claimed, failures, workerId) => {
 export const processImageCleanupTask = async (task, workerId = WORKER_ID) => {
   const now = new Date();
   // ATOMIC CLAIM: exactly one worker wins. Matches pending/failed tasks
-  // plus processing tasks whose lease expired (or never had one —
+  // plus processing tasks whose lease expired (or never had one
   // pre-lease tasks are treated as expired so crashed workers' tasks
   // recover on the next run).
   const claimed = await ImageCleanupTask.findOneAndUpdate(
@@ -245,7 +249,7 @@ export const processImageCleanupTask = async (task, workerId = WORKER_ID) => {
 
 export const processPendingImageCleanup = async (workerId = WORKER_ID) => {
   // Connection-aware: don't hammer MongoDB with find/update calls while it's
-  // down — those calls previously threw straight into the interval's
+  // down   those calls previously threw straight into the interval's
   // catch(), producing "Image cleanup worker failed: ECONNRESET" /
   // "secureConnect timed out" on every 60s tick for as long as the outage
   // lasted. Skip the cycle instead; it resumes on its own once reconnected.
@@ -261,7 +265,7 @@ export const processPendingImageCleanup = async (workerId = WORKER_ID) => {
       nextAttemptAt: { $lte: now },
       $or: [
         { status: { $in: ["pending", "failed"] } },
-        // Crashed workers' tasks: lease expired (or never set) — reclaim.
+        // Crashed workers' tasks: lease expired (or never set)   reclaim.
         {
           status: "processing",
           $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }],
@@ -276,7 +280,7 @@ export const processPendingImageCleanup = async (workerId = WORKER_ID) => {
         await processImageCleanupTask(task, workerId);
       } catch (error) {
         // Last resort: only mark failed if this worker still owns the
-        // task — never clobber another worker's claim.
+        // task   never clobber another worker's claim.
         await ImageCleanupTask.findOneAndUpdate(
           { _id: task._id, claimedBy: workerId, status: "processing" },
           {
@@ -304,7 +308,7 @@ export const processPendingImageCleanup = async (workerId = WORKER_ID) => {
       // already succeeded (see listingCreation.service.js). Without this
       // check, once the lease expired this worker would treat that Car's
       // own images as an orphaned upload and queue them for deletion from
-      // ImageKit — corrupting a live listing. Reconcile first.
+      // ImageKit   corrupting a live listing. Reconcile first.
       const existingCar = await Car.findOne({
         creationOperationId: creation._id,
       });
@@ -340,7 +344,7 @@ export const processPendingImageCleanup = async (workerId = WORKER_ID) => {
 
 // Called on graceful shutdown: expire this worker's in-flight leases
 // immediately so the next boot reclaims them instead of waiting out the
-// lease. Safe if a task already finished — the filter only matches tasks
+// lease. Safe if a task already finished   the filter only matches tasks
 // this worker still owns in "processing".
 export const releaseWorkerLeases = async (workerId = WORKER_ID) => {
   if (!isDbConnected() || inFlight.size === 0) return 0;

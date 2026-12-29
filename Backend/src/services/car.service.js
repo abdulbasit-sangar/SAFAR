@@ -36,7 +36,11 @@ import {
 } from "../utils/registrationNumber.js";
 import { createImageCleanupTask } from "./imageCleanup.service.js";
 import Admin from "../models/admin.model.js";
-import { notifyUser, notifySuperadmins, logActivity } from "./notification.service.js";
+import {
+  notifyUser,
+  notifySuperadmins,
+  logActivity,
+} from "./notification.service.js";
 import { minImagesError, maxImagesError } from "../utils/imageRules.js";
 import {
   computeExpenseTotals,
@@ -73,9 +77,8 @@ export const assertSellerOwnsCar = async (admin, id) => {
   }
 };
 
-
 // The `province` filter only ever receives values from the controlled
-// location dropdowns (never free text — free-text search goes through the
+// location dropdowns (never free text   free-text search goes through the
 // keyword field), so every value is matched exactly and case-insensitively.
 // Exact matching prevents "Herat" from also returning "From America to
 // Herat" and "From Dubai to Herat".
@@ -84,13 +87,12 @@ const buildProvinceFilter = (province) => {
   return new RegExp(`^${escaped}$`, "i");
 };
 
-
 // USA Auction Cars listings (province === "USA Auction Cars") are a
 // location type inside this same model, but they must NOT appear in the
-// ordinary public surfaces (All Cars, search, featured, similar) — they
+// ordinary public surfaces (All Cars, search, featured, similar)   they
 // live only on the dedicated /usa-auction-cars page, reached through
 // filterCarsService with province=USA Auction Cars. The admin path
-// (includeHidden=true) intentionally does NOT apply this exclusion —
+// (includeHidden=true) intentionally does NOT apply this exclusion
 // admins/managers must see and manage every listing.
 const NOT_USA_AUCTION = { province: { $ne: LOCATION_USA_AUCTION } };
 
@@ -100,7 +102,7 @@ export const PUBLIC_REVIEW_FILTER = {
   reviewStatus: { $nin: ["pending", "rejected"] },
 };
 
-// Public card projections — the USA auction fields are included so the
+// Public card projections   the USA auction fields are included so the
 // USA page cards can show sale time / lot number / link without a second
 // fetch. The public detail endpoint (getCarByIdService) returns the full
 // document, so it needs no change.
@@ -158,7 +160,8 @@ const buildPagination = (page, limit, total, hasNextPage) => ({
   totalPages: total == null ? null : Math.ceil(total / limit),
   // When the exact total was skipped (public page 2+), hasNextPage comes
   // from the limit+1 fetch. Otherwise keep the original total-based logic.
-  hasNextPage: total == null ? Boolean(hasNextPage) : page < Math.ceil(total / limit),
+  hasNextPage:
+    total == null ? Boolean(hasNextPage) : page < Math.ceil(total / limit),
   hasPrevPage: page > 1,
 });
 
@@ -221,7 +224,7 @@ const runSaleTimePagedQuery = async (filter, skip, limit) => {
   ]);
   const hasNextPage = docs.length > limit;
   const page = hasNextPage ? docs.slice(0, limit) : docs;
-  // _saleSort is a sort helper only — strip it before returning.
+  // _saleSort is a sort helper only   strip it before returning.
   return {
     cars: page.map(({ _saleSort, ...car }) => car),
     hasNextPage,
@@ -242,7 +245,7 @@ const parsePagination = (query) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 11 — Create car (ImageKit version)
+// STEP 11   Create car (ImageKit version)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const createCarService = async (
@@ -303,13 +306,13 @@ export const createCarService = async (
     if (attached < MIN_IMAGES_TO_PUBLISH) throw minImagesError(attached);
 
     // createdBy always comes from the authenticated JWT user (req.admin._id)
-    // — it is never read from carData/client input. See car.controller.js.
+    //   it is never read from carData/client input. See car.controller.js.
     // Expense totals are ALWAYS recomputed server-side from the (normalized)
     // expenses and written after the carData spread, so a client-sent
     // expenseTotals object can never persist (see utils/expenseTotals.js
-    // for the totals rule — winning bid counted exactly once).
+    // for the totals rule   winning bid counted exactly once).
     // Registration Number is always generated here, server-side, from the
-    // atomic counter — a client-sent registrationNumber is discarded so
+    // atomic counter   a client-sent registrationNumber is discarded so
     // no admin/seller (or API caller) can pick, duplicate or reuse one.
     const {
       registrationNumber: _clientRegistrationNumber,
@@ -372,39 +375,48 @@ export const createCarService = async (
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 12 — Get all visible cars (paginated + sorted)
+// STEP 12   Get all visible cars (paginated + sorted)
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// SPONSORED VS COMMON LISTINGS — bug fix:
+// SPONSORED VS COMMON LISTINGS   bug fix:
 // Previously this had no `featured` filter at all, so a car marked
-// Sponsored/Featured showed up here (the general/common listing — powers
+// Sponsored/Featured showed up here (the general/common listing   powers
 // the homepage "recent" grid and, via getAdminCars, is also reused for the
 // admin listing) AND in the dedicated Sponsored section
 // (getFeaturedCarsService), duplicating it. The business rule is that a
 // vehicle belongs to exactly one category at a time: the public path now
 // explicitly excludes featured cars so they only ever appear via the
 // Sponsored endpoint. The ADMIN path (includeHidden=true) intentionally
-// does NOT exclude featured — admins/managers must see and manage every
+// does NOT exclude featured   admins/managers must see and manage every
 // listing regardless of category.
 // ─────────────────────────────────────────────────────────────────────────────
-// FUNCTION REPLACEMENT — Backend/src/services/car.service.js
+// FUNCTION REPLACEMENT   Backend/src/services/car.service.js
 // Replace ONLY the getAllCarsService function with this version.
 // Everything else in the file stays exactly as it is.
 // ─────────────────────────────────────────────────────────────────────────────
-export const getAllCarsService = async (query = {}, includeHidden = false, admin = null) => {
+export const getAllCarsService = async (
+  query = {},
+  includeHidden = false,
+  admin = null,
+) => {
   const { page, limit, skip } = parsePagination(query);
   const sortOption = resolveSortOption(query.sort);
   const filter = includeHidden
     ? {}
-    : { isHidden: false, featured: { $ne: true }, ...NOT_USA_AUCTION, ...PUBLIC_REVIEW_FILTER };
+    : {
+        isHidden: false,
+        featured: { $ne: true },
+        ...NOT_USA_AUCTION,
+        ...PUBLIC_REVIEW_FILTER,
+      };
 
-  // Managers see ONLY their own listings — a new manager account starts
+  // Managers see ONLY their own listings   a new manager account starts
   // empty until the manager creates their first listing.
   if (isSellerRole(admin?.role)) {
     filter.createdBy = admin._id;
   }
 
-  // Manage-listings filters (admin/… and manager/… list pages ONLY —
+  // Manage-listings filters (admin/… and manager/… list pages ONLY
   // never applied to the public list):
   //  - keyword: substring match on title / brand / model / province / VIN
   //    (case-insensitive); a 4-digit keyword is also tried as a model year
@@ -458,7 +470,7 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
     }
 
     // Default Manage Listings view (no location selected) shows ordinary
-    // listings only — USA Auction Cars live in their own admin view. This
+    // listings only   USA Auction Cars live in their own admin view. This
     // is OPT-IN via excludeUsa so the dashboard (which fetches with no
     // params to compute totals over every listing) is unaffected, and a
     // province filter always wins over it (USA view included).
@@ -493,18 +505,21 @@ export const getAllCarsService = async (query = {}, includeHidden = false, admin
   };
 };
 
-
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 13 — Get single car by ID
+// STEP 13   Get single car by ID
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const getCarByIdService = async (id) => {
   validateObjectId(id, "car ID");
 
   // Seller Information now lives directly on the car (sellerPhone/
-  // sellerWhatsapp/sellerLocation — see car.model.js), so no populate is
+  // sellerWhatsapp/sellerLocation   see car.model.js), so no populate is
   // needed to show it on the details page.
-  const car = await Car.findOne({ _id: id, isHidden: false, ...PUBLIC_REVIEW_FILTER })
+  const car = await Car.findOne({
+    _id: id,
+    isHidden: false,
+    ...PUBLIC_REVIEW_FILTER,
+  })
     .select("-__v")
     .lean();
 
@@ -513,7 +528,7 @@ export const getCarByIdService = async (id) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 14 — Keyword search
+// STEP 14   Keyword search
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Fields a keyword token may match. Values are stored in English, so
@@ -536,66 +551,66 @@ const SEARCH_FIELDS = [
 
 const SEARCH_SYNONYMS = {
   // Fuel
-  "پټرول": "Petrol",
-  "پطرول": "Petrol",
+  پټرول: "Petrol",
+  پطرول: "Petrol",
   gasoline: "Petrol",
-  "ډیزل": "Diesel",
-  "دیزل": "Diesel",
-  "هایبرډ": "Hybrid",
-  "هایبرید": "Hybrid",
-  "برقي": "Electric",
-  "برقی": "Electric",
-  "ګاز": "CNG",
-  "گاز": "CNG",
+  ډیزل: "Diesel",
+  دیزل: "Diesel",
+  هایبرډ: "Hybrid",
+  هایبرید: "Hybrid",
+  برقي: "Electric",
+  برقی: "Electric",
+  ګاز: "CNG",
+  گاز: "CNG",
   // Transmission
-  "اتومات": "Automatic",
-  "اوتومات": "Automatic",
-  "اتوماتیک": "Automatic",
-  "دستي": "Manual",
-  "دستی": "Manual",
+  اتومات: "Automatic",
+  اوتومات: "Automatic",
+  اتوماتیک: "Automatic",
+  دستي: "Manual",
+  دستی: "Manual",
   // Body type
-  "سیډان": "Sedan",
-  "سیدان": "Sedan",
-  "هچبک": "Hatchback",
-  "کوپه": "Coupe",
-  "پکاپ": "Pickup",
-  "وان": "Van",
-  "واګن": "Wagon",
-  "واگن": "Wagon",
-  "کانورټیبل": "Convertible",
-  "کانورتیبل": "Convertible",
+  سیډان: "Sedan",
+  سیدان: "Sedan",
+  هچبک: "Hatchback",
+  کوپه: "Coupe",
+  پکاپ: "Pickup",
+  وان: "Van",
+  واګن: "Wagon",
+  واگن: "Wagon",
+  کانورټیبل: "Convertible",
+  کانورتیبل: "Convertible",
   // Colour
-  "سپین": "White",
-  "سفید": "White",
-  "تور": "Black",
-  "سیاه": "Black",
+  سپین: "White",
+  سفید: "White",
+  تور: "Black",
+  سیاه: "Black",
   "نقره\u200cيي": "Silver",
   "نقره\u200cای": "Silver",
-  "خړ": "Gray",
-  "خاکستری": "Gray",
+  خړ: "Gray",
+  خاکستری: "Gray",
   grey: "Gray",
-  "سور": "Red",
-  "سرخ": "Red",
-  "آبي": "Blue",
-  "آبی": "Blue",
-  "شین": "Green",
-  "سبز": "Green",
-  "ژېړ": "Yellow",
-  "زرد": "Yellow",
-  "نارنجي": "Orange",
-  "نارنجی": "Orange",
-  "نسواري": "Brown",
-  "نصواری": "Brown",
-  "طلایي": "Gold",
-  "طلایی": "Gold",
-  "ارغواني": "Purple",
-  "بنفش": "Purple",
-  "ګلابي": "Pink",
-  "گلابی": "Pink",
-  "عنابي": "Maroon",
-  "عنابی": "Maroon",
-  "کریمي": "Cream",
-  "کرمی": "Cream",
+  سور: "Red",
+  سرخ: "Red",
+  آبي: "Blue",
+  آبی: "Blue",
+  شین: "Green",
+  سبز: "Green",
+  ژېړ: "Yellow",
+  زرد: "Yellow",
+  نارنجي: "Orange",
+  نارنجی: "Orange",
+  نسواري: "Brown",
+  نصواری: "Brown",
+  طلایي: "Gold",
+  طلایی: "Gold",
+  ارغواني: "Purple",
+  بنفش: "Purple",
+  ګلابي: "Pink",
+  گلابی: "Pink",
+  عنابي: "Maroon",
+  عنابی: "Maroon",
+  کریمي: "Cream",
+  کرمی: "Cream",
 };
 
 const escapeSearchToken = (token) =>
@@ -603,7 +618,7 @@ const escapeSearchToken = (token) =>
 
 // One token matches if it appears (partial, case-insensitive) in any
 // searchable field, if its Pashto/Dari synonym's English value appears,
-// or — for a 4-digit token — if it equals the model year (year is a
+// or   for a 4-digit token   if it equals the model year (year is a
 // Number in the schema, so it needs an equality match, not the regex).
 // A VIN is just another field here, so full and partial VINs still match.
 const buildTokenFilter = (token) => {
@@ -637,7 +652,7 @@ export const searchCarsService = async (query = {}) => {
     ...PUBLIC_REVIEW_FILTER,
     // Sponsored cars ARE included: the search page has no sponsored row
     // to duplicate, and excluding them made an exact search for a
-    // sponsored car return nothing. USA Auction Cars stay excluded —
+    // sponsored car return nothing. USA Auction Cars stay excluded
     // they live only on their dedicated page.
     ...NOT_USA_AUCTION,
     $and: tokens.map(buildTokenFilter),
@@ -666,7 +681,7 @@ export const searchCarsService = async (query = {}) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 15 — Dynamic filtering
+// STEP 15   Dynamic filtering
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const filterCarsService = async (query = {}) => {
@@ -691,7 +706,7 @@ export const filterCarsService = async (query = {}) => {
 
   const { page, limit, skip } = parsePagination(query);
   const sortOption = resolveSortOption(query.sort);
-  // Excludes featured/sponsored cars — same "exactly one category" rule as
+  // Excludes featured/sponsored cars   same "exactly one category" rule as
   // getAllCarsService (see comment there for the full bug explanation).
   const filter = {
     isHidden: false,
@@ -717,7 +732,7 @@ export const filterCarsService = async (query = {}) => {
   // No province filter given → ordinary surfaces only: USA Auction Cars
   // listings are excluded (they live on /usa-auction-cars, reached by
   // passing province=USA Auction Cars explicitly). Do NOT change
-  // Dubai/On-The-Way behaviour — those values still match exactly as today.
+  // Dubai/On-The-Way behaviour   those values still match exactly as today.
   else Object.assign(filter, NOT_USA_AUCTION);
   if (registrationNumber) {
     // Exact match on the canonical form, so "SAF-1", "saf000001" and
@@ -736,7 +751,7 @@ export const filterCarsService = async (query = {}) => {
       "i",
     );
 
-  // engineCC is a plain Number field (not a Mongoose enum — see car.model.js),
+  // engineCC is a plain Number field (not a Mongoose enum   see car.model.js),
   // so validate it as a finite, non-negative number before it ever reaches
   // the MongoDB query rather than trusting the raw query string.
   if (engineCC !== undefined && engineCC !== "") {
@@ -789,13 +804,17 @@ export const filterCarsService = async (query = {}) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 18 — Similar cars recommendation
+// STEP 18   Similar cars recommendation
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const getSimilarCarsService = async (id) => {
   validateObjectId(id, "car ID");
 
-  const source = await Car.findOne({ _id: id, isHidden: false, ...PUBLIC_REVIEW_FILTER })
+  const source = await Car.findOne({
+    _id: id,
+    isHidden: false,
+    ...PUBLIC_REVIEW_FILTER,
+  })
     .select("model province")
     .lean();
 
@@ -807,7 +826,7 @@ export const getSimilarCarsService = async (id) => {
   const filter = {
     isHidden: false,
     ...PUBLIC_REVIEW_FILTER,
-    featured: { $ne: true }, // don't recommend a sponsored car as a "similar" one — keeps categories separate
+    featured: { $ne: true }, // don't recommend a sponsored car as a "similar" one   keeps categories separate
     _id: { $ne: source._id },
     model: source.model,
     ...(source.province === LOCATION_USA_AUCTION
@@ -825,9 +844,8 @@ export const getSimilarCarsService = async (id) => {
   return { cars, source: { model: source.model } };
 };
 
-
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 19 — Feature & hide car (admin toggles)
+// STEP 19   Feature & hide car (admin toggles)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const toggleFeatureCarService = async (id) => {
@@ -886,11 +904,14 @@ export const toggleHideCarService = async (id) => {
   if (!fresh.isHidden) return fresh.toObject(); // someone else already published it
   const freshCount = countValidImages(fresh.images);
   if (freshCount < MIN_IMAGES_TO_PUBLISH) throw minImagesError(freshCount);
-  throw new ApiError(409, "Listing changed while publishing. Please try again.");
+  throw new ApiError(
+    409,
+    "Listing changed while publishing. Please try again.",
+  );
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SOLD VEHICLE INDICATOR — Admin/Manager toggle
+// SOLD VEHICLE INDICATOR   Admin/Manager toggle
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const toggleSoldCarService = async (id, admin = null) => {
@@ -910,11 +931,15 @@ export const toggleSoldCarService = async (id, admin = null) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// VEHICLE FEATURES SYSTEM — Admin/Manager update
+// VEHICLE FEATURES SYSTEM   Admin/Manager update
 // ─────────────────────────────────────────────────────────────────────────────
 // Values already validated against VEHICLE_FEATURES by validateUpdateFeatures
-// (car.validator.js) before this ever runs — this service just persists them.
-export const updateCarFeaturesService = async (id, features = [], admin = null) => {
+// (car.validator.js) before this ever runs   this service just persists them.
+export const updateCarFeaturesService = async (
+  id,
+  features = [],
+  admin = null,
+) => {
   validateObjectId(id, "car ID");
   await assertSellerOwnsCar(admin, id);
 
@@ -938,7 +963,7 @@ export const updateCarFeaturesService = async (id, features = [], admin = null) 
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ADMIN/MANAGER — full listing edit
+// ADMIN/MANAGER   full listing edit
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Admin fetch of a single listing INCLUDING hidden ones (the public
@@ -953,7 +978,7 @@ export const getAdminCarByIdService = async (id, admin = null) => {
 };
 
 // Fields an admin may change through PATCH /api/cars/:id. Images, featured,
-// isHidden, isSold, slug and createdBy are intentionally NOT editable here —
+// isHidden, isSold, slug and createdBy are intentionally NOT editable here
 // they have their own dedicated, separately guarded endpoints.
 const EDITABLE_CAR_FIELDS = [
   "title",
@@ -979,7 +1004,7 @@ const EDITABLE_CAR_FIELDS = [
   "sellerLocation",
   "description",
   "importedDate",
-  // USA Auction Cars — edited like any other listing field. `expenses` is
+  // USA Auction Cars   edited like any other listing field. `expenses` is
   // handled separately below (whole-object replace, like `features`).
   "saleTime",
   "lotNumber",
@@ -1026,7 +1051,7 @@ export const updateCarService = async (id, data = {}, admin = null) => {
   // Only fields that were actually sent are touched, so omitted fields (and
   // images/status flags) are never reset. Using document.save() (rather than
   // an update query) keeps the schema validators, setters and the slug
-  // pre-save hook in play, and Mongoose only writes the modified paths — so
+  // pre-save hook in play, and Mongoose only writes the modified paths   so
   // a concurrent image change is not overwritten.
   for (const key of EDITABLE_CAR_FIELDS) {
     if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
@@ -1046,7 +1071,7 @@ export const updateCarService = async (id, data = {}, admin = null) => {
 
   // USA Auction Cars expenses: whole-object replace when sent (same pattern
   // as `features` above). The totals are then recomputed from whatever the
-  // listing now stores — including when expenses were NOT sent, so a
+  // listing now stores   including when expenses were NOT sent, so a
   // listing whose stored expenses predate the totals field still gets
   // correct totals on its next edit. Edit mode never applies the global
   // defaults: only the values the admin actually saved are used.
@@ -1074,13 +1099,17 @@ export const updateCarService = async (id, data = {}, admin = null) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ADMIN/MANAGER IMAGE EDITING — add and remove images on an existing listing
+// ADMIN/MANAGER IMAGE EDITING   add and remove images on an existing listing
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Cheap pre-flight used by the controller BEFORE uploading to ImageKit, so an
 // over-limit request fails fast without spending upload quota. It is only an
-// early exit — addCarImagesService below re-enforces the cap atomically.
-export const assertCanAddImagesService = async (id, incomingCount, admin = null) => {
+// early exit   addCarImagesService below re-enforces the cap atomically.
+export const assertCanAddImagesService = async (
+  id,
+  incomingCount,
+  admin = null,
+) => {
   validateObjectId(id, "car ID");
   await assertSellerOwnsCar(admin, id);
   const car = await Car.findById(id).select("images").lean();
@@ -1126,7 +1155,7 @@ export const addCarImagesService = async (id, newImages = [], admin = null) => {
   ).lean();
 
   if (!updated) {
-    // Lost a race with another add — report the real, current numbers.
+    // Lost a race with another add   report the real, current numbers.
     const fresh = await Car.findById(id).select("images").lean();
     if (!fresh) throw new ApiError(404, "Car not found");
     throw maxImagesError(fresh.images?.length || 0, newImages.length);
@@ -1135,7 +1164,7 @@ export const addCarImagesService = async (id, newImages = [], admin = null) => {
   return updated;
 };
 
-// Removes a single image by its ImageKit public_id — deletes it from
+// Removes a single image by its ImageKit public_id   deletes it from
 // ImageKit AND from the car document. The database is changed only after
 // ImageKit confirms deletion, so a transient ImageKit failure can be retried
 // without losing the reference to the file.
@@ -1191,10 +1220,7 @@ export const replaceCarImagesService = async (id, newImages = []) => {
   const car = await Car.findById(id).select("images");
   if (!car) throw new ApiError(404, "Car not found");
   if (!newImages.length || newImages.length > MAX_CAR_IMAGES) {
-    throw new ApiError(
-      400,
-      `Provide between 1 and ${MAX_CAR_IMAGES} images`,
-    );
+    throw new ApiError(400, `Provide between 1 and ${MAX_CAR_IMAGES} images`);
   }
 
   const oldImages = car.images;
@@ -1219,10 +1245,14 @@ export const replaceCarImagesService = async (id, newImages = []) => {
 };
 
 // Reorders a car's images to match the given list of public_ids (the new
-// display order). Every existing public_id must be present exactly once —
+// display order). Every existing public_id must be present exactly once
 // this only reorders, it never adds/drops images (use the add/remove
 // endpoints for that), which keeps the operation unambiguous.
-export const reorderCarImagesService = async (id, orderedPublicIds = [], admin = null) => {
+export const reorderCarImagesService = async (
+  id,
+  orderedPublicIds = [],
+  admin = null,
+) => {
   validateObjectId(id, "car ID");
   await assertSellerOwnsCar(admin, id);
 
@@ -1261,7 +1291,7 @@ export const reorderCarImagesService = async (id, orderedPublicIds = [], admin =
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 20 — Featured cars (optimized homepage query)
+// STEP 20   Featured cars (optimized homepage query)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const getFeaturedCarsService = async (limitNum = 8, province = "") => {
@@ -1290,18 +1320,18 @@ export const getFeaturedCarsService = async (limitNum = 8, province = "") => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Car dropdown options — single source of truth is car.constants.js.
+// Car dropdown options   single source of truth is car.constants.js.
 // Powers GET /api/cars/options so the frontend never hardcodes these lists.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const getCarOptionsService = () => ({
   brands: CAR_BRANDS,
   modelsByBrand: CAR_MODELS_BY_BRAND,
-  // Full flat list (Afghan provinces/cities + special locations) — kept for
+  // Full flat list (Afghan provinces/cities + special locations)   kept for
   // any existing consumer that just wants "every selectable location" as
   // one list (e.g. the Province filter in FilterPanel).
   provinces: LOCATIONS,
-  // Same values, grouped — used by the Create/Edit Listing Location
+  // Same values, grouped   used by the Create/Edit Listing Location
   // dropdown to show Afghan provinces separately from the Dubai Cars/On
   // The Way categories via <optgroup>.
   locationGroups: {

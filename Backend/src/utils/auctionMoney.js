@@ -1,4 +1,4 @@
-// USA Auction Cars — pure integer-cents money helpers + small pure
+// USA Auction Cars   pure integer-cents money helpers + small pure
 // decision functions. No floats anywhere: every amount is an integer
 // number of minor units (cents) plus a currency string. These functions
 // are pure (no DB, no I/O) so they are unit-tested directly.
@@ -25,7 +25,7 @@ export const sumLineCents = (lines = []) => {
 
 export const computeQuotationTotal = (lines = []) => sumLineCents(lines);
 
-// "123456" cents -> "1234.56" (string, integer division only — no floats).
+// "123456" cents -> "1234.56" (string, integer division only   no floats).
 export const toDisplay = (cents) => {
   assertNonNegativeIntegerCents(cents, "amount");
   const whole = Math.floor(cents / 100);
@@ -38,7 +38,10 @@ export const toDisplay = (cents) => {
 export const validateSafarFeeLines = (lines = []) => {
   const fee = getSafarServiceFee();
   for (const line of lines) {
-    if (line?.category === "safar_service_fee" && line.amountCents !== fee.amountCents) {
+    if (
+      line?.category === "safar_service_fee" &&
+      line.amountCents !== fee.amountCents
+    ) {
       throw new Error(
         `SAFAR service fee line must equal the configured fee (${fee.amountCents} ${fee.currency})`,
       );
@@ -49,7 +52,12 @@ export const validateSafarFeeLines = (lines = []) => {
 
 // Pure bid rule: a bid may be recorded only against an approved,
 // non-expired, non-superseded quotation, and never above the approved max.
-export const canPlaceBid = ({ quotationStatus, validUntil, bidCents, approvedMaxBidCents }) => {
+export const canPlaceBid = ({
+  quotationStatus,
+  validUntil,
+  bidCents,
+  approvedMaxBidCents,
+}) => {
   if (quotationStatus !== "approved") {
     return { ok: false, reason: "quotation_not_approved" };
   }
@@ -72,7 +80,7 @@ export const vinLast4 = (vin) => {
 };
 
 // Stable request hash for guest-request idempotency (same shape idea as
-// hashListingRequest, but over the request body only — no files involved).
+// hashListingRequest, but over the request body only   no files involved).
 export const hashAuctionRequest = (fields = {}) => {
   const stable = (value) => {
     if (Array.isArray(value)) return value.map(stable);

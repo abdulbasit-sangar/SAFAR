@@ -11,16 +11,25 @@ import {
 } from "./imageRules.js";
 
 const imgs = (n) =>
-  Array.from({ length: n }, (_, i) => ({ url: `https://ik.imagekit.io/t/${i}.jpg`, public_id: `id_${i}` }));
+  Array.from({ length: n }, (_, i) => ({
+    url: `https://ik.imagekit.io/t/${i}.jpg`,
+    public_id: `id_${i}`,
+  }));
 
 test("defaults are min 5 / max 20", () => {
   assert.deepEqual({ ...IMAGE_LIMITS }, { min: 5, max: 20 });
 });
 
 test("server-provided limits win; garbage falls back to defaults", () => {
-  assert.deepEqual(resolveImageLimits({ min: 3, max: 30 }), { min: 3, max: 30 });
+  assert.deepEqual(resolveImageLimits({ min: 3, max: 30 }), {
+    min: 3,
+    max: 30,
+  });
   assert.deepEqual(resolveImageLimits(undefined), { min: 5, max: 20 });
-  assert.deepEqual(resolveImageLimits({ min: "5", max: null }), { min: 5, max: 20 });
+  assert.deepEqual(resolveImageLimits({ min: "5", max: null }), {
+    min: 5,
+    max: 20,
+  });
   assert.deepEqual(resolveImageLimits({ min: 9, max: 4 }), { min: 9, max: 20 }); // max < min is nonsense
 });
 
@@ -28,9 +37,10 @@ test("server-provided limits win; garbage falls back to defaults", () => {
 // English locale so the wording the admin sees is still pinned by a test.
 const en = {
   "images.counter": "{{count}} / {{max}} images",
-  "images.requirement": "Upload at least {{min}} images to publish this listing.",
+  "images.requirement":
+    "Upload at least {{min}} images to publish this listing.",
   "images.missing": (p) =>
-    `You have ${p.have} of the ${p.min} required — add ${p.count} more image${p.count === 1 ? "" : "s"}.`,
+    `You have ${p.have} of the ${p.min} required   add ${p.count} more image${p.count === 1 ? "" : "s"}.`,
 };
 const t = (key, params) =>
   typeof en[key] === "function"
@@ -38,8 +48,14 @@ const t = (key, params) =>
     : en[key].replace(/{{(\w+)}}/g, (_, k) => params[k]);
 
 test("counter label reads like '3 / 20 images'", () => {
-  assert.equal(getPublishMessages(t, getPublishStatus(3)).counterLabel, "3 / 20 images");
-  assert.equal(getPublishMessages(t, getPublishStatus(0)).counterLabel, "0 / 20 images");
+  assert.equal(
+    getPublishMessages(t, getPublishStatus(3)).counterLabel,
+    "3 / 20 images",
+  );
+  assert.equal(
+    getPublishMessages(t, getPublishStatus(0)).counterLabel,
+    "0 / 20 images",
+  );
 });
 
 test("fewer than 5 images cannot publish and the message says exactly what is missing", () => {
@@ -47,12 +63,24 @@ test("fewer than 5 images cannot publish and the message says exactly what is mi
     const s = getPublishStatus(n);
     assert.equal(s.canPublish, false, `n=${n}`);
     const m = getPublishMessages(t, s);
-    assert.equal(m.requirementMessage, "Upload at least 5 images to publish this listing.");
+    assert.equal(
+      m.requirementMessage,
+      "Upload at least 5 images to publish this listing.",
+    );
     assert.equal(s.missing, 5 - n);
-    assert.match(m.missingMessage, new RegExp(`You have ${n} of the 5 required`));
+    assert.match(
+      m.missingMessage,
+      new RegExp(`You have ${n} of the 5 required`),
+    );
   }
-  assert.match(getPublishMessages(t, getPublishStatus(4)).missingMessage, /add 1 more image\./); // singular
-  assert.match(getPublishMessages(t, getPublishStatus(3)).missingMessage, /add 2 more images\./);
+  assert.match(
+    getPublishMessages(t, getPublishStatus(4)).missingMessage,
+    /add 1 more image\./,
+  ); // singular
+  assert.match(
+    getPublishMessages(t, getPublishStatus(3)).missingMessage,
+    /add 2 more images\./,
+  );
 });
 
 test("exactly 5 and exactly 20 images can publish", () => {
@@ -67,7 +95,10 @@ test("exactly 5 and exactly 20 images can publish", () => {
 
 test("removing an image updates eligibility: 5 → 4 flips to not publishable", () => {
   assert.equal(getPublishStatus(countValidImages(imgs(5))).canPublish, true);
-  assert.equal(getPublishStatus(countValidImages(imgs(5).slice(1))).canPublish, false);
+  assert.equal(
+    getPublishStatus(countValidImages(imgs(5).slice(1))).canPublish,
+    false,
+  );
 });
 
 test("failed uploads, empty entries and invalid objects never count as attached", () => {

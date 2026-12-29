@@ -39,7 +39,7 @@
     "emailCode": {
       "title": "Verify Your Email",
       "subtitle": "Enter the 6-digit code we sent to {{email}} to open your seller dashboard.",
-      "sentNotice": "We sent a verification code to {{email}}. Paste it below — it expires in 10 minutes.",
+      "sentNotice": "We sent a verification code to {{email}}. Paste it below   it expires in 10 minutes.",
       "sendFailedNotice": "Your account was created, but the code could not be emailed yet. Please use Resend code below.",
       "sentToast": "Verification code sent to your email.",
       "verify": "Verify & Open Dashboard",
@@ -75,7 +75,7 @@
     "businessName": "Business Name",
     "businessDetails": "Business Details",
     "documents": "Verification Documents (optional)",
-    "documentsHint": "PDF, JPEG, PNG or WEBP, up to 3 files, 5MB each. Stored privately — only admin can view them.",
+    "documentsHint": "PDF, JPEG, PNG or WEBP, up to 3 files, 5MB each. Stored privately   only admin can view them.",
     "noDocuments": "No documents uploaded",
     "fullNameRequired": "Full name is required.",
     "phoneInvalid": "Please enter a valid phone number.",
@@ -109,7 +109,7 @@
     "title": "Membership",
     "subtitle": "Paid membership is separate from seller verification.",
     "noPlanTitle": "No active membership",
-    "noPlanDescription": "You do not have an active paid membership. Membership is optional and separate from verification — verification is what allows you to publish listings.",
+    "noPlanDescription": "You do not have an active paid membership. Membership is optional and separate from verification   verification is what allows you to publish listings.",
     "verificationSeparate": "Your verification status: {{status}}",
     "contact": "Ask About Membership on WhatsApp"
   },

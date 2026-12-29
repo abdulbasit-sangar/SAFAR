@@ -5,7 +5,7 @@ import {
   getFavoritesService,
 } from "../services/favorite.service.js";
 
-// GET /api/favorites — this device's saved cars
+// GET /api/favorites   this device's saved cars
 export const getFavorites = asyncHandler(async (req, res) => {
   const result = await getFavoritesService(req.deviceId);
   return res

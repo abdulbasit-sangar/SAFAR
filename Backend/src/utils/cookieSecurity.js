@@ -5,7 +5,7 @@
 // cookies were issued as SameSite=Lax without Secure. The frontend
 // (safar-baed.onrender.com) and backend (safar-mrrd.onrender.com)
 // are different sites, and browsers never send Lax cookies on
-// cross-site POSTs — so the login request arrived with the
+// cross-site POSTs   so the login request arrived with the
 // X-CSRF-Token header but no csrfToken cookie, and every login
 // (admin and seller) failed with 403 "Invalid CSRF token".
 //
@@ -17,8 +17,8 @@
 // keeps SameSite=Lax so localhost login keeps working.
 //
 // Spoofing X-Forwarded-Proto can only make cookies stricter
-// (Secure + None), never weaker, so reading it directly — even
-// without TRUST_PROXY — is safe here.
+// (Secure + None), never weaker, so reading it directly   even
+// without TRUST_PROXY   is safe here.
 export const isSecureCookieContext = (req) => {
   if (process.env.NODE_ENV === "production") return true;
   if ((process.env.FRONTEND_URL || "").startsWith("https://")) return true;

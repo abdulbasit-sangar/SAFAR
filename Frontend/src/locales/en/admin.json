@@ -30,7 +30,7 @@
       "transmission": "Transmission",
       "unit": "Unit",
       "vin": "VIN (Vehicle Identification Number)",
-      "vinHint": "Optional — 5–17 letters/numbers. Used to search for this listing.",
+      "vinHint": "Optional   5–17 letters/numbers. Used to search for this listing.",
       "whatsapp": "WhatsApp Number",
       "whatsappHint": "Leave blank to reuse the phone number above.",
       "year": "Year",
@@ -184,14 +184,14 @@
   "featuresModal": {
     "cancel": "Cancel",
     "save": "Save Features",
-    "title": "Edit Features — {{name}}"
+    "title": "Edit Features   {{name}}"
   },
   "images": {
     "counter": "{{count}} / {{max}} images",
     "liveShort": "This live listing has fewer than {{min}} images. It stays visible, but {{min}} are required to publish it again after hiding.",
     "meets": "Meets the {{min}}-image minimum to publish.",
-    "missing_one": "You have {{have}} of the {{min}} required — add {{count}} more image.",
-    "missing_other": "You have {{have}} of the {{min}} required — add {{count}} more images.",
+    "missing_one": "You have {{have}} of the {{min}} required   add {{count}} more image.",
+    "missing_other": "You have {{have}} of the {{min}} required   add {{count}} more images.",
     "requirement": "Upload at least {{min}} images to publish this listing."
   },
   "imagesModal": {
@@ -200,10 +200,10 @@
     "keepOne": "A listing must keep at least one image.",
     "moveEarlier": "Move earlier",
     "moveLater": "Move later",
-    "noRoom": "This listing has {{current}} of {{max}} images — only {{room}} more can be added.",
+    "noRoom": "This listing has {{current}} of {{max}} images   only {{room}} more can be added.",
     "remove": "Remove image",
     "removed": "Image removed.",
-    "title": "Manage Images — {{name}}",
+    "title": "Manage Images   {{name}}",
     "upload_one": "Upload {{count}} Image",
     "upload_other": "Upload {{count}} Images"
   },

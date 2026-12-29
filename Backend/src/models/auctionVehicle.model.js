@@ -29,10 +29,10 @@ const historySchema = new mongoose.Schema(
   { _id: false },
 );
 
-// USA auction vehicle — entered manually by an admin. Images are
+// USA auction vehicle   entered manually by an admin. Images are
 // admin-uploaded authorized images only (never scraped). The VIN is stored
 // in full but is NEVER returned by public endpoints (see the public
-// projection in auction.service.js — only vinLast4 is exposed).
+// projection in auction.service.js   only vinLast4 is exposed).
 const auctionVehicleSchema = new mongoose.Schema(
   {
     slug: { type: String, unique: true, lowercase: true, index: true },
@@ -50,7 +50,10 @@ const auctionVehicleSchema = new mongoose.Schema(
       type: String,
       trim: true,
       uppercase: true,
-      match: [/^[A-HJ-NPR-Z0-9]{5,17}$/, "VIN must be 5–17 characters (excluding I, O, Q)"],
+      match: [
+        /^[A-HJ-NPR-Z0-9]{5,17}$/,
+        "VIN must be 5–17 characters (excluding I, O, Q)",
+      ],
     },
     lotNumber: { type: String, trim: true, maxlength: 40 },
     provider: {
@@ -72,7 +75,7 @@ const auctionVehicleSchema = new mongoose.Schema(
       enum: AUCTION_STATUSES,
       default: "unknown",
     },
-    // Integer minor units (cents) + currency — never floats.
+    // Integer minor units (cents) + currency   never floats.
     currentBidCents: { type: Number, min: 0, default: null },
     currentBidCurrency: { type: String, default: "USD", maxlength: 3 },
     reserveCents: { type: Number, min: 0, default: null },
@@ -107,7 +110,7 @@ const auctionVehicleSchema = new mongoose.Schema(
       default: "draft",
     },
     // Latest quotation for this vehicle (if any). Public detail shows an
-    // estimate ONLY from a sent/approved quotation — never invented lines.
+    // estimate ONLY from a sent/approved quotation   never invented lines.
     currentQuotationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "AuctionQuotation",
@@ -125,15 +128,23 @@ const auctionVehicleSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-auctionVehicleSchema.index({ publicationStatus: 1, auctionStatus: 1, auctionAt: 1 });
-auctionVehicleSchema.index({ provider: 1, lotNumber: 1 }, { unique: true, sparse: true });
+auctionVehicleSchema.index({
+  publicationStatus: 1,
+  auctionStatus: 1,
+  auctionAt: 1,
+});
+auctionVehicleSchema.index(
+  { provider: 1, lotNumber: 1 },
+  { unique: true, sparse: true },
+);
 auctionVehicleSchema.index({ make: 1, model: 1, year: 1 });
 auctionVehicleSchema.index({ publicationStatus: 1, "location.state": 1 });
 auctionVehicleSchema.index({ createdBy: 1, createdAt: -1 });
 auctionVehicleSchema.index({ "images.public_id": 1 });
 
 auctionVehicleSchema.pre("save", function (next) {
-  if (!this.isModified("make") && !this.isModified("model") && this.slug) return next();
+  if (!this.isModified("make") && !this.isModified("model") && this.slug)
+    return next();
   const base = generateSlug(`${this.make} ${this.model} ${this.year}`);
   const suffix = this._id.toString().slice(-6);
   this.slug = `${base}-${suffix}`;

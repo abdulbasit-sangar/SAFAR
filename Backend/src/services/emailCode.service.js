@@ -1,7 +1,11 @@
 import Admin from "../models/admin.model.js";
 import EmailVerificationOtp from "../models/emailVerificationOtp.model.js";
 import { ApiError } from "../utils/apiHelpers.js";
-import { generateOtp, hashSecret, safeCompareHashes } from "../utils/otpUtils.js";
+import {
+  generateOtp,
+  hashSecret,
+  safeCompareHashes,
+} from "../utils/otpUtils.js";
 import {
   isEmailConfigured,
   sendSellerEmailVerificationOtpEmail,
@@ -24,7 +28,7 @@ const latestCodeQuery = (adminId) =>
  * Create + email a fresh code for a pending seller.
  * - Inside the resend cooldown: sends nothing, reports skippedCooldown
  *   (callers answer generically so account existence is not leaked).
- * - SMTP not configured in production: throws 503 — never fake success.
+ * - SMTP not configured in production: throws 503   never fake success.
  * - SMTP not configured in development: logs the code to the server
  *   console so local sign-up can be completed, and says so.
  */
@@ -60,7 +64,7 @@ export const sendSellerEmailCode = async (seller, { sendEmail } = {}) => {
       );
     }
     console.warn(
-      `[email-code] SMTP not configured (development only) — verification code for ${seller.email}: ${otp}`,
+      `[email-code] SMTP not configured (development only)   verification code for ${seller.email}: ${otp}`,
     );
     return { sent: true, skippedCooldown: false, devLogged: true };
   }
@@ -74,7 +78,9 @@ export const sendSellerEmailCode = async (seller, { sendEmail } = {}) => {
  * only a seller account that still owes a code actually gets one.
  */
 export const resendSellerEmailCodeService = async ({ email }, deps = {}) => {
-  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const normalizedEmail = String(email || "")
+    .trim()
+    .toLowerCase();
   const seller = await Admin.findOne({ email: normalizedEmail });
   if (
     seller &&
@@ -108,12 +114,11 @@ export const resendSellerEmailCodeService = async ({ email }, deps = {}) => {
  * fail generically; 5 wrong attempts burn the code.
  */
 export const verifySellerEmailCodeService = async ({ email, code }) => {
-  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const normalizedEmail = String(email || "")
+    .trim()
+    .toLowerCase();
   const seller = await Admin.findOne({ email: normalizedEmail });
-  if (
-    !seller ||
-    (seller.role !== "seller" && seller.role !== "manager")
-  ) {
+  if (!seller || (seller.role !== "seller" && seller.role !== "manager")) {
     throw new ApiError(400, "Invalid or expired verification code");
   }
   if (!seller.emailVerificationPending) {

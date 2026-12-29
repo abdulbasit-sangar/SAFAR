@@ -11,7 +11,7 @@ export const EXACT = {
   "This email is already verified. Please log in.": "alreadyVerified",
   "Too many attempts. Please request a new code.": "tooManyAttempts",
   "Validation failed": "validationFailed",
-  "Access token has expired — please refresh": "sessionExpired",
+  "Access token has expired   please refresh": "sessionExpired",
   "Access token has expired": "sessionExpired",
   "Access token is missing": "sessionExpired",
   "Invalid access token": "sessionExpired",
@@ -40,12 +40,14 @@ export const EXACT = {
   "ImageKit returned an incomplete upload result": "uploadIncomplete",
   "Could not reserve listing creation": "reserveFailed",
   "ImageKit upload timed out": "uploadTimeout",
-  "Admin setup is disabled until ADMIN_SETUP_TOKEN is configured": "setupDisabled",
+  "Admin setup is disabled until ADMIN_SETUP_TOKEN is configured":
+    "setupDisabled",
   "Image deletion is pending because ImageKit did not confirm cleanup":
     "imageDeletePending",
   "Listing deletion is pending because ImageKit cleanup did not complete":
     "listingDeletePending",
-  "Reorder list must contain exactly the car's existing images": "reorderInvalid",
+  "Reorder list must contain exactly the car's existing images":
+    "reorderInvalid",
   "A valid Idempotency-Key is required to create a listing":
     "idempotencyKeyRequired",
   // Raised client-side by services/cars/carsApi.js (waitForCreationStatus)
@@ -61,7 +63,8 @@ export const EXACT = {
   "Please verify your email before logging in.": "verifyEmailFirst",
   "Refresh token is not valid for this session": "refreshSessionMismatch",
   "You can only manage your own listings": "ownListingsOnly",
-  "Registration could not be completed with these details": "registrationFailed",
+  "Registration could not be completed with these details":
+    "registrationFailed",
   "Seller not found": "sellerNotFound",
   "Your seller account is not verified yet. Complete your seller profile to get verified and start publishing vehicles.":
     "sellerNotVerified",
@@ -104,9 +107,21 @@ export const EXACT = {
 
 // [regex, key, params-from-match]
 export const PATTERNS = [
-  [/^Upload at least (\d+) images to publish this listing\.$/, "imageMin", (m) => ({ count: Number(m[1]) })],
-  [/^A car can have a maximum of (\d+) images$/, "imageMax", (m) => ({ count: Number(m[1]) })],
-  [/^Provide between 1 and (\d+) images$/, "imageRange", (m) => ({ max: Number(m[1]) })],
+  [
+    /^Upload at least (\d+) images to publish this listing\.$/,
+    "imageMin",
+    (m) => ({ count: Number(m[1]) }),
+  ],
+  [
+    /^A car can have a maximum of (\d+) images$/,
+    "imageMax",
+    (m) => ({ count: Number(m[1]) }),
+  ],
+  [
+    /^Provide between 1 and (\d+) images$/,
+    "imageRange",
+    (m) => ({ max: Number(m[1]) }),
+  ],
   [
     /^This listing has (\d+) valid images?; (\d+) more (?:is|are) required \(minimum (\d+)\)\.$/,
     "imageMinDetail",
@@ -115,20 +130,40 @@ export const PATTERNS = [
   [
     /^This listing already has (\d+) images? and you tried to add (\d+); only (\d+) more can be added\.$/,
     "imageMaxDetail",
-    (m) => ({ current: Number(m[1]), adding: Number(m[2]), room: Number(m[3]) }),
+    (m) => ({
+      current: Number(m[1]),
+      adding: Number(m[2]),
+      room: Number(m[3]),
+    }),
   ],
-  [/^Too many files\. Maximum is (\d+) images per car\.$/, "tooManyFiles", (m) => ({ count: Number(m[1]) })],
-  [/^File too large\. Maximum size is (\d+)MB per image\.$/, "fileTooLarge", (m) => ({ size: Number(m[1]) })],
+  [
+    /^Too many files\. Maximum is (\d+) images per car\.$/,
+    "tooManyFiles",
+    (m) => ({ count: Number(m[1]) }),
+  ],
+  [
+    /^File too large\. Maximum size is (\d+)MB per image\.$/,
+    "fileTooLarge",
+    (m) => ({ size: Number(m[1]) }),
+  ],
   [/^Invalid file type: /, "invalidFileType", () => ({})],
   [/^Unexpected field: /, "unexpectedField", () => ({})],
   [/^Invalid [^:]+: /, "invalidId", () => ({})],
   [/^Invalid value for field: /, "invalidValue", () => ({})],
-  [/^(.+) '(.+)' already exists$/, "duplicateField", (m) => ({ field: m[1], value: m[2] })],
+  [
+    /^(.+) '(.+)' already exists$/,
+    "duplicateField",
+    (m) => ({ field: m[1], value: m[2] }),
+  ],
   // Bare form from error.middleware.js duplicate-key handler (`${field} already exists`).
   [/^(.+) already exists$/, "duplicateFieldBare", (m) => ({ field: m[1] })],
   // From auth.service.js separate-login guard (`This login is for ${area} only. Please use ${other}.`).
   // Shown as one fully-translated generic sentence; the page already links the other login.
-  [/^This login is for .+ only\. Please use .+\.$/, "wrongLoginArea", () => ({})],
+  [
+    /^This login is for .+ only\. Please use .+\.$/,
+    "wrongLoginArea",
+    () => ({}),
+  ],
   [/^Route not found: /, "routeNotFound", () => ({})],
   [/^Too many requests/i, "rateLimited", () => ({})],
   // The backend sends this as one long sentence; match on its opening.

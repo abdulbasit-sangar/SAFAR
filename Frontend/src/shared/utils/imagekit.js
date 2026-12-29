@@ -2,7 +2,7 @@
  * Appends an ImageKit transformation query string so the browser downloads
  * an image sized for where it's actually displayed, instead of the full
  * original upload (car.model.js images can be full-resolution camera/phone
- * photos). Falls through untouched for any URL that isn't from ImageKit —
+ * photos). Falls through untouched for any URL that isn't from ImageKit
  * safe for mock/test/placeholder images that don't support transforms.
  *
  * ImageKit docs: appending `?tr=w-400,q-80` (etc.) to any asset URL is
@@ -29,5 +29,7 @@ export const optimizedImageUrl = (url, { width, quality = 75 } = {}) => {
  */
 export const buildSrcSet = (url, widths = [320, 480, 640, 800]) => {
   if (!url || !url.includes("ik.imagekit.io")) return undefined;
-  return widths.map((w) => `${optimizedImageUrl(url, { width: w })} ${w}w`).join(", ");
+  return widths
+    .map((w) => `${optimizedImageUrl(url, { width: w })} ${w}w`)
+    .join(", ");
 };

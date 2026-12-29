@@ -4,7 +4,7 @@
 // it as Kabul wall time (datetime-local inputs carry no timezone) and
 // buyers always see it in Kabul time. Kabul is a fixed UTC+4:30 with no
 // DST, so the conversions below are plain arithmetic on the UTC timestamp
-// — never `new Date(value)`, which would read the wall time in the
+//   never `new Date(value)`, which would read the wall time in the
 // browser's own timezone.
 //
 // Pure functions with no i18n dependency, so they are unit-testable

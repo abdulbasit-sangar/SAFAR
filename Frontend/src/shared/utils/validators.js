@@ -11,8 +11,7 @@ const tv = (key, params) => i18n.t(key, { ns: "validation", ...params });
 export const validateLoginForm = ({ email, password }) => {
   const errors = {};
   if (!email?.trim()) errors.email = tv("email.required");
-  else if (!EMAIL_RE.test(email.trim()))
-    errors.email = tv("email.invalid");
+  else if (!EMAIL_RE.test(email.trim())) errors.email = tv("email.invalid");
 
   if (!password) errors.password = tv("password.required");
   else if (password.length < 8)
@@ -30,8 +29,7 @@ export const validateRegisterForm = ({ username, email, password }) => {
     errors.username = tv("username.max", { max: 30 });
 
   if (!email?.trim()) errors.email = tv("email.required");
-  else if (!EMAIL_RE.test(email.trim()))
-    errors.email = tv("email.invalid");
+  else if (!EMAIL_RE.test(email.trim())) errors.email = tv("email.invalid");
 
   if (!password) errors.password = tv("password.required");
   else if (password.length < 8)
@@ -57,8 +55,7 @@ export const validateManagerRegisterForm = ({
     errors.username = tv("username.max", { max: 30 });
 
   if (!email?.trim()) errors.email = tv("email.required");
-  else if (!EMAIL_RE.test(email.trim()))
-    errors.email = tv("email.invalid");
+  else if (!EMAIL_RE.test(email.trim())) errors.email = tv("email.invalid");
 
   if (!password) errors.password = tv("password.required");
   else if (password.length < 8)
@@ -96,8 +93,7 @@ export const validateChangePasswordForm = ({
 export const validateForgotPasswordForm = ({ email }) => {
   const errors = {};
   if (!email?.trim()) errors.email = tv("email.required");
-  else if (!EMAIL_RE.test(email.trim()))
-    errors.email = tv("email.invalid");
+  else if (!EMAIL_RE.test(email.trim())) errors.email = tv("email.invalid");
   return errors;
 };
 
@@ -127,13 +123,13 @@ export const validateResetPasswordForm = ({ newPassword, confirmPassword }) => {
 
 const currentYear = new Date().getFullYear();
 
-// Mirrors backend/constants/car.constants.js MIN_CAR_YEAR — kept in sync
+// Mirrors backend/constants/car.constants.js MIN_CAR_YEAR   kept in sync
 // manually since this file has no access to the backend module. Update
 // both together if the minimum ever changes.
 const MIN_CAR_YEAR = 2005;
 
 /**
- * Mirrors validators/car.validator.js createCarSchema — required fields are
+ * Mirrors validators/car.validator.js createCarSchema   required fields are
  * enforced client-side; optional fields are only checked if the person
  * actually filled them in.
  */
@@ -150,8 +146,7 @@ export const validateCarForm = (values) => {
   if (!values.year) errors.year = tv("car.year.required");
   else if (values.year < MIN_CAR_YEAR)
     errors.year = tv("car.year.min", { min: MIN_CAR_YEAR });
-  else if (values.year > currentYear + 1)
-    errors.year = tv("car.year.future");
+  else if (values.year > currentYear + 1) errors.year = tv("car.year.future");
 
   if (
     values.price === "" ||
@@ -190,10 +185,7 @@ export const validateCarForm = (values) => {
     if (values.saleTime && !kabulWallTimeToUtcIso(values.saleTime)) {
       errors.saleTime = tv("car.saleTime.invalid");
     }
-    if (
-      values.lotNumber &&
-      values.lotNumber.trim().length > 40
-    ) {
+    if (values.lotNumber && values.lotNumber.trim().length > 40) {
       errors.lotNumber = tv("car.lotNumber.max", { max: 40 });
     }
     if (values.directLink) {

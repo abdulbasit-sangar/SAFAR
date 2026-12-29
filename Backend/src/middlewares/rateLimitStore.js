@@ -3,18 +3,18 @@
 // When REDIS_URL is set, every limiter gets its OWN GuardedRedisStore
 // instance (express-rate-limit forbids sharing one store across
 // limiters) backed by the single shared Redis client, each with a
-// distinct key prefix — so counters are shared across backend instances
+// distinct key prefix   so counters are shared across backend instances
 // and survive restarts, while limiters never see each other's buckets.
 // When REDIS_URL is unset, the default in-memory store is used
 // (previous behavior; server.js warns loudly about this in production).
 //
 // Failure policy (Redis unreachable), via RATE_LIMIT_FAIL_CLOSED:
-// - "false" (default): FAIL OPEN — the request is allowed and the outage
+// - "false" (default): FAIL OPEN   the request is allowed and the outage
 //   is logged loudly. Rationale: failing closed would let anyone deny
 //   all logins by disrupting Redis, and the primary brute-force defenses
 //   (per-account lockout, OTP attempt caps, refresh reuse detection)
 //   live in MongoDB and keep working regardless.
-// - "true": FAIL CLOSED — the bucket is reported as exceeded so the
+// - "true": FAIL CLOSED   the bucket is reported as exceeded so the
 //   limiter's own 429 handler runs (no 500s, no special error paths).
 // Either way, an in-memory fallback is deliberately NOT used on Redis
 // failure: it would silently pretend to protect while enforcing
@@ -52,7 +52,12 @@ const withTimeout = (promise, ms, label) => {
 };
 
 export class GuardedRedisStore extends RedisStore {
-  constructor({ prefix, sendCommand, failClosed = FAIL_CLOSED, commandTimeoutMs = COMMAND_TIMEOUT_MS }) {
+  constructor({
+    prefix,
+    sendCommand,
+    failClosed = FAIL_CLOSED,
+    commandTimeoutMs = COMMAND_TIMEOUT_MS,
+  }) {
     super({ prefix, sendCommand });
     // Explicit: also feeds express-rate-limit's per-request double-count
     // check, which keys off store.prefix.
@@ -60,7 +65,7 @@ export class GuardedRedisStore extends RedisStore {
     this.failClosed = failClosed;
     this.commandTimeoutMs = commandTimeoutMs;
     // RedisStore loads its Lua scripts eagerly via sendCommand. Before
-    // initRedis() runs (or when Redis is down) that load rejects — mark
+    // initRedis() runs (or when Redis is down) that load rejects   mark
     // it handled here so Node doesn't crash on an unhandled rejection.
     // retryableIncrement reloads the scripts on next use, so recovery is
     // automatic once Redis is reachable.
@@ -82,7 +87,11 @@ export class GuardedRedisStore extends RedisStore {
 
   async decrement(key) {
     try {
-      await withTimeout(super.decrement(key), this.commandTimeoutMs, `decrement ${key}`);
+      await withTimeout(
+        super.decrement(key),
+        this.commandTimeoutMs,
+        `decrement ${key}`,
+      );
     } catch (err) {
       console.error(`[rate-limit] Redis decrement failed: ${err.message}`);
     }
@@ -90,7 +99,11 @@ export class GuardedRedisStore extends RedisStore {
 
   async get(key) {
     try {
-      return await withTimeout(super.get(key), this.commandTimeoutMs, `get ${key}`);
+      return await withTimeout(
+        super.get(key),
+        this.commandTimeoutMs,
+        `get ${key}`,
+      );
     } catch (err) {
       console.error(`[rate-limit] Redis get failed: ${err.message}`);
       return undefined;
@@ -99,7 +112,11 @@ export class GuardedRedisStore extends RedisStore {
 
   async resetKey(key) {
     try {
-      await withTimeout(super.resetKey(key), this.commandTimeoutMs, `resetKey ${key}`);
+      await withTimeout(
+        super.resetKey(key),
+        this.commandTimeoutMs,
+        `resetKey ${key}`,
+      );
     } catch (err) {
       console.error(`[rate-limit] Redis resetKey failed: ${err.message}`);
     }

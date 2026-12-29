@@ -1,4 +1,4 @@
-# 🚀 Deployment Checklist — Car Marketplace Backend
+# 🚀 Deployment Checklist Car Marketplace Backend
 
 ## Before deploying, verify every item below.
 
@@ -22,9 +22,9 @@ Set ALL of these in your platform dashboard (Render / Railway). Never commit .en
 | `IMAGEKIT_URL_ENDPOINT`    | From ImageKit dashboard                                                                            |
 | `ADMIN_SETUP_TOKEN`        | Long random token used only for initial admin setup                                                |
 | `FRONTEND_URL`             | `https://your-frontend-domain.com` (no trailing slash)                                             |
-| `GOOGLE_CLIENT_ID`         | Google Cloud OAuth Web client ID (`...apps.googleusercontent.com`) — backend service only          |
-| `GOOGLE_CLIENT_SECRET`     | Google Cloud OAuth client secret — backend service only, never in frontend env                     |
-| `GOOGLE_REDIRECT_URI`      | `https://<your-backend-host>/api/sellers/google/callback` — must match Google Cloud exactly        |
+| `GOOGLE_CLIENT_ID`         | Google Cloud OAuth Web client ID (`...apps.googleusercontent.com`) backend service only            |
+| `GOOGLE_CLIENT_SECRET`     | Google Cloud OAuth client secret backend service only, never in frontend env                       |
+| `GOOGLE_REDIRECT_URI`      | `https://<your-backend-host>/api/sellers/google/callback` must match Google Cloud exactly          |
 | `IMAGEKIT_ORPHAN_GRACE_MS` | Optional; default `86400000` (24 hours) before an unreferenced `/cars` file is queued for deletion |
 
 ### Generate secure secrets (run locally):
@@ -33,7 +33,7 @@ Set ALL of these in your platform dashboard (Render / Railway). Never commit .en
 node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
-Run twice — use different values for ACCESS and REFRESH secrets.
+Run twice use different values for ACCESS and REFRESH secrets.
 
 ---
 
@@ -96,7 +96,7 @@ Switch Postman environment to Production URL and run:
 | `GET /`                               | `{ success: true, message: "Server running..." }` |
 | `POST /api/admin/login`               | `200` with `accessToken`                          |
 | `GET /api/cars`                       | `200` with cars array                             |
-| `POST /api/cars` (with image)         | `201` — image appears in ImageKit                 |
+| `POST /api/cars` (with image)         | `201` image appears in ImageKit                   |
 | `GET /api/cars/search?keyword=Toyota` | `200` with results                                |
 | Spam login 11 times                   | `429 Too Many Requests`                           |
 
@@ -112,17 +112,17 @@ Switch Postman environment to Production URL and run:
 
 ## 7. Security Checklist
 
-- [ ] `.env` is in `.gitignore` — confirmed not pushed to GitHub
-- [ ] `NODE_ENV=production` is set — disables stack traces in error responses
-- [ ] `helmet()` applied — visible in response headers (`X-Frame-Options` etc.)
-- [ ] Rate limiter active — test by spamming login endpoint
-- [ ] `mongoSanitize()` applied — `$` and `.` stripped from inputs
+- [ ] `.env` is in `.gitignore` confirmed not pushed to GitHub
+- [ ] `NODE_ENV=production` is set disables stack traces in error responses
+- [ ] `helmet()` applied visible in response headers (`X-Frame-Options` etc.)
+- [ ] Rate limiter active test by spamming login endpoint
+- [ ] `mongoSanitize()` applied `$` and `.` stripped from inputs
 - [ ] CORS restricted to frontend domain only
-- [ ] Passwords stored as bcrypt hashes — verify in Atlas (never plain text)
-- [ ] Refresh token in HttpOnly cookie — not visible in browser JS console
+- [ ] Passwords stored as bcrypt hashes verify in Atlas (never plain text)
+- [ ] Refresh token in HttpOnly cookie not visible in browser JS console
 - [ ] CSRF token header is sent on all state-changing requests
 - [ ] `GET /health/live` and `GET /health/ready` return expected status codes
-- [ ] Access token expiry: 15m — not days or weeks
+- [ ] Access token expiry: 15m not days or weeks
 
 ## 8. Initial Admin Setup
 
@@ -133,9 +133,9 @@ Switch Postman environment to Production URL and run:
 
 ## 9. USA Auction Cars
 
-- [ ] Set `AUCTION_SERVICE_FEE_CENTS` (default 20000 = USD 200), `AUCTION_SERVICE_FEE_CURRENCY` (default USD) and `AUCTION_SERVICE_FEE_POLICY_VERSION` (default `2026-11-20-v1`) — see `Backend/.env.example`
-- [ ] Confirm the Auction* indexes exist (`auctionvehicles`, `auctionrequests`, `auctionquotations`, `auctionbidrecords`, `auctionshipments`) — they are auto-created by `server.js` via `createIndexes()` on boot; no migration is needed (new collections)
+- [ ] Set `AUCTION_SERVICE_FEE_CENTS` (default 20000 = USD 200), `AUCTION_SERVICE_FEE_CURRENCY` (default USD) and `AUCTION_SERVICE_FEE_POLICY_VERSION` (default `2026-11-20-v1`) see `Backend/.env.example`
+- [ ] Confirm the Auction\* indexes exist (`auctionvehicles`, `auctionrequests`, `auctionquotations`, `auctionbidrecords`, `auctionshipments`) they are auto-created by `server.js` via `createIndexes()` on boot; no migration is needed (new collections)
 - [ ] Confirm the public guest endpoint `POST /api/auctions/:id/requests` works without a CSRF header (exempted like anonymous favorites) and is rate-limited to 10 requests / 15 min per IP
-- [ ] Confirm a vehicle with any customer request cannot be hard-deleted (409) — archive it instead
+- [ ] Confirm a vehicle with any customer request cannot be hard-deleted (409) archive it instead
 - [ ] Confirm public vehicle responses never contain the full VIN (only `vinLast4`), `adminNotes`, `createdBy` or `history`
 - [ ] Confirm bids can only be recorded against an `approved`, unexpired quotation and never above its approved maximum bid

@@ -54,7 +54,7 @@ const createLimiter = (windowMs, max, message, keyGenerator, storeName) => {
     },
   });
   // Exposed for observability/tests: which store (and key prefix) backs
-  // this limiter. Harmless — Express ignores extra function properties.
+  // this limiter. Harmless   Express ignores extra function properties.
   limiter.store = store;
   return limiter;
 };
@@ -99,7 +99,7 @@ export const searchLimiter = createLimiter(
   "search",
 );
 
-// Separate instances — do not reuse these across endpoints.
+// Separate instances   do not reuse these across endpoints.
 export const otpRequestLimiter = createLimiter(
   15 * 60 * 1000,
   5,

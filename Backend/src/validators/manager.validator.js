@@ -14,7 +14,7 @@ const validate = (schema) => (req, res, next) => {
   next();
 };
 
-// role is intentionally NOT a field here — it can never be submitted
+// role is intentionally NOT a field here   it can never be submitted
 // by the client. The backend hard-codes role: "manager".
 const registerManagerSchema = Joi.object({
   username: Joi.string().min(3).max(30).required(),
@@ -40,4 +40,6 @@ export const validateVerifyManagerEmail = validate(verifyManagerEmailSchema);
 const resendVerificationSchema = Joi.object({
   email: Joi.string().email().lowercase().trim().required(),
 });
-export const validateResendManagerVerification = validate(resendVerificationSchema);
+export const validateResendManagerVerification = validate(
+  resendVerificationSchema,
+);

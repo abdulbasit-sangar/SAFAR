@@ -4,12 +4,12 @@ import {
   InstagramIcon,
 } from "../../../shared/components/icons.jsx";
 
-// WhatsApp — the real WhatsApp mark: the phone handset inside the speech
+// WhatsApp   the real WhatsApp mark: the phone handset inside the speech
 // bubble. This is the Simple Icons WhatsApp glyph (CC0, verified against
 // the simple-icons repo), in the brand green. It replaces the generic
 // chat-bubble substitute the site used before. WhatsApp Business uses
 // the same glyph; its app badge adds a green rounded square behind it,
-// which this section deliberately does not use — no boxes.
+// which this section deliberately does not use   no boxes.
 const WhatsappBrandIcon = ({ className = "" }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <path
@@ -19,7 +19,7 @@ const WhatsappBrandIcon = ({ className = "" }) => (
   </svg>
 );
 
-// YouTube — the platform's own badge: a red rounded rectangle with a
+// YouTube   the platform's own badge: a red rounded rectangle with a
 // white play triangle. A fixed brand mark, so it carries its own colors
 // instead of following the site's icon color system.
 const YoutubeBrandIcon = ({ className = "" }) => (
@@ -29,12 +29,17 @@ const YoutubeBrandIcon = ({ className = "" }) => (
   </svg>
 );
 
-// TikTok — the note mark, drawn as a stem with a flag and a round head.
+// TikTok   the note mark, drawn as a stem with a flag and a round head.
 // TikTok's own logo is black on light backgrounds and white on dark
 // ones, so the note uses currentColor with the theme-flipping text-card
 // color: near-black in light mode, near-white in dark mode.
 const TikTokBrandIcon = ({ className = "" }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
     <path
       fillRule="evenodd"
       d="M14.7 2.5h1.3c1.2 2.5 3 4 5.5 4.2v3.1c-1.5 0-2.9-.4-4.1-1.1v6.7c0 3.7-2.6 6.1-5.9 6.1-3.2 0-5.7-2.3-5.7-5.2 0-2.7 2.2-4.8 5.1-5.1 1.1-.1 2.5.2 3.8 1ZM11.8 13.8c1.5 0 2.6 1.2 2.6 2.6 0 1.5-1.1 2.6-2.6 2.6-1.4 0-2.6-1.1-2.6-2.6 0-1.4 1.2-2.6 2.6-2.6Z"
@@ -42,7 +47,7 @@ const TikTokBrandIcon = ({ className = "" }) => (
   </svg>
 );
 
-// Telegram — the paper plane in the platform's blue, with a white fold
+// Telegram   the paper plane in the platform's blue, with a white fold
 // line from the tip to the center, as in the official mark.
 const TelegramBrandIcon = ({ className = "" }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
@@ -58,7 +63,7 @@ const TelegramBrandIcon = ({ className = "" }) => (
 
 // Facebook and WhatsApp keep the exact official links already used in
 // Footer.jsx. Instagram keeps its existing link. YouTube, TikTok and
-// Telegram link to each platform's home page for now — no Safar handles
+// Telegram link to each platform's home page for now   no Safar handles
 // for them were given, so no profile URLs are invented here. When the
 // handles exist, replace the href below with the profile URL, one line
 // each; nothing else needs to move.
@@ -108,7 +113,7 @@ const SOCIALS = [
 ];
 
 // Follow us, nothing else: the heading, then the six social icons in
-// their original colors, in ONE row on every device — the row never
+// their original colors, in ONE row on every device   the row never
 // wraps. The icons shrink as the screen gets smaller (44px on tablets
 // and desktops, 36px on small tablets, 28px on phones) and the gaps
 // shrink with them, so all six always fit the row with room to spare.

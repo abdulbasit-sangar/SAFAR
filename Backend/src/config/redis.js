@@ -7,7 +7,7 @@
 // - Connection is best-effort and NEVER blocks or crashes startup: a
 //   Redis outage must not take the API down. Per-request failures are
 //   governed by the rate-limit failure policy (see rateLimitStore.js).
-// - Reconnection uses bounded exponential backoff (capped at 5s) —
+// - Reconnection uses bounded exponential backoff (capped at 5s)
 //   never a hot retry loop.
 // - The 'error' listener is mandatory: without it, node-redis emits an
 //   unhandled 'error' event and the process crashes.
@@ -37,7 +37,7 @@ export const initRedis = async () => {
     });
   } catch (err) {
     console.error(
-      `[redis] invalid REDIS_URL (${err.message}) — rate limiting follows the configured failure policy`,
+      `[redis] invalid REDIS_URL (${err.message})   rate limiting follows the configured failure policy`,
     );
     client = null;
     return null;
@@ -53,11 +53,13 @@ export const initRedis = async () => {
   client
     .connect()
     .then(() =>
-      console.log("[redis] connected — rate limits are shared across instances"),
+      console.log(
+        "[redis] connected   rate limits are shared across instances",
+      ),
     )
     .catch((err) =>
       console.error(
-        `[redis] connection failed (${err.message}) — rate limiting follows the configured failure policy; will keep retrying`,
+        `[redis] connection failed (${err.message})   rate limiting follows the configured failure policy; will keep retrying`,
       ),
     );
   return client;
@@ -68,7 +70,7 @@ export const closeRedis = async () => {
   try {
     await client.quit();
   } catch {
-    // shutting down — nothing useful to do
+    // shutting down   nothing useful to do
   } finally {
     client = null;
   }

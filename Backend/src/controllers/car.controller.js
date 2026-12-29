@@ -44,7 +44,7 @@ import {
 // POST /api/cars
 export const createCar = asyncHandler(async (req, res) => {
   // createdBy is set from the authenticated JWT user (req.admin), never
-  // from the request body — see the Manager/Sub-Admin RBAC notes on
+  // from the request body   see the Manager/Sub-Admin RBAC notes on
   // Car.createdBy in car.model.js.
   const idempotencyKey = req.get("Idempotency-Key");
   const requestHash = hashListingRequest(req.body, req.files);
@@ -87,7 +87,7 @@ export const createCar = asyncHandler(async (req, res) => {
     );
   } catch (error) {
     // The Car document does NOT exist yet at this point (createCarService
-    // failed before or during Car.create()) — this is a genuine creation
+    // failed before or during Car.create())   this is a genuine creation
     // failure, so it's safe to mark the record failed. This write is
     // itself best-effort: if the same outage that caused `error` also
     // breaks this write, the record is simply left "processing" and its
@@ -124,7 +124,7 @@ export const createCar = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, { car }, "Car listed successfully"));
 });
 
-// GET /api/cars/creation-status/:key — recover a response after a client
+// GET /api/cars/creation-status/:key   recover a response after a client
 // disconnects after the backend has completed the operation.
 export const getCreationStatus = asyncHandler(async (req, res) => {
   const result = await getListingCreationStatus(req.admin._id, req.params.key);
@@ -202,14 +202,14 @@ export const toggleHideCar = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, { car }, msg));
 });
 
-// PATCH /api/cars/sold/:id — Sold Vehicle Indicator (Admin/Manager)
+// PATCH /api/cars/sold/:id   Sold Vehicle Indicator (Admin/Manager)
 export const toggleSoldCar = asyncHandler(async (req, res) => {
   const car = await toggleSoldCarService(req.params.id, req.admin);
   const msg = car.isSold ? "Car marked as sold" : "Car marked as available";
   return res.status(200).json(new ApiResponse(200, { car }, msg));
 });
 
-// GET /api/cars/admin/:id — Admin/Manager: one listing, hidden or not
+// GET /api/cars/admin/:id   Admin/Manager: one listing, hidden or not
 export const getAdminCarById = asyncHandler(async (req, res) => {
   const car = await getAdminCarByIdService(req.params.id, req.admin);
   return res
@@ -217,7 +217,7 @@ export const getAdminCarById = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, { car }, "Car fetched successfully"));
 });
 
-// PATCH /api/cars/:id — Admin/Manager: edit listing details
+// PATCH /api/cars/:id   Admin/Manager: edit listing details
 export const updateCar = asyncHandler(async (req, res) => {
   const car = await updateCarService(req.params.id, req.body, req.admin);
   return res
@@ -225,9 +225,13 @@ export const updateCar = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, { car }, "Car updated successfully"));
 });
 
-// PATCH /api/cars/features/:id — Vehicle Features System (Admin/Manager)
+// PATCH /api/cars/features/:id   Vehicle Features System (Admin/Manager)
 export const updateCarFeatures = asyncHandler(async (req, res) => {
-  const car = await updateCarFeaturesService(req.params.id, req.body.features, req.admin);
+  const car = await updateCarFeaturesService(
+    req.params.id,
+    req.body.features,
+    req.admin,
+  );
   return res
     .status(200)
     .json(
@@ -235,11 +239,11 @@ export const updateCarFeatures = asyncHandler(async (req, res) => {
     );
 });
 
-// PATCH /api/cars/images/:id — add one or more images (Admin/Manager)
-// multipart/form-data, field name "images" (same as create) — uploaded to
+// PATCH /api/cars/images/:id   add one or more images (Admin/Manager)
+// multipart/form-data, field name "images" (same as create)   uploaded to
 // ImageKit here, then appended to the car's existing image list.
-// PATCH /api/cars/images/:id — add one or more images (Admin/Manager)
-// multipart/form-data, field name "images" (same as create) — uploaded to
+// PATCH /api/cars/images/:id   add one or more images (Admin/Manager)
+// multipart/form-data, field name "images" (same as create)   uploaded to
 // ImageKit here, then appended to the car's existing image list.
 export const addCarImages = asyncHandler(async (req, res) => {
   if (!req.files || req.files.length === 0) {
@@ -298,8 +302,8 @@ export const replaceCarImages = asyncHandler(async (req, res) => {
   }
 });
 
-// DELETE /api/cars/images/:id — remove a single image by public_id (Admin/Manager)
-// Deletes from ImageKit AND the car document — never leaves an orphaned
+// DELETE /api/cars/images/:id   remove a single image by public_id (Admin/Manager)
+// Deletes from ImageKit AND the car document   never leaves an orphaned
 // upload in ImageKit's dashboard.
 export const removeCarImage = asyncHandler(async (req, res) => {
   const car = await removeCarImageService(req.params.id, req.body.public_id);
@@ -308,15 +312,18 @@ export const removeCarImage = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, { car }, "Image removed successfully"));
 });
 
-// PATCH /api/cars/images/:id/reorder — reorder existing images (Admin/Manager)
-// PATCH /api/cars/images/:id/reorder — reorder existing images (Admin/Manager)
+// PATCH /api/cars/images/:id/reorder   reorder existing images (Admin/Manager)
+// PATCH /api/cars/images/:id/reorder   reorder existing images (Admin/Manager)
 export const reorderCarImages = asyncHandler(async (req, res) => {
-  const car = await reorderCarImagesService(req.params.id, req.body.order, req.admin);
+  const car = await reorderCarImagesService(
+    req.params.id,
+    req.body.order,
+    req.admin,
+  );
   return res
     .status(200)
     .json(new ApiResponse(200, { car }, "Images reordered successfully"));
 });
-
 
 // Step 20: GET /api/cars/featured  (optimized homepage query)
 export const getFeaturedCars = asyncHandler(async (req, res) => {
@@ -334,7 +341,7 @@ import {
   upsertExpenseConfig,
 } from "../services/expenseConfig.service.js";
 
-// GET /api/cars/admin/expense-config — effective USA Auction Cars expense
+// GET /api/cars/admin/expense-config   effective USA Auction Cars expense
 // defaults (DB config merged over code defaults) + buyer-fee rule. Read by
 // the Create Listing form when the admin picks USA Auction Cars.
 export const getExpenseConfig = asyncHandler(async (req, res) => {
@@ -344,9 +351,9 @@ export const getExpenseConfig = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, config, "Expense config fetched successfully"));
 });
 
-// PUT /api/cars/admin/expense-config — superadmin only. Upserts the single
+// PUT /api/cars/admin/expense-config   superadmin only. Upserts the single
 // "default" config document (partial groups allowed). No admin UI edits
-// this yet — see the feature README for the request shape.
+// this yet   see the feature README for the request shape.
 export const updateExpenseConfig = asyncHandler(async (req, res) => {
   const config = await upsertExpenseConfig(req.body);
   return res
@@ -354,7 +361,7 @@ export const updateExpenseConfig = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, config, "Expense config updated successfully"));
 });
 
-// GET /api/cars/options — centralized dropdown options (brands, provinces,
+// GET /api/cars/options   centralized dropdown options (brands, provinces,
 // years, engineCC, plus the existing enum-backed fields). Public, no auth.
 // NOTE: registered before GET /api/cars/:id in car.routes.js so "options"
 // is never interpreted as a car ID.
@@ -375,7 +382,7 @@ export const deleteCar = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, result, "Car deleted successfully"));
 });
 
-// PATCH /api/cars/review/:id — superadmin approves/rejects a seller
+// PATCH /api/cars/review/:id   superadmin approves/rejects a seller
 // listing before it is published (reason required on reject).
 export const reviewCar = asyncHandler(async (req, res) => {
   const car = await reviewCarService(

@@ -1,4 +1,4 @@
-// VIN normalization — shared by the auction and standard-car flows.
+// VIN normalization   shared by the auction and standard-car flows.
 //
 // Real VINs are 5–17 letters/digits with no I, O or Q, but people paste
 // them with spaces or dashes ("1HG-CM82633A004352", "1HG CM82633A004352").

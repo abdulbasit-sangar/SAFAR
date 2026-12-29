@@ -6,7 +6,11 @@ import ActivityLog from "../models/activityLog.model.js";
 import { ApiError } from "../utils/apiHelpers.js";
 import { generateTokenPair } from "../utils/tokenUtils.js";
 import { hashSecret } from "../utils/otpUtils.js";
-import { notifyUser, notifySuperadmins, logActivity } from "./notification.service.js";
+import {
+  notifyUser,
+  notifySuperadmins,
+  logActivity,
+} from "./notification.service.js";
 import {
   sendSellerEmailCode,
   verifySellerEmailCodeService,
@@ -14,7 +18,7 @@ import {
 import { sendWelcomeEmailOnce } from "./welcomeEmail.service.js";
 
 // Sellers live in the Admin collection with role "seller" (legacy
-// "manager" accounts are the same people — see admin.model.js). This
+// "manager" accounts are the same people   see admin.model.js). This
 // reuses verifyJWT, token/session handling, password reset and
 // Car.createdBy instead of duplicating an auth system.
 
@@ -47,8 +51,11 @@ export const registerSellerService = async (
   const normalizedEmail = String(email).trim().toLowerCase();
   const existing = await Admin.findOne({ email: normalizedEmail });
   if (existing) {
-    // Generic on purpose — do not reveal which role owns the email.
-    throw new ApiError(409, "Registration could not be completed with these details");
+    // Generic on purpose   do not reveal which role owns the email.
+    throw new ApiError(
+      409,
+      "Registration could not be completed with these details",
+    );
   }
   let seller;
   try {
@@ -65,13 +72,16 @@ export const registerSellerService = async (
     });
   } catch (err) {
     if (err && err.code === 11000) {
-      throw new ApiError(409, "Registration could not be completed with these details");
+      throw new ApiError(
+        409,
+        "Registration could not be completed with these details",
+      );
     }
     throw err;
   }
   // The account exists either way; if the mail cannot go out (SMTP
   // down / not configured in production) say so honestly via codeSent
-  // instead of pretending — the seller can resend from the code step,
+  // instead of pretending   the seller can resend from the code step,
   // and signing in routes them back to it.
   let codeSent = false;
   try {
@@ -106,8 +116,13 @@ export const verifySellerEmailService = async ({ email, code }, deps = {}) => {
 // Authenticates/links/creates the seller WITHOUT issuing a session.
 // The OAuth callback stores a one-time handoff code on this record;
 // the session is issued when the SPA exchanges that code.
-export const authenticateGoogleSeller = async ({ googleId, email, name, avatarUrl }, deps = {}) => {
-  let seller = await Admin.findOne({ googleId }).select("+googleId +refreshToken");
+export const authenticateGoogleSeller = async (
+  { googleId, email, name, avatarUrl },
+  deps = {},
+) => {
+  let seller = await Admin.findOne({ googleId }).select(
+    "+googleId +refreshToken",
+  );
   if (!seller) {
     seller = await Admin.findOne({ email }).select("+googleId +refreshToken");
     if (seller && seller.role === "superadmin") {
@@ -120,7 +135,10 @@ export const authenticateGoogleSeller = async ({ googleId, email, name, avatarUr
     }
     if (seller) {
       if (seller.googleId && seller.googleId !== googleId) {
-        throw new ApiError(409, "This email is already linked to a different Google account.");
+        throw new ApiError(
+          409,
+          "This email is already linked to a different Google account.",
+        );
       }
       seller.googleId = googleId;
       if (!seller.authProviders?.includes("google")) {
@@ -144,7 +162,10 @@ export const authenticateGoogleSeller = async ({ googleId, email, name, avatarUr
       });
     } catch (err) {
       if (err && err.code === 11000) {
-        throw new ApiError(409, "Registration could not be completed with these details");
+        throw new ApiError(
+          409,
+          "Registration could not be completed with these details",
+        );
       }
       throw err;
     }
@@ -154,7 +175,12 @@ export const authenticateGoogleSeller = async ({ googleId, email, name, avatarUr
     return seller;
   }
   if (!seller.isActive) {
-    throw new ApiError(403, "Your account has been deactivated. Please contact the main admin.", [], "ACCOUNT_DEACTIVATED");
+    throw new ApiError(
+      403,
+      "Your account has been deactivated. Please contact the main admin.",
+      [],
+      "ACCOUNT_DEACTIVATED",
+    );
   }
   // Legacy manager signing in with Google becomes a verified seller
   // (they were already activated by the superadmin under the old flow).
@@ -175,7 +201,10 @@ export const authenticateGoogleSeller = async ({ googleId, email, name, avatarUr
   ) {
     seller.avatarUrl = avatarUrl;
   }
-  if (name && (!seller.username || seller.username === seller.email.split("@")[0])) {
+  if (
+    name &&
+    (!seller.username || seller.username === seller.email.split("@")[0])
+  ) {
     seller.username = name.slice(0, 80);
   }
   await seller.save({ validateBeforeSave: false });
@@ -195,14 +224,17 @@ export const createGoogleHandoff = async (seller, codeHash, expiresAt) => {
 // Exchanges a handoff code for a full session. Single-use: the stored
 // hash is cleared before the session is issued, expired or replayed
 // codes are rejected with the same generic message.
-export const exchangeGoogleHandoffService = async (code, { hashCode, matches }) => {
+export const exchangeGoogleHandoffService = async (
+  code,
+  { hashCode, matches },
+) => {
   const fail = () => {
     throw new ApiError(401, "Google sign-in failed. Please try again.");
   };
   if (!code || typeof code !== "string") fail();
-  const seller = await Admin.findOne({ googleHandoffHash: hashCode(code) }).select(
-    "+googleHandoffHash +googleHandoffExpiresAt +refreshToken",
-  );
+  const seller = await Admin.findOne({
+    googleHandoffHash: hashCode(code),
+  }).select("+googleHandoffHash +googleHandoffExpiresAt +refreshToken");
   if (!seller || !matches(code, seller.googleHandoffHash)) fail();
   const expired =
     !seller.googleHandoffExpiresAt ||
@@ -218,12 +250,22 @@ export const exchangeGoogleHandoffService = async (code, { hashCode, matches }) 
 
 // ─── Basic profile ─────────────────────────────────────────────────────
 const PROFILE_FIELDS = [
-  "username", "phone", "address", "city", "province",
-  "sellerType", "businessName", "businessDetails", "avatarUrl",
+  "username",
+  "phone",
+  "address",
+  "city",
+  "province",
+  "sellerType",
+  "businessName",
+  "businessDetails",
+  "avatarUrl",
 ];
 
 export const updateSellerProfileService = async (sellerId, data = {}) => {
-  const seller = await Admin.findOne({ _id: sellerId, role: { $in: ["seller", "manager"] } });
+  const seller = await Admin.findOne({
+    _id: sellerId,
+    role: { $in: ["seller", "manager"] },
+  });
   if (!seller) throw new ApiError(404, "Seller not found");
   for (const field of PROFILE_FIELDS) {
     if (data[field] !== undefined) seller[field] = data[field];
@@ -248,7 +290,8 @@ export const validateVerificationData = (data = {}) => {
     businessDetails: String(data.businessDetails || "").trim(),
   };
   if (clean.username.length < 2) errors.push("Full name is required");
-  if (!PHONE_PATTERN.test(clean.phone)) errors.push("A valid phone number is required");
+  if (!PHONE_PATTERN.test(clean.phone))
+    errors.push("A valid phone number is required");
   if (clean.address.length < 5) errors.push("Complete address is required");
   if (!clean.city) errors.push("City is required");
   if (!clean.province) errors.push("Province is required");
@@ -262,7 +305,10 @@ export const validateVerificationData = (data = {}) => {
 };
 
 export const submitVerificationService = async (sellerId, data, files = []) => {
-  const seller = await Admin.findOne({ _id: sellerId, role: { $in: ["seller", "manager"] } });
+  const seller = await Admin.findOne({
+    _id: sellerId,
+    role: { $in: ["seller", "manager"] },
+  });
   if (!seller) throw new ApiError(404, "Seller not found");
   if (seller.verificationStatus === "verified") {
     throw new ApiError(400, "Your seller account is already verified.");
@@ -340,7 +386,8 @@ export const listSellersService = async () => {
 };
 
 export const getSellerByIdService = async (id) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) throw new ApiError(404, "Seller not found");
+  if (!mongoose.Types.ObjectId.isValid(id))
+    throw new ApiError(404, "Seller not found");
   const seller = await Admin.findOne({ _id: id, role: { $in: SELLER_ROLES } });
   if (!seller) throw new ApiError(404, "Seller not found");
   return seller.toPublicJSON();
@@ -349,17 +396,29 @@ export const getSellerByIdService = async (id) => {
 const DECISIONS = {
   approve: { status: "verified", action: "seller.verification_approved" },
   reject: { status: "rejected", action: "seller.verification_rejected" },
-  needs_info: { status: "needs_info", action: "seller.verification_needs_info" },
+  needs_info: {
+    status: "needs_info",
+    action: "seller.verification_needs_info",
+  },
 };
 
-export const decideSellerVerificationService = async (admin, id, decision, reason = "") => {
+export const decideSellerVerificationService = async (
+  admin,
+  id,
+  decision,
+  reason = "",
+) => {
   const config = DECISIONS[decision];
   if (!config) throw new ApiError(400, "Invalid verification decision");
   const cleanReason = String(reason || "").trim();
   if (decision !== "approve" && !cleanReason) {
-    throw new ApiError(400, "A reason is required when rejecting or requesting more information.");
+    throw new ApiError(
+      400,
+      "A reason is required when rejecting or requesting more information.",
+    );
   }
-  if (!mongoose.Types.ObjectId.isValid(id)) throw new ApiError(404, "Seller not found");
+  if (!mongoose.Types.ObjectId.isValid(id))
+    throw new ApiError(404, "Seller not found");
   const seller = await Admin.findOne({ _id: id, role: { $in: SELLER_ROLES } });
   if (!seller) throw new ApiError(404, "Seller not found");
 
@@ -373,7 +432,8 @@ export const decideSellerVerificationService = async (admin, id, decision, reaso
   const messages = {
     approve: {
       title: "Seller account verified",
-      message: "Your seller account has been verified. You can now create listings; each listing is reviewed by admin before it is published.",
+      message:
+        "Your seller account has been verified. You can now create listings; each listing is reviewed by admin before it is published.",
     },
     reject: {
       title: "Seller verification rejected",
@@ -404,7 +464,8 @@ export const decideSellerVerificationService = async (admin, id, decision, reaso
 };
 
 export const setSellerActiveStatusService = async (admin, id, isActive) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) throw new ApiError(404, "Seller not found");
+  if (!mongoose.Types.ObjectId.isValid(id))
+    throw new ApiError(404, "Seller not found");
   const seller = await Admin.findOne({ _id: id, role: { $in: SELLER_ROLES } });
   if (!seller) throw new ApiError(404, "Seller not found");
   seller.isActive = isActive;
@@ -425,7 +486,8 @@ export const setSellerActiveStatusService = async (admin, id, isActive) => {
 };
 
 export const deleteSellerService = async (admin, id) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) throw new ApiError(404, "Seller not found");
+  if (!mongoose.Types.ObjectId.isValid(id))
+    throw new ApiError(404, "Seller not found");
   const seller = await Admin.findOne({ _id: id, role: { $in: SELLER_ROLES } });
   if (!seller) throw new ApiError(404, "Seller not found");
   await SellerDocument.deleteMany({ seller: seller._id });
@@ -444,7 +506,10 @@ export const getSellerDocumentService = async (sellerId, documentId) => {
   if (!mongoose.Types.ObjectId.isValid(documentId)) {
     throw new ApiError(404, "Document not found");
   }
-  const doc = await SellerDocument.findOne({ _id: documentId, seller: sellerId })
+  const doc = await SellerDocument.findOne({
+    _id: documentId,
+    seller: sellerId,
+  })
     .select("+data")
     .lean();
   if (!doc) throw new ApiError(404, "Document not found");
@@ -464,7 +529,9 @@ export const listNotificationsService = async (userId) => {
 export const markNotificationsReadService = async (userId, ids) => {
   const filter = { recipient: userId, isRead: false };
   if (Array.isArray(ids) && ids.length) {
-    filter._id = { $in: ids.filter((id) => mongoose.Types.ObjectId.isValid(id)) };
+    filter._id = {
+      $in: ids.filter((id) => mongoose.Types.ObjectId.isValid(id)),
+    };
   }
   await Notification.updateMany(filter, { $set: { isRead: true } });
   return listNotificationsService(userId);

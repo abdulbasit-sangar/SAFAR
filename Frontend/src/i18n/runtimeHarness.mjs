@@ -6,7 +6,11 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { createServer } from "vite";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const root = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const scenario = process.env.SCENARIO;
 const initialStorage = JSON.parse(process.env.STORAGE || "{}");
 
@@ -16,8 +20,18 @@ globalThis.localStorage = {
   getItem: (k) => (store.has(k) ? store.get(k) : null),
   setItem: (k, v) => store.set(k, v),
 };
-const meta = { content: "", setAttribute(_k, v) { this.content = v; } };
-const head = { children: [], appendChild(el) { this.children.push(el); } };
+const meta = {
+  content: "",
+  setAttribute(_k, v) {
+    this.content = v;
+  },
+};
+const head = {
+  children: [],
+  appendChild(el) {
+    this.children.push(el);
+  },
+};
 globalThis.document = {
   documentElement: { lang: "", dir: "" },
   head,
@@ -35,7 +49,12 @@ const snapshot = () => ({
   rtlFont: !!document.getElementById("rtl-font"),
 });
 
-const vite = await createServer({ root, server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const vite = await createServer({
+  root,
+  server: { middlewareMode: true },
+  appType: "custom",
+  logLevel: "error",
+});
 const load = (p) => vite.ssrLoadModule(p);
 const req = createRequire(root + "/");
 const React = req("react");
@@ -54,7 +73,13 @@ try {
     out.steps = [];
     for (const code of ["ps", "fa-AF", "en", "ps"]) {
       const ok = await setLanguage(code);
-      out.steps.push({ code, ok, language: i18n.language, home: i18n.t("nav.home", { ns: "layout" }), ...snapshot() });
+      out.steps.push({
+        code,
+        ok,
+        language: i18n.language,
+        home: i18n.t("nav.home", { ns: "layout" }),
+        ...snapshot(),
+      });
     }
     out.rejected = await setLanguage("fr");
     out.afterRejected = snapshot().stored;
@@ -62,7 +87,11 @@ try {
 
   if (scenario === "restore") {
     await initI18n();
-    out.state = { ...snapshot(), language: i18n.language, home: i18n.t("nav.home", { ns: "layout" }) };
+    out.state = {
+      ...snapshot(),
+      language: i18n.language,
+      home: i18n.t("nav.home", { ns: "layout" }),
+    };
   }
 
   if (scenario === "format") {
@@ -80,9 +109,15 @@ try {
         location: fmt.carLocation({ city: "Jalalabad", province: "Kabul" }),
         category: fmt.carLocation({ province: "From America to Herat" }),
         apiKnown: msgs.localizeApiMessage("Invalid email or password"),
-        apiPlural: msgs.localizeApiMessage("Upload at least 5 images to publish this listing."),
-        apiUnknown: msgs.localizeApiMessage("A message the backend adds tomorrow"),
-        validation: (await load("/src/shared/utils/validators.js")).validateLoginForm({ email: "", password: "" }),
+        apiPlural: msgs.localizeApiMessage(
+          "Upload at least 5 images to publish this listing.",
+        ),
+        apiUnknown: msgs.localizeApiMessage(
+          "A message the backend adds tomorrow",
+        ),
+        validation: (
+          await load("/src/shared/utils/validators.js")
+        ).validateLoginForm({ email: "", password: "" }),
       };
     }
   }
@@ -91,11 +126,23 @@ try {
     await initI18n();
     const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");
     const { ToastProvider } = await load("/src/store/ui/ToastContext.jsx");
-    const { FavoritesProvider } = await load("/src/store/favorites/FavoritesContext.jsx");
+    const { FavoritesProvider } = await load(
+      "/src/store/favorites/FavoritesContext.jsx",
+    );
     const { CarCard } = await load("/src/shared/components/CarCard.jsx");
-    const { SpecsGrid } = await load("/src/features/catalog/details/SpecsGrid.jsx");
+    const { SpecsGrid } = await load(
+      "/src/features/catalog/details/SpecsGrid.jsx",
+    );
     const wrap = (el, entry = "/") =>
-      h(MemoryRouter, { initialEntries: [entry] }, h(ToastProvider, null, h(AuthProvider, null, h(FavoritesProvider, null, el))));
+      h(
+        MemoryRouter,
+        { initialEntries: [entry] },
+        h(
+          ToastProvider,
+          null,
+          h(AuthProvider, null, h(FavoritesProvider, null, el)),
+        ),
+      );
     const render = (el) => renderToStaticMarkup(wrap(el));
     // Static price 5000 vs estimated total 7600: the two must never be
     // confused in the assertions, and the mileage (45,000 km) must not
@@ -127,7 +174,8 @@ try {
       images: [],
       saleTime: "2026-11-24T17:00:00Z",
       lotNumber: "68353936",
-      directLink: "https://www.copart.com/lot/68353936/clean-title-2020-nissan-pathfinder-s-pa-pittsburgh-south",
+      directLink:
+        "https://www.copart.com/lot/68353936/clean-title-2020-nissan-pathfinder-s-pa-pittsburgh-south",
       expenses: usaExpenses,
       expenseTotals: { totalEstimatedCost: 7600 },
     };
@@ -159,10 +207,17 @@ try {
         usaDefault: render(h(CarCard, { car: usaCar, variant: "default" })),
         // No stored totals: the card must compute the same total from expenses.
         usaNoStoredCompact: render(
-          h(CarCard, { car: { ...usaCar, expenseTotals: undefined }, variant: "compact" }),
+          h(CarCard, {
+            car: { ...usaCar, expenseTotals: undefined },
+            variant: "compact",
+          }),
         ),
-        normalCompact: render(h(CarCard, { car: normalCar, variant: "compact" })),
-        normalDefault: render(h(CarCard, { car: normalCar, variant: "default" })),
+        normalCompact: render(
+          h(CarCard, { car: normalCar, variant: "compact" }),
+        ),
+        normalDefault: render(
+          h(CarCard, { car: normalCar, variant: "default" }),
+        ),
         specsUsa: render(h(SpecsGrid, { car: usaCar })),
         specsNormal: render(h(SpecsGrid, { car: normalCar })),
       };
@@ -173,14 +228,30 @@ try {
     await initI18n();
     const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");
     const { ToastProvider } = await load("/src/store/ui/ToastContext.jsx");
-    const { FavoritesProvider } = await load("/src/store/favorites/FavoritesContext.jsx");
+    const { FavoritesProvider } = await load(
+      "/src/store/favorites/FavoritesContext.jsx",
+    );
     const { CarCard } = await load("/src/shared/components/CarCard.jsx");
-    const { UsaAuctionRow } = await load("/src/shared/components/UsaAuctionRow.jsx");
-    const { SpecsGrid } = await load("/src/features/catalog/details/SpecsGrid.jsx");
-    const FilterResultsPage = (await load("/src/features/catalog/filters/FilterResultsPage.jsx")).default;
+    const { UsaAuctionRow } = await load(
+      "/src/shared/components/UsaAuctionRow.jsx",
+    );
+    const { SpecsGrid } = await load(
+      "/src/features/catalog/details/SpecsGrid.jsx",
+    );
+    const FilterResultsPage = (
+      await load("/src/features/catalog/filters/FilterResultsPage.jsx")
+    ).default;
     const fmt = await load("/src/shared/utils/format.js");
     const wrap = (el, entry = "/") =>
-      h(MemoryRouter, { initialEntries: [entry] }, h(ToastProvider, null, h(AuthProvider, null, h(FavoritesProvider, null, el))));
+      h(
+        MemoryRouter,
+        { initialEntries: [entry] },
+        h(
+          ToastProvider,
+          null,
+          h(AuthProvider, null, h(FavoritesProvider, null, el)),
+        ),
+      );
     const render = (el) => renderToStaticMarkup(wrap(el));
     // Same money split as usaPrice (total 7600, winning bid 5000) so the
     // remaining price must be exactly 2600; the address / engine type /
@@ -211,7 +282,8 @@ try {
       images: [],
       saleTime: "2026-11-24T17:00:00Z",
       lotNumber: "68353936",
-      directLink: "https://www.copart.com/lot/68353936/clean-title-2020-nissan-pathfinder-s-pa-pittsburgh-south",
+      directLink:
+        "https://www.copart.com/lot/68353936/clean-title-2020-nissan-pathfinder-s-pa-pittsburgh-south",
       expenses: {
         copart: { winningBidPrice: 5000, buyerFee: 500 },
         usaTransport: { oceanShippingFee: 1200 },
@@ -250,16 +322,23 @@ try {
         rowNoProvider: render(h(UsaAuctionRow, { car: usaNoProvider })),
         rowNoAddress: render(h(UsaAuctionRow, { car: usaNoAddress })),
         cardUsa: render(h(CarCard, { car: usaCar, variant: "compact" })),
-        cardUsaNoAddress: render(h(CarCard, { car: usaNoAddress, variant: "default" })),
+        cardUsaNoAddress: render(
+          h(CarCard, { car: usaNoAddress, variant: "default" }),
+        ),
         specsUsa: render(h(SpecsGrid, { car: usaCar })),
         specsUsaNoAddress: render(h(SpecsGrid, { car: usaNoAddress })),
         normalCard: render(h(CarCard, { car: normalCar, variant: "compact" })),
         // The list itself only renders once the fetch effect runs, which
-        // SSR never does — so the page render here proves the USA page
+        // SSR never does   so the page render here proves the USA page
         // mounts with the row branch wired in (heading + no crash), while
         // the rows-vs-grid switch itself is covered by the row renders
         // above plus the branch in FilterResultsPage.jsx.
-        usaPage: render(h(FilterResultsPage, { fixedProvince: "USA Auction Cars", fixedTitle: "USA Auction Cars" })),
+        usaPage: render(
+          h(FilterResultsPage, {
+            fixedProvince: "USA Auction Cars",
+            fixedTitle: "USA Auction Cars",
+          }),
+        ),
         normalPage: render(h(FilterResultsPage, {})),
         helperUsa: fmt.publicCarLocation(usaCar),
         helperUsaNoAddress: fmt.publicCarLocation(usaNoAddress),
@@ -274,11 +353,19 @@ try {
     await initI18n();
     const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");
     const { ToastProvider } = await load("/src/store/ui/ToastContext.jsx");
-    const { ListingFormSections } = await load("/src/features/admin/listing-form/ListingFormSections.jsx");
-    const CreateListingPage = (await load("/src/features/admin/create-listing/CreateListingPage.jsx")).default;
+    const { ListingFormSections } = await load(
+      "/src/features/admin/listing-form/ListingFormSections.jsx",
+    );
+    const CreateListingPage = (
+      await load("/src/features/admin/create-listing/CreateListingPage.jsx")
+    ).default;
     const { EMPTY_EXPENSES } = await load("/src/shared/utils/expenseTotals.js");
     const wrap = (el, entry = "/") =>
-      h(MemoryRouter, { initialEntries: [entry] }, h(ToastProvider, null, h(AuthProvider, null, el)));
+      h(
+        MemoryRouter,
+        { initialEntries: [entry] },
+        h(ToastProvider, null, h(AuthProvider, null, el)),
+      );
     const render = (el) => renderToStaticMarkup(wrap(el));
     const noop = () => {};
     // Same shape as CreateListingPage's INITIAL_FORM, filled so every
@@ -331,7 +418,10 @@ try {
       conditions: ["Used"],
       mileageUnits: ["km", "miles"],
       provinces: ["Herat", "Kabul"],
-      locationGroups: { provinces: ["Herat", "Kabul"], specialLocations: ["USA Auction Cars"] },
+      locationGroups: {
+        provinces: ["Herat", "Kabul"],
+        specialLocations: ["USA Auction Cars"],
+      },
       featureGroups: [],
     };
     const sectionProps = (form) => ({
@@ -349,7 +439,7 @@ try {
         usa: render(h(ListingFormSections, sectionProps(usaForm))),
         normal: render(h(ListingFormSections, sectionProps(baseForm))),
         // No signed-in admin in the harness, so the page renders with its
-        // default form (Herat) — the "Add USA Auction Car" button shows.
+        // default form (Herat)   the "Add USA Auction Car" button shows.
         // The button's hidden-when-USA state cannot be exercised here:
         // the province only becomes USA via the draft-restore effect or a
         // user picking the location, and SSR runs neither.
@@ -362,7 +452,9 @@ try {
     await initI18n();
     const { AuthProvider } = await load("/src/store/auth/AuthContext.jsx");
     const { ToastProvider } = await load("/src/store/ui/ToastContext.jsx");
-    const { FavoritesProvider } = await load("/src/store/favorites/FavoritesContext.jsx");
+    const { FavoritesProvider } = await load(
+      "/src/store/favorites/FavoritesContext.jsx",
+    );
     const pages = {
       Home: "/src/features/catalog/home/HomePage.jsx",
       Listings: "/src/features/catalog/filters/FilterResultsPage.jsx",
@@ -374,7 +466,8 @@ try {
       Forgot: "/src/features/auth/forgot-password/ForgotPasswordPage.jsx",
       Dashboard: "/src/features/admin/dashboard/DashboardPage.jsx",
       Sellers: "/src/features/admin/sellers/SellersPage.jsx",
-      ManageListings: "/src/features/admin/manage-listings/ManageListingsPage.jsx",
+      ManageListings:
+        "/src/features/admin/manage-listings/ManageListingsPage.jsx",
       CreateListing: "/src/features/admin/create-listing/CreateListingPage.jsx",
       NotFound: "/src/app/router/NotFoundPage.jsx",
       Navbar: "/src/app/layout/Navbar.jsx",
@@ -383,16 +476,32 @@ try {
       LanguageList: "/src/shared/components/LanguageSwitcher.jsx",
     };
     const wrap = (el, entry = "/") =>
-      h(MemoryRouter, { initialEntries: [entry] }, h(ToastProvider, null, h(AuthProvider, null, h(FavoritesProvider, null, el))));
+      h(
+        MemoryRouter,
+        { initialEntries: [entry] },
+        h(
+          ToastProvider,
+          null,
+          h(AuthProvider, null, h(FavoritesProvider, null, el)),
+        ),
+      );
     const render = async (name, file) => {
       const mod = await load(file);
       const C = mod.default ?? mod.Navbar ?? mod.Footer ?? mod.AdminSidebar;
-      if (name === "LanguageList") return renderToStaticMarkup(wrap(h(mod.LanguageSwitcher, { variant: "list" })));
-      if (name === "AdminSidebar") return renderToStaticMarkup(wrap(h(mod.AdminSidebar, {})));
-      return renderToStaticMarkup(wrap(h(C), name === "Search" ? "/search?keyword=Toyota" : "/"));
+      if (name === "LanguageList")
+        return renderToStaticMarkup(
+          wrap(h(mod.LanguageSwitcher, { variant: "list" })),
+        );
+      if (name === "AdminSidebar")
+        return renderToStaticMarkup(wrap(h(mod.AdminSidebar, {})));
+      return renderToStaticMarkup(
+        wrap(h(C), name === "Search" ? "/search?keyword=Toyota" : "/"),
+      );
     };
     // CarDetailsPage needs a route param
-    const details = await load("/src/features/catalog/details/CarDetailsPage.jsx");
+    const details = await load(
+      "/src/features/catalog/details/CarDetailsPage.jsx",
+    );
     const specs = await load("/src/features/catalog/details/SpecsGrid.jsx");
     const status = await load("/src/shared/components/ImageCountStatus.jsx");
     const features = await load("/src/shared/components/FeaturesList.jsx");
@@ -402,28 +511,95 @@ try {
       await setLanguage(code);
       out.pages[code] = { ...{ doc: snapshot() }, html: {}, errors: {} };
       for (const [name, file] of Object.entries(pages)) {
-        try { out.pages[code].html[name] = await render(name, file); }
-        catch (e) { out.pages[code].errors[name] = String(e?.message || e).slice(0, 200); }
+        try {
+          out.pages[code].html[name] = await render(name, file);
+        } catch (e) {
+          out.pages[code].errors[name] = String(e?.message || e).slice(0, 200);
+        }
       }
       try {
-        out.pages[code].html.Details = renderToStaticMarkup(wrap(h(Routes, null, h(Route, { path: "/cars/:id", element: h(details.default) })), "/cars/abc123"));
-        const car = { brand: "Toyota", model: "Corolla", year: 2022, price: 15000, currency: "USD", mileage: 12000, mileageUnit: "km", condition: "Used", fuelType: "Petrol", bodyType: "Sedan", transmission: "Automatic", engineCC: 1800, province: "Kabul", city: "Kabul", vin: "1HGCM82633A004352", color: "White" };
-        out.pages[code].html.Specs = renderToStaticMarkup(wrap(h(specs.SpecsGrid, { car })));
-        out.pages[code].html.Features = renderToStaticMarkup(wrap(h(features.FeaturesList, { featureGroups: [{ group: "Safety", features: ["Airbags", "ABS", "360° Camera"] }, { group: "Off-Road & Drive", features: ["4x4"] }], selectedFeatures: ["Airbags", "ABS", "360° Camera", "4x4"] })));
-        out.pages[code].html.ImageStatusShort = renderToStaticMarkup(h(status.ImageCountStatus, { count: 3, needsPublish: true }));
-        out.pages[code].html.ImageStatusOk = renderToStaticMarkup(h(status.ImageCountStatus, { count: 7, needsPublish: true }));
-      } catch (e) { out.pages[code].errors.Extras = String(e?.message || e).slice(0, 200); }
+        out.pages[code].html.Details = renderToStaticMarkup(
+          wrap(
+            h(
+              Routes,
+              null,
+              h(Route, { path: "/cars/:id", element: h(details.default) }),
+            ),
+            "/cars/abc123",
+          ),
+        );
+        const car = {
+          brand: "Toyota",
+          model: "Corolla",
+          year: 2022,
+          price: 15000,
+          currency: "USD",
+          mileage: 12000,
+          mileageUnit: "km",
+          condition: "Used",
+          fuelType: "Petrol",
+          bodyType: "Sedan",
+          transmission: "Automatic",
+          engineCC: 1800,
+          province: "Kabul",
+          city: "Kabul",
+          vin: "1HGCM82633A004352",
+          color: "White",
+        };
+        out.pages[code].html.Specs = renderToStaticMarkup(
+          wrap(h(specs.SpecsGrid, { car })),
+        );
+        out.pages[code].html.Features = renderToStaticMarkup(
+          wrap(
+            h(features.FeaturesList, {
+              featureGroups: [
+                {
+                  group: "Safety",
+                  features: ["Airbags", "ABS", "360° Camera"],
+                },
+                { group: "Off-Road & Drive", features: ["4x4"] },
+              ],
+              selectedFeatures: ["Airbags", "ABS", "360° Camera", "4x4"],
+            }),
+          ),
+        );
+        out.pages[code].html.ImageStatusShort = renderToStaticMarkup(
+          h(status.ImageCountStatus, { count: 3, needsPublish: true }),
+        );
+        out.pages[code].html.ImageStatusOk = renderToStaticMarkup(
+          h(status.ImageCountStatus, { count: 7, needsPublish: true }),
+        );
+      } catch (e) {
+        out.pages[code].errors.Extras = String(e?.message || e).slice(0, 200);
+      }
     }
     // English strings (for the leak check in the test)
     const fs = await import("node:fs");
-    const ns = ["common", "layout", "home", "catalog", "auth", "admin", "validation", "options"];
+    const ns = [
+      "common",
+      "layout",
+      "home",
+      "catalog",
+      "auth",
+      "admin",
+      "validation",
+      "options",
+    ];
     out.english = [];
-    const walk = (o) => Object.values(o).forEach((v) => (typeof v === "object" ? walk(v) : out.english.push(v)));
-    for (const n of ns) walk(JSON.parse(fs.readFileSync(`${root}/src/locales/en/${n}.json`, "utf8")));
+    const walk = (o) =>
+      Object.values(o).forEach((v) =>
+        typeof v === "object" ? walk(v) : out.english.push(v),
+      );
+    for (const n of ns)
+      walk(
+        JSON.parse(fs.readFileSync(`${root}/src/locales/en/${n}.json`, "utf8")),
+      );
   }
 } catch (e) {
   out.fatal = String(e?.stack || e).slice(0, 800);
 }
 await vite.close();
 // Large output + process.exit() can truncate a piped stdout; exit on flush.
-process.stdout.write("@@RESULT@@" + JSON.stringify(out) + "\n", () => process.exit(0));
+process.stdout.write("@@RESULT@@" + JSON.stringify(out) + "\n", () =>
+  process.exit(0),
+);

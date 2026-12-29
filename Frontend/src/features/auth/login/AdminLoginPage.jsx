@@ -1,6 +1,6 @@
 import LoginPage from "./LoginPage.jsx";
 
-// Route: /admin/login — main admin (superadmin) only.
+// Route: /admin/login   main admin (superadmin) only.
 // A manager who tries here gets a 403 ROLE_MISMATCH from the backend and
 // no session is created.
 export default function AdminLoginPage() {

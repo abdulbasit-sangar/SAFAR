@@ -1,4 +1,4 @@
-# Netlify SPA fallback — client-side routing (React Router) needs every
+# Netlify SPA fallback   client-side routing (React Router) needs every
 # path to resolve to index.html; without this, a hard refresh on e.g.
 # deep catalog routes return a 404 from Netlify's static file server.
 /*  /index.html  200

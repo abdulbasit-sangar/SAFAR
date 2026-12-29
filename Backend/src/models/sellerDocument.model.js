@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 // Seller verification documents (ID / business licence scans).
-// Stored as private binary data in MongoDB — deliberately NOT on the
+// Stored as private binary data in MongoDB   deliberately NOT on the
 // public ImageKit pipeline used for car photos. The only read path is
 // the superadmin-only download endpoint; `data` is select:false so it
 // can never ride along in a profile/list response.

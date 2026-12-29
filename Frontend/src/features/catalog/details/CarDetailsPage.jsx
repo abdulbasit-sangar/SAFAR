@@ -45,7 +45,7 @@ export default function CarDetailsPage() {
 
   const [activeInfoTab, setActiveInfoTab] = useState("specification");
 
-  // A new car (e.g. via Similar Cars) must start back on Specification —
+  // A new car (e.g. via Similar Cars) must start back on Specification
   // otherwise a stale tab (auction/expenses) on a non-USA car renders an
   // empty panel, because those tabs do not exist for that car.
   useEffect(() => {

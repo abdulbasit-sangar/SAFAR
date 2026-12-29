@@ -1,9 +1,9 @@
 {
-"hero": {
+  "hero": {
     "eyebrow": "SAFAR VEHICLES MARKETPLACE",
     "titleA": "Find Your Next Car with",
     "titleB": "SAFAR",
-    "subtitle": "Explore imported cars, Dubai vehicles, upcoming arrivals, and USA auction cars—all in one place."
+    "subtitle": "Explore imported cars, Dubai vehicles, upcoming arrivals, and USA auction cars all in one place."
   },
 
   "search": {
@@ -62,7 +62,7 @@
   "how": {
     "eyebrow": "Simple Process",
     "title": "How It Works",
-    "subtitle": "Four straightforward steps from browsing to ownership — no complexity, no surprises.",
+    "subtitle": "Four straightforward steps from browsing to ownership   no complexity, no surprises.",
     "steps": {
       "browse": {
         "title": "Browse",
@@ -127,19 +127,19 @@
   "promoted": {
     "eyebrow": "Handpicked For You",
     "title": "Promoted Vehicles",
-    "subtitle": "Featured listings chosen by our team — swipe or use the arrows to explore them all.",
+    "subtitle": "Featured listings chosen by our team   swipe or use the arrows to explore them all.",
     "viewAll": "View all cars",
     "emptyTitle": "No promoted vehicles yet",
-    "emptyMessage": "Check back soon — new featured listings are added regularly."
+    "emptyMessage": "Check back soon   new featured listings are added regularly."
   },
   "membership": {
     "eyebrow": "Membership",
     "title": "Become a Safar Member",
-    "subtitle": "For a short time only, list unlimited cars for just $50 a month and reach buyers across Afghanistan. Choose the plan that fits you — our team guides you through the rest.",
+    "subtitle": "For a short time only, list unlimited cars for just $50 a month and reach buyers across Afghanistan. Choose the plan that fits you   our team guides you through the rest.",
     "popular": "Most popular",
     "limitedOffer": "Limited-time offer",
     "cta": "Start Membership",
-    "note": "Choose a plan to start on WhatsApp — our team will confirm the next steps with you directly.",
+    "note": "Choose a plan to start on WhatsApp   our team will confirm the next steps with you directly.",
     "whatsappMessage": "Hello Safar, I want to become a member with the {{plan}} plan. Please share the next steps.",
     "benefitsTitle": "Every membership includes",
     "plans": {
@@ -158,21 +158,21 @@
       "b1": "List unlimited cars to buyers across Afghanistan",
       "b2": "Keep your listings visible for the full membership period",
       "b3": "Direct support from the Safar team",
-      "b4": "A simple start — our team guides you step by step"
+      "b4": "A simple start   our team guides you step by step"
     }
   },
   "whatIs": {
     "eyebrow": "About Safar",
     "title": "Afghanistan's Home For Imported Cars",
-    "p1": "Safar is a vehicle marketplace built for Afghanistan. We promote **newly imported vehicles** — whether a car is **on the way from Dubai or America**, wherever it is right now, or already arrived. If it is coming to Afghanistan, Safar promotes it.",
-    "p2": "We promote **all existing cars** and **all coming new cars**. Every listing carries detailed specifications, clear pricing and location information, so you can compare options side by side and decide with confidence — no guesswork, no hidden details.",
-    "p3": "Whether you need a **reliable daily driver**, a **luxury import** or a **family SUV**, Safar connects you with the vehicle — and the people you can trust, from first search to final handover.",
+    "p1": "Safar is a vehicle marketplace built for Afghanistan. We promote **newly imported vehicles**   whether a car is **on the way from Dubai or America**, wherever it is right now, or already arrived. If it is coming to Afghanistan, Safar promotes it.",
+    "p2": "We promote **all existing cars** and **all coming new cars**. Every listing carries detailed specifications, clear pricing and location information, so you can compare options side by side and decide with confidence   no guesswork, no hidden details.",
+    "p3": "Whether you need a **reliable daily driver**, a **luxury import** or a **family SUV**, Safar connects you with the vehicle   and the people you can trust, from first search to final handover.",
     "cta": "View All Listings"
   },
   "followUs": {
     "eyebrow": "Stay Connected",
     "title": "Follow Us",
-    "subtitle": "New arrivals, price updates and cars on the way — see them first on our official channels.",
+    "subtitle": "New arrivals, price updates and cars on the way   see them first on our official channels.",
     "channels": {
       "facebook": {
         "action": "Follow on Facebook"

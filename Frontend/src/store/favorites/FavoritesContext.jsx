@@ -1,4 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   fetchFavorites,
   addFavorite as apiAddFavorite,
@@ -8,10 +15,10 @@ import {
 const FavoritesContext = createContext(null);
 
 /**
- * FavoritesProvider — loads the current device's favorited car IDs once on
+ * FavoritesProvider   loads the current device's favorited car IDs once on
  * mount and exposes optimistic add/remove. Backed entirely by the server
  * (GET/POST/DELETE /api/favorites, scoped by the anonymous X-Device-Id
- * header — see shared/utils/deviceId.js) so favorites persist across
+ * header   see shared/utils/deviceId.js) so favorites persist across
  * refreshes and repeat visits, not just frontend state.
  */
 export const FavoritesProvider = ({ children }) => {
@@ -26,7 +33,7 @@ export const FavoritesProvider = ({ children }) => {
         setFavoriteIds(new Set(favoritedCarIds || []));
       })
       .catch(() => {
-        // Favorites are a non-critical enhancement — fail silently and
+        // Favorites are a non-critical enhancement   fail silently and
         // leave the heart icons in their default (unfavorited) state
         // rather than blocking the rest of the site.
       })
@@ -38,13 +45,16 @@ export const FavoritesProvider = ({ children }) => {
     };
   }, []);
 
-  const isFavorited = useCallback((carId) => favoriteIds.has(carId), [favoriteIds]);
+  const isFavorited = useCallback(
+    (carId) => favoriteIds.has(carId),
+    [favoriteIds],
+  );
 
   const toggleFavorite = useCallback(
     async (carId) => {
       const wasFavorited = favoriteIds.has(carId);
 
-      // Optimistic update — flip immediately, roll back on failure.
+      // Optimistic update   flip immediately, roll back on failure.
       setFavoriteIds((prev) => {
         const next = new Set(prev);
         if (wasFavorited) next.delete(carId);
@@ -74,11 +84,16 @@ export const FavoritesProvider = ({ children }) => {
     [favoriteIds, isFavorited, toggleFavorite, ready],
   );
 
-  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
+  return (
+    <FavoritesContext.Provider value={value}>
+      {children}
+    </FavoritesContext.Provider>
+  );
 };
 
 export const useFavorites = () => {
   const ctx = useContext(FavoritesContext);
-  if (!ctx) throw new Error("useFavorites must be used within a FavoritesProvider");
+  if (!ctx)
+    throw new Error("useFavorites must be used within a FavoritesProvider");
   return ctx;
 };
