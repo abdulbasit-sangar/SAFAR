@@ -765,7 +765,7 @@ export const Navbar = () => {
         {/* Mobile search + filter row (below lg only), directly
               after the tabs. Search reuses the existing keyword
               search; Filter opens the real Filter & Sort sheet. */}
-        <div className="flex items-center gap-2 px-3 pb-2 pt-1.5 lg:hidden">
+        <div className="flex items-center gap-2 px-3 pb-1.5 pt-1 lg:hidden">
           <form
             onSubmit={handleSearchSubmit}
             className="relative min-w-0 flex-1"
@@ -784,15 +784,15 @@ export const Navbar = () => {
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
               placeholder={t("nav.searchPlaceholder")}
-              className="h-[38px] w-full rounded-full border border-card bg-card ps-9 pe-3 text-[13px] text-bone outline-none transition-[border-color,box-shadow] placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20"
+              className="h-[34px] w-full rounded-md border border-card bg-card ps-9 pe-3 text-[13px] text-bone outline-none transition-[border-color,box-shadow] placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20"
             />
           </form>
           <button
             type="button"
             onClick={handleFilterClick}
-            className="flex h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex h-[34px] shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-brand px-1.5 text-[11.5px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <FilterIcon className="h-4 w-4 text-white" aria-hidden="true" />
+            <FilterIcon className="h-3.5 w-3.5 text-white" aria-hidden="true" />
             {t("nav.filter")}
           </button>
         </div>
