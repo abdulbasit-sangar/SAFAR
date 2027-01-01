@@ -229,6 +229,30 @@ export default function FilterResultsPage({
     setPendingMileageSort(selection.mileageSort);
   };
 
+  // Header Filter button (mobile, below lg): on this page it fires
+  // "safar:open-filters"; from other pages it navigates here with
+  // ?openFilters=1. Either way the same Filter & Sort sheet opens,
+  // and the param is removed so refresh/back does not reopen it.
+  useEffect(() => {
+    const openSheet = () => {
+      syncPendingSort();
+      setMobilePanelOpen(true);
+    };
+    window.addEventListener("safar:open-filters", openSheet);
+    return () => window.removeEventListener("safar:open-filters", openSheet);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sort]);
+
+  useEffect(() => {
+    if (searchParams.get("openFilters") !== "1") return;
+    syncPendingSort();
+    setMobilePanelOpen(true);
+    const params = new URLSearchParams(searchParams);
+    params.delete("openFilters");
+    setSearchParams(params, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   // Inline filters (Make / Model / Year / Fuel Type / Transmission /
   // Body Type / Engine Type, on All Cars and every category page).
   // Picked values wait in `pendingFilters` until Search is clicked, so the
@@ -548,7 +572,7 @@ export default function FilterResultsPage({
   }, [listedCars, fixedProvince, sponsoredCars]);
 
   return (
-    <div className="container-listing pb-10 pt-[66px] sm:pb-14 sm:pt-[74px] lg:pt-[68px]">
+    <div className="container-listing pb-10 pt-2.5 sm:pb-14 sm:pt-2.5 lg:pt-[68px]">
       <div className="relative z-10 mb-8">
         {categoryTitle && (
           <section
@@ -706,7 +730,11 @@ export default function FilterResultsPage({
               syncPendingSort();
               setMobilePanelOpen(true);
             }}
-            className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm"
+            // Below lg the header Filter button (under the top tabs) opens
+            // this same sheet, so this duplicate button is hidden there;
+            // desktop keeps it exactly as before. The inline Search
+            // button stays: it applies the inline fields, a different job.
+            className="hidden h-11 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:gap-2 sm:px-4 sm:text-sm lg:inline-flex"
           >
             <FilterIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
             <span>

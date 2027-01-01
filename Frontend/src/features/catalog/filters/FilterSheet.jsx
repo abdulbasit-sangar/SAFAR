@@ -6,10 +6,11 @@ import { CloseIcon } from "../../../shared/components/icons.jsx";
 
 // Filter & Sort drawer: full-height panel sliding in from the inline-end
 // side (right in LTR, mirrored in RTL), starting directly below the
-// fixed navbar and extending to the bottom edge with no gaps. The top
-// offsets match the navbar heights exactly (50px mobile, 58px sm,
-// 52px lg   see Navbar.jsx); keep them in sync if the navbar changes.
-const NAVBAR_TOP_OFFSET = "top-[50px] sm:top-[58px] lg:top-[52px]";
+// navbar and extending to the bottom edge with no gaps. The top
+// offsets match the navbar heights exactly (128px below lg: logo
+// 42 + tabs 34 + search/filter 52; 52px lg   see Navbar.jsx); keep
+// them in sync if the navbar changes.
+const NAVBAR_TOP_OFFSET = "top-[128px] lg:top-[52px]";
 
 export const FilterSheet = ({
   open,

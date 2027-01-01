@@ -14,11 +14,10 @@ import {
   SignInIcon,
   SignUpIcon,
   HomeIcon,
-  CarFrontIcon,
-  WarehouseIcon,
-  CompassIcon,
+  PlusIcon,
+  FilterIcon,
 } from "../../shared/components/icons.jsx";
-import { useSellerAuth } from "../../store/auth/AuthContext.jsx";
+import { useAdminAuth, useSellerAuth } from "../../store/auth/AuthContext.jsx";
 import {
   LOCATION_ON_THE_WAY,
   dubaiCarsPath,
@@ -40,12 +39,27 @@ const NAV_LINKS = [
   { to: dubaiCarsPath(), labelKey: "nav.dubaiCars" },
 ];
 
-// Menu drawer links only: Imported Cars and USA Auction Cars. Home,
-// All Cars, Dubai Cars and On the Way already live in the bottom bar,
-// so they are not duplicated in the drawer.
-const MENU_LINKS = NAV_LINKS.filter((link) =>
-  ["nav.importedCars", "nav.usaAuctionCars"].includes(link.labelKey),
-);
+// Mobile top tab row (below lg only), in the approved order. Text
+// only, no icons. Desktop keeps NAV_LINKS + OnTheWayDropdown above.
+const MOBILE_TABS = [
+  { to: "/", labelKey: "nav.home" },
+  { to: "/listings", labelKey: "nav.allCars" },
+  { to: "/imported-cars", labelKey: "nav.importedCars" },
+  { to: dubaiCarsPath(), labelKey: "nav.dubaiCars" },
+  { to: usaAuctionCarsPath(), labelKey: "nav.usaAuctionCars" },
+];
+
+// Routes that render FilterResultsPage, where the header Filter
+// button opens that page's real Filter & Sort sheet in place.
+const FILTER_PAGE_PATHS = [
+  "/listings",
+  "/imported-cars",
+  "/dubai-cars",
+  "/usa-auction-cars",
+];
+const isFilterPage = (pathname) =>
+  FILTER_PAGE_PATHS.includes(pathname) ||
+  pathname.startsWith("/on-the-way/");
 
 const ON_THE_WAY_LINKS = [
   {
@@ -73,14 +87,6 @@ const navLinkClass = ({ isActive }) =>
     isActive
       ? "text-brass-dark after:opacity-100"
       : "text-ash hover:text-bone after:opacity-0",
-  );
-
-const mobileNavLinkClass = ({ isActive }) =>
-  clsx(
-    "flex items-center justify-start gap-2.5 rounded-xl px-4 py-3 text-[15px] font-medium tracking-tight transition-all duration-200",
-    isActive
-      ? "bg-brass/10 text-brass-dark"
-      : "text-bone hover:bg-graphite-100 active:scale-[0.98]",
   );
 
 const splitPath = (to) => {
@@ -118,22 +124,34 @@ const CategoryNavLink = ({ to, label, className, onClick }) => {
 // Mobile bottom navigation item (below lg only): icon in a pill with
 // the label under it, brand blue when active. Equal columns, labels
 // truncate safely at 320px in every language.
-const BottomNavItem = ({ to, label, icon: Icon, isActive, onClick, ariaExpanded }) => {
+const BottomNavItem = ({
+  to,
+  label,
+  icon: Icon,
+  isActive,
+  onClick,
+  ariaExpanded,
+  badgeCount = 0,
+}) => {
   const content = (
     <>
       <span
         className={clsx(
-          "flex items-center justify-center rounded-full px-3 py-0 transition-colors",
+          "relative flex items-center justify-center rounded-full px-3 py-0 transition-colors",
           isActive && "bg-brass/15",
         )}
       >
         <Icon className="h-5 w-5 text-current" aria-hidden="true" />
+        <FavoritesBadge
+          count={badgeCount}
+          className="absolute -end-1 -top-1.5 scale-90"
+        />
       </span>
       <span className="max-w-full truncate whitespace-nowrap">{label}</span>
     </>
   );
   const className = clsx(
-    "flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[10px] font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass",
+    "flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[10px] font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass",
     isActive ? "text-brass-dark" : "text-ash hover:text-bone",
   );
 
@@ -206,15 +224,14 @@ const FavoritesIconLink = ({ count }) => {
   );
 };
 
-const AccountLink = ({ drawer = false, onNavigate }) => {
+const AccountLink = () => {
   const { openAuth } = useAuthModal();
   const { t } = useTranslation("layout");
   const { isAuthenticated } = useSellerAuth();
   // Logged-out Sign in / Sign up dropdown   same mechanism as
   // OnTheWayDropdown below. Hover/focus opens it on desktop; tapping
   // toggles it on touch screens. Clicking the Account icon itself
-  // never navigates anywhere when logged out. Signed-in sellers and
-  // the mobile drawer keep the plain link exactly as before.
+  // never navigates anywhere when logged out.
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
   const location = useLocation();
@@ -240,58 +257,6 @@ const AccountLink = ({ drawer = false, onNavigate }) => {
   useEffect(() => {
     setOpen(false);
   }, [location.pathname, location.search]);
-
-  if (drawer) {
-    if (isAuthenticated) {
-      return (
-        <NavLink
-          to="/seller/dashboard"
-          className={mobileNavLinkClass}
-          onClick={onNavigate}
-        >
-          <UserIcon
-            className="h-5 w-5 shrink-0 text-current"
-            aria-hidden="true"
-          />
-          <span>{t("nav.account")}</span>
-        </NavLink>
-      );
-    }
-    // Signed out: Sign In / Sign Up open the centered auth window
-    // over the current page instead of navigating away.
-    return (
-      <>
-        <button
-          type="button"
-          className={`${mobileNavLinkClass({ isActive: false })} w-full text-start`}
-          onClick={() => {
-            onNavigate?.();
-            openAuth("signIn");
-          }}
-        >
-          <SignInIcon
-            className="h-5 w-5 shrink-0 text-current"
-            aria-hidden="true"
-          />
-          <span>{t("nav.signIn")}</span>
-        </button>
-        <button
-          type="button"
-          className={`${mobileNavLinkClass({ isActive: false })} w-full text-start`}
-          onClick={() => {
-            onNavigate?.();
-            openAuth("signUp");
-          }}
-        >
-          <SignUpIcon
-            className="h-5 w-5 shrink-0 text-current"
-            aria-hidden="true"
-          />
-          <span>{t("nav.signUp")}</span>
-        </button>
-      </>
-    );
-  }
 
   const accountLink = (
     <NavLink
@@ -480,10 +445,12 @@ const OnTheWayDropdown = () => {
 export const Navbar = () => {
   const { t } = useTranslation("layout");
   const [open, setOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
-  const searchInputRef = useRef(null);
-  const bottomNavRef = useRef(null);
+  const topNavRef = useRef(null);
+  const tabsRef = useRef(null);
+  const { openAuth } = useAuthModal();
+  const sellerAuth = useSellerAuth();
+  const adminAuth = useAdminAuth();
   const location = useLocation();
   // On the Way sheet state is tied to the current route, so it closes
   // by itself on any navigation (pick, back/forward, deep link).
@@ -510,7 +477,6 @@ export const Navbar = () => {
   const favoritesCount = favoriteIds?.size ?? 0;
 
   useEscapeKey(() => setOpen(false), open);
-  useEscapeKey(() => setSearchOpen(false), searchOpen);
   useEscapeKey(() => setOnTheWayOpen(false), onTheWayOpen);
 
   // On the Way sheet also closes on outside tap.
@@ -518,7 +484,7 @@ export const Navbar = () => {
     if (!onTheWayOpen) return undefined;
 
     const handleOutside = (event) => {
-      if (!bottomNavRef.current?.contains(event.target)) {
+      if (!topNavRef.current?.contains(event.target)) {
         setOnTheWayOpen(false);
       }
     };
@@ -533,7 +499,7 @@ export const Navbar = () => {
   }, [onTheWayOpen, setOnTheWayOpen]);
 
   useEffect(() => {
-    if (!open && !searchOpen) return undefined;
+    if (!open) return undefined;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -541,13 +507,15 @@ export const Navbar = () => {
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, searchOpen]);
+  }, [open]);
 
+  // Keep the active top tab visible inside the scrollable tab row
+  // (deep links to Dubai / USA Auction / On the Way start scrolled).
   useEffect(() => {
-    if (searchOpen) {
-      requestAnimationFrame(() => searchInputRef.current?.focus());
-    }
-  }, [searchOpen]);
+    tabsRef.current
+      ?.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [routeKey]);
 
   const handleSearchSubmit = (event) => {
     event.preventDefault();
@@ -557,33 +525,82 @@ export const Navbar = () => {
     if (!trimmed) return;
 
     navigate(`/search?keyword=${encodeURIComponent(trimmed)}`);
-    setSearchOpen(false);
     setOpen(false);
     setKeyword("");
   };
 
+  // Header Filter button: on a listing page it opens that page's
+  // real Filter & Sort sheet in place; anywhere else it goes to All
+  // Cars and opens the sheet there. Never a decorative button.
+  const handleFilterClick = () => {
+    setOnTheWayOpen(false);
+    if (isFilterPage(location.pathname)) {
+      window.dispatchEvent(new CustomEvent("safar:open-filters"));
+    } else {
+      navigate("/listings?openFilters=1");
+    }
+  };
+
+  // Sell (bottom centre): no account -> Create Account first;
+  // signed-in seller not verified -> verification step; verified
+  // seller -> dashboard. A superadmin-only session goes to the
+  // admin dashboard instead of the seller flow.
+  const handleSellClick = () => {
+    if (sellerAuth.isChecking || adminAuth.isChecking) return;
+    if (sellerAuth.isAuthenticated) {
+      navigate(
+        sellerAuth.user?.verificationStatus === "verified"
+          ? "/seller/dashboard"
+          : "/seller/verification",
+      );
+    } else if (adminAuth.isAuthenticated) {
+      navigate("/admin/dashboard");
+    } else {
+      openAuth("signUp");
+    }
+  };
+
+  const handleAccountClick = () => {
+    if (sellerAuth.isChecking || adminAuth.isChecking) return;
+    if (sellerAuth.isAuthenticated) navigate("/seller/dashboard");
+    else if (adminAuth.isAuthenticated) navigate("/admin/dashboard");
+    else openAuth("signIn");
+  };
+
+  const onTheWayActive = ON_THE_WAY_LINKS.some((link) =>
+    isCategoryActive(location, link.to),
+  );
+  const mobileTabClass = (isActive) =>
+    clsx(
+      "relative flex h-[34px] shrink-0 items-center whitespace-nowrap px-2.5 text-[13px] font-medium transition-colors after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brass after:transition-opacity",
+      isActive
+        ? "text-brass-dark after:opacity-100"
+        : "text-ash hover:text-bone after:opacity-0",
+    );
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    // Below lg the header is sticky (in flow, so the taller logo +
+    // tabs + search stack never covers page content); desktop keeps
+    // the fixed navbar exactly as before.
+    <header className="sticky top-0 z-50 lg:fixed lg:inset-x-0">
       {/* Full-width navbar   edge to edge, no floating pill. */}
-      <div className="glass-nav">
-        <div className="container-listing grid h-[56px] grid-cols-[1fr_auto_1fr] items-start gap-2 pt-[10px] sm:h-[64px] sm:gap-3 sm:pt-[13px] lg:flex lg:h-[58px] lg:justify-between lg:gap-3 lg:pt-[12px]">
-          {/* Logo: centered, and the only thing on the mobile top bar.
-                Everything else lives in the bottom bar / Menu drawer.
-                Desktop keeps the logo at the start exactly as before. */}
+      <div ref={topNavRef} className="glass-nav relative">
+        <div className="container-listing flex h-[42px] items-center justify-center lg:h-[58px] lg:items-start lg:justify-between lg:gap-3 lg:pt-[12px]">
+          {/* Logo: centered on mobile, at the start on desktop. */}
           <NavLink
             to="/"
-            className="col-start-2 mt-1 flex shrink-0 items-center justify-self-center self-start lg:mt-0"
+            className="flex shrink-0 items-center lg:self-start"
             onClick={() => setOpen(false)}
           >
             <img
               src={logoLight}
               alt={t("nav.logoAlt")}
-              className="logo-light h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
+              className="logo-light h-7 w-auto object-contain lg:h-8 xl:h-9"
             />
             <img
               src={logoDark}
               alt={t("nav.logoAlt")}
-              className="logo-dark h-7 w-auto object-contain sm:h-8 lg:h-8 xl:h-9"
+              className="logo-dark h-7 w-auto object-contain lg:h-8 xl:h-9"
             />
           </NavLink>
 
@@ -612,9 +629,9 @@ export const Navbar = () => {
             <OnTheWayDropdown />
           </nav>
 
-          {/* Desktop tools only. Below lg nothing shows on top except
-                the centered logo; search, language, theme, account and
-                favorites are in the Menu drawer. */}
+          {/* Desktop tools only. Below lg the top shows the centered
+                logo, the tab row and search/filter; language and
+                theme live in the Menu drawer. */}
           <div className="hidden shrink-0 items-center gap-0.5 sm:gap-1 lg:flex">
             {/* Desktop search field: constant width per breakpoint,
                   stepping down with the rest of the navbar so items
@@ -648,8 +665,117 @@ export const Navbar = () => {
             <AccountLink />
 
             <FavoritesIconLink count={favoritesCount} />
-
           </div>
+        </div>
+
+        {/* Mobile top tabs (below lg only): one row, text only, no
+              icons, horizontally scrollable, active blue underline.
+              On the Way Cars opens the small America/Dubai sheet. */}
+        <nav
+          ref={tabsRef}
+          className="flex overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
+          aria-label={t("nav.mobileNavigation")}
+        >
+          {MOBILE_TABS.map((tab) => {
+            const isActive =
+              tab.to === "/"
+                ? location.pathname === "/"
+                : isCategoryActive(location, tab.to);
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                data-active={isActive}
+                aria-current={isActive ? "page" : undefined}
+                className={mobileTabClass(isActive)}
+                onClick={() => setOnTheWayOpen(false)}
+              >
+                {t(tab.labelKey)}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            data-active={onTheWayActive}
+            aria-haspopup="true"
+            aria-expanded={onTheWayOpen}
+            className={mobileTabClass(onTheWayActive)}
+            onClick={() => setOnTheWayOpen((value) => !value)}
+          >
+            {t("nav.onTheWayCars")}
+            <ChevronDownIcon
+              className={clsx(
+                "ms-0.5 h-3 w-3 shrink-0 transition-transform duration-200",
+                onTheWayOpen && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </button>
+        </nav>
+
+        {/* On the Way sheet: small popover under the tab row, fairly
+              small radius, anchored to the end side. */}
+        <div
+          className={clsx(
+            "absolute end-3 top-[calc(100%+4px)] z-50 w-48 max-w-[calc(100vw-24px)] rounded-md glass-panel-strong p-1 shadow-lg transition-all duration-200 lg:hidden",
+            onTheWayOpen
+              ? "pointer-events-auto translate-y-0 opacity-100"
+              : "pointer-events-none -translate-y-1 opacity-0",
+          )}
+          role="menu"
+          aria-hidden={!onTheWayOpen}
+        >
+          {ON_THE_WAY_LINKS.map((link) => (
+            <CategoryNavLink
+              key={link.to}
+              to={link.to}
+              label={t(link.labelKey)}
+              onClick={() => setOnTheWayOpen(false)}
+              className={({ isActive }) =>
+                clsx(
+                  "flex min-h-9 items-center rounded px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+                  isActive
+                    ? "bg-brass/10 text-brass-dark"
+                    : "text-bone hover:bg-graphite-100",
+                )
+              }
+            />
+          ))}
+        </div>
+
+        {/* Mobile search + filter row (below lg only), directly
+              after the tabs. Search reuses the existing keyword
+              search; Filter opens the real Filter & Sort sheet. */}
+        <div className="flex items-center gap-2 px-3 pb-2 pt-1.5 lg:hidden">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative min-w-0 flex-1"
+            role="search"
+          >
+            <label htmlFor="mobile-navbar-search-input" className="sr-only">
+              {t("nav.searchCars")}
+            </label>
+            <SearchIcon
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash"
+              aria-hidden="true"
+            />
+            <input
+              id="mobile-navbar-search-input"
+              type="search"
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder={t("nav.searchPlaceholder")}
+              className="h-[38px] w-full rounded-full border border-card bg-card ps-9 pe-3 text-[13px] text-bone outline-none transition-[border-color,box-shadow] placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20"
+            />
+          </form>
+          <button
+            type="button"
+            onClick={handleFilterClick}
+            className="flex h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <FilterIcon className="h-4 w-4 text-white" aria-hidden="true" />
+            {t("nav.filter")}
+          </button>
         </div>
       </div>
 
@@ -668,7 +794,7 @@ export const Navbar = () => {
       {/* Mobile Slide-out Navigation */}
       <nav
         className={clsx(
-          "fixed inset-y-0 end-0 z-50 flex h-dvh w-[min(82%,320px)] flex-col overflow-hidden glass-panel-strong transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          "fixed inset-y-0 end-0 z-50 flex h-dvh w-[min(78%,280px)] flex-col overflow-hidden glass-panel-strong transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
           open
             ? "translate-x-0 shadow-2xl"
             : "ltr:translate-x-full rtl:-translate-x-full",
@@ -678,7 +804,7 @@ export const Navbar = () => {
         onClick={(event) => event.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-card px-3 py-3 sm:px-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-card px-3 py-2.5">
           <NavLink
             to="/"
             className="flex shrink-0 items-center"
@@ -688,12 +814,12 @@ export const Navbar = () => {
             <img
               src={logoLight}
               alt={t("nav.logoAlt")}
-              className="logo-light h-8 w-auto object-contain"
+              className="logo-light h-7 w-auto object-contain"
             />
             <img
               src={logoDark}
               alt={t("nav.logoAlt")}
-              className="logo-dark h-8 w-auto object-contain"
+              className="logo-dark h-7 w-auto object-contain"
             />
           </NavLink>
 
@@ -708,79 +834,18 @@ export const Navbar = () => {
           </button>
         </div>
 
-        {/* Scrollable Drawer Content */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4 sm:py-4">
-          <div className="mt-1 flex flex-col gap-2">
-            {MENU_LINKS.map((link) =>
-              link.to === "/" ? (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.end}
-                  className={mobileNavLinkClass}
-                  onClick={() => setOpen(false)}
-                  tabIndex={open ? 0 : -1}
-                >
-                  <span>{t(link.labelKey)}</span>
-
-                  <span
-                    className="ms-auto inline-block text-ash rtl:-scale-x-100"
-                    aria-hidden="true"
-                  >
-                    ↗
-                  </span>
-                </NavLink>
-              ) : (
-                <CategoryNavLink
-                  key={link.to}
-                  to={link.to}
-                  label={t(link.labelKey)}
-                  onClick={() => setOpen(false)}
-                  className={mobileNavLinkClass}
-                />
-              ),
-            )}
-
-            <AccountLink drawer onNavigate={() => setOpen(false)} />
-
-            {/* Other navbar tools: search, favorites, language and
-                  theme. No bottom-bar items are duplicated here. */}
-            <div className="my-2 border-t border-card" aria-hidden="true" />
-
-            <button
-              type="button"
-              className={`${mobileNavLinkClass({ isActive: false })} w-full text-start`}
-              onClick={() => {
-                setOpen(false);
-                setSearchOpen(true);
-              }}
-            >
-              <SearchIcon
-                className="h-5 w-5 shrink-0 text-current"
-                aria-hidden="true"
-              />
-              <span>{t("nav.search")}</span>
-            </button>
-
-            <NavLink
-              to={FAVORITES_PATH}
-              className={mobileNavLinkClass}
-              onClick={() => setOpen(false)}
-            >
-              <HeartIcon
-                className="h-5 w-5 shrink-0 text-current"
-                aria-hidden="true"
-              />
-              <span>{t("nav.favorites")}</span>
-              <FavoritesBadge count={favoritesCount} className="ms-auto" />
-            </NavLink>
-
-            <div className="px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-[0.2em] text-ash">
+        {/* Menu holds only settings: language and theme. Tabs live
+              in the top row; Home, Favorite, Sell and Account live
+              in the bottom row; search/filter live under the tabs.
+              Nothing is duplicated here. */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+          <div className="flex flex-col gap-1">
+            <div className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ash">
               {t("nav.language")}
             </div>
             <LanguageSwitcher variant="list" />
 
-            <div className="mt-1 flex items-center justify-between rounded-xl px-4 py-2 text-[15px] font-medium text-bone">
+            <div className="mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-bone">
               <span>{t("nav.theme")}</span>
               <ThemeToggle />
             </div>
@@ -788,41 +853,12 @@ export const Navbar = () => {
         </div>
       </nav>
 
-      {/* Mobile bottom navigation (below lg only). Desktop keeps the
-            top navbar exactly as before. z-30 sits below the drawer
-            overlay (z-40), drawer (z-50), search (z-60), auth (z-70)
-            and filter sheet (z-90), so every modal covers it. */}
-      <div ref={bottomNavRef} className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
-        {/* On the Way sheet: the two routes, above the bar. Compact
-              popover anchored to the end side, fairly small radius. */}
-        <div
-          className={clsx(
-            "absolute end-3 bottom-[calc(100%+6px)] w-48 max-w-[calc(100vw-24px)] rounded-md glass-panel-strong p-1 shadow-lg transition-all duration-200",
-            onTheWayOpen
-              ? "pointer-events-auto translate-y-0 opacity-100"
-              : "pointer-events-none translate-y-2 opacity-0",
-          )}
-          role="menu"
-          aria-hidden={!onTheWayOpen}
-        >
-          {ON_THE_WAY_LINKS.map((link) => (
-            <CategoryNavLink
-              key={link.to}
-              to={link.to}
-              label={t(link.labelKey)}
-              onClick={() => setOnTheWayOpen(false)}
-              className={({ isActive }) =>
-                clsx(
-                  "flex min-h-10 items-center rounded px-2.5 py-2 text-[13px] font-medium transition-colors",
-                  isActive
-                    ? "bg-brass/10 text-brass-dark"
-                    : "text-bone hover:bg-graphite-100",
-                )
-              }
-            />
-          ))}
-        </div>
-
+      {/* Mobile bottom navigation (below lg only): Home, Favorite,
+            Sell, Account, Menu. Desktop keeps the top navbar exactly
+            as before. z-30 sits below the drawer overlay (z-40),
+            drawer (z-50), auth (z-70) and filter sheet (z-90), so
+            every modal covers it. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
         <nav
           className="glass-nav border-t border-card shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
@@ -836,25 +872,36 @@ export const Navbar = () => {
               isActive={location.pathname === "/"}
             />
             <BottomNavItem
-              to="/listings"
-              label={t("nav.allCars")}
-              icon={CarFrontIcon}
-              isActive={isCategoryActive(location, "/listings")}
+              to={FAVORITES_PATH}
+              label={t("nav.favorites")}
+              icon={HeartIcon}
+              badgeCount={favoritesCount}
+              isActive={location.pathname === FAVORITES_PATH}
             />
+            {/* Sell: raised centre button. No account -> Create
+                  Account; unverified seller -> verification;
+                  verified seller -> dashboard. */}
+            <button
+              type="button"
+              onClick={handleSellClick}
+              aria-label={t("nav.sell")}
+              className="flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[10px] font-semibold leading-none text-brass-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
+            >
+              <span className="-mt-5 flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white shadow-[0_8px_18px_rgba(37,99,235,0.4)] ring-4 ring-white/80 transition-transform active:scale-95 dark:ring-graphite-900/80">
+                <PlusIcon className="h-5 w-5 text-white" aria-hidden="true" />
+              </span>
+              <span className="max-w-full truncate whitespace-nowrap">
+                {t("nav.sell")}
+              </span>
+            </button>
             <BottomNavItem
-              to={dubaiCarsPath()}
-              label={t("nav.dubaiCars")}
-              icon={WarehouseIcon}
-              isActive={isCategoryActive(location, dubaiCarsPath())}
-            />
-            <BottomNavItem
-              label={t("nav.onTheWay")}
-              icon={CompassIcon}
-              isActive={ON_THE_WAY_LINKS.some((link) =>
-                isCategoryActive(location, link.to),
-              )}
-              ariaExpanded={onTheWayOpen}
-              onClick={() => setOnTheWayOpen((value) => !value)}
+              label={t("nav.account")}
+              icon={UserIcon}
+              isActive={
+                location.pathname.startsWith("/seller/") ||
+                location.pathname.startsWith("/admin/")
+              }
+              onClick={handleAccountClick}
             />
             <BottomNavItem
               label={t("nav.menu")}
@@ -868,66 +915,6 @@ export const Navbar = () => {
             />
           </div>
         </nav>
-      </div>
-
-      {/* Search Modal Overlay */}
-      <div
-        className={clsx(
-          "fixed inset-0 z-[60] flex items-center justify-center bg-graphite/55 px-3 backdrop-blur-sm transition-opacity duration-200 sm:px-4",
-          searchOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0",
-        )}
-        onClick={() => setSearchOpen(false)}
-        aria-hidden={!searchOpen}
-      >
-        <div
-          className={clsx(
-            "w-full max-w-md rounded-xl glass-panel-strong p-3 shadow-2xl transition-transform duration-200",
-            searchOpen
-              ? "translate-y-0 scale-100"
-              : "translate-y-4 scale-[0.98]",
-          )}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-ash">
-              {t("nav.search")}
-            </span>
-
-            <button
-              type="button"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100"
-              aria-label={t("nav.closeSearch")}
-              onClick={() => setSearchOpen(false)}
-            >
-              <CloseIcon className="h-[18px] w-[18px]" />
-            </button>
-          </div>
-
-          <form onSubmit={handleSearchSubmit} className="flex flex-col gap-2.5">
-            <label htmlFor="global-search-input" className="sr-only">
-              {t("nav.searchCars")}
-            </label>
-
-            <input
-              id="global-search-input"
-              ref={searchInputRef}
-              type="search"
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder={t("nav.searchPlaceholder")}
-              className="h-10 w-full rounded-lg border border-card bg-white/80 px-4 text-sm text-bone outline-none transition focus:border-brass focus:ring-2 focus:ring-brass/20"
-            />
-
-            <button
-              type="submit"
-              className="h-10 w-full rounded-lg bg-brass text-sm font-semibold text-graphite-950 transition hover:bg-brass-dark"
-            >
-              {t("nav.search")}
-            </button>
-          </form>
-        </div>
       </div>
     </header>
   );

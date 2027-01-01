@@ -76,7 +76,7 @@ export default function CarDetailsPage() {
 
   if (carLoading) {
     return (
-      <div className="container-listing pb-10 pt-[66px] sm:pb-14 sm:pt-[74px] lg:pt-[68px]">
+      <div className="container-listing pb-10 pt-2.5 sm:pb-14 sm:pt-2.5 lg:pt-[68px]">
         <Skeleton className="h-4 w-24 mb-6" />
         <div className="grid lg:grid-cols-2 gap-10">
           <Skeleton className="aspect-[4/3] sm:aspect-[16/10] w-full rounded-premium-lg" />
@@ -94,7 +94,7 @@ export default function CarDetailsPage() {
     const isNotFound = carError.status === 404;
 
     return (
-      <div className="container-listing pb-16 pt-[74px] sm:pt-[82px] lg:pt-[76px]">
+      <div className="container-listing pb-16 pt-[18px] sm:pt-[18px] lg:pt-[76px]">
         <ErrorState
           title={
             isNotFound
@@ -155,7 +155,7 @@ export default function CarDetailsPage() {
 
   return (
     <div>
-      <div className="container-listing pb-8 pt-[66px] sm:pb-10 sm:pt-[74px] lg:pt-[68px]">
+      <div className="container-listing pb-8 pt-2.5 sm:pb-10 sm:pt-2.5 lg:pt-[68px]">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
           {/* LEFT COLUMN */}
           <div>

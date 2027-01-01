@@ -39,7 +39,7 @@ export default function FavoritesPage() {
   }, [favoriteIds, ready]);
 
   return (
-    <div className="container-listing pb-8 pt-[66px] sm:pb-10 sm:pt-[74px] lg:pt-[68px]">
+    <div className="container-listing pb-8 pt-2.5 sm:pb-10 sm:pt-2.5 lg:pt-[68px]">
       <BackToCarsButton className="mb-4" />
 
       <h1 className="font-display text-2xl font-semibold text-bone mb-6">

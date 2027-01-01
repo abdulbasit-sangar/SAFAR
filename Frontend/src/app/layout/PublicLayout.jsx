@@ -18,7 +18,7 @@ export const PublicLayout = () => (
     <div
       aria-hidden="true"
       className="bg-white lg:hidden"
-      style={{ height: "calc(56px + env(safe-area-inset-bottom))" }}
+      style={{ height: "calc(54px + env(safe-area-inset-bottom))" }}
     />
   </div>
 );
