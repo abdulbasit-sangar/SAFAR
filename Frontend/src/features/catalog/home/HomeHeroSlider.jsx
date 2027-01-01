@@ -318,7 +318,7 @@ export const HomeHeroSlider = () => {
 
   return (
     <section
-      className="relative isolate h-[78svh] max-h-[620px] min-h-[560px] overflow-hidden bg-white md:h-[56svh] md:max-h-[520px] md:min-h-[440px]"
+      className="relative isolate h-[59svh] max-h-[480px] min-h-[430px] overflow-hidden bg-white md:h-[56svh] md:max-h-[520px] md:min-h-[440px]"
       style={{ backgroundColor: isDarkSite ? "#080F1E" : "#FFFFFF" }}
       aria-label={t("hero.eyebrow")}
       aria-roledescription="carousel"
@@ -419,20 +419,20 @@ export const HomeHeroSlider = () => {
               />
 
               {/* Text content */}
-              <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-6 pb-6 pt-6 text-start sm:px-10 md:px-14 md:py-8 lg:px-16">
+              <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-start px-5 pb-1.5 pt-7 text-start sm:px-10 md:justify-center md:px-14 md:py-8 lg:px-16">
                 <p
-                  className={`mb-3 text-[11px] font-bold uppercase tracking-[0.18em] sm:text-xs ${variant.accent}`}
+                  className={`mb-1.5 text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px] md:mb-3 md:text-xs ${variant.accent}`}
                 >
                   {t(slide.eyebrowKey)}
                 </p>
 
                 <h1
-                  className={`max-w-xl font-display text-2xl font-bold leading-[1.12] sm:text-3xl lg:text-4xl ${variant.heading}`}
+               className={`max-w-xl font-display text-[20px] font-bold leading-[1.9] sm:text-[22px] md:text-3xl lg:text-4xl ${variant.heading}`}
                 >
                   {slide.titleBKey ? (
                     <>
                       {t(slide.titleAKey)}
-                      <span className={`mt-1 block ${variant.accent}`}>
+                      <span className={`mt-0.5 block md:mt-1 ${variant.accent}`}>
                         {t(slide.titleBKey)}
                       </span>
                     </>
@@ -442,18 +442,18 @@ export const HomeHeroSlider = () => {
                 </h1>
 
                 <p
-                  className={`mt-4 max-w-lg text-xs leading-relaxed sm:text-sm ${variant.subtitle}`}
+                 className={`mt-2 max-w-lg text-[10.5px] leading-[2.3] sm:text-[11px] md:mt-4 md:text-sm md:leading-relaxed ${variant.subtitle}`}
                 >
                   {t(slide.subtitleKey)}
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-8 md:gap-3">
                   {slide.ctas.map((cta) => (
                     <Link
                       key={cta.to}
                       to={cta.to}
                       tabIndex={isActive ? undefined : -1}
-                      className={`flex h-9 items-center rounded-lg px-5 text-xs font-semibold shadow-lg transition-colors sm:h-10 sm:px-6 ${
+                      className={`flex h-8 items-center rounded-lg px-4 text-[11px] font-semibold shadow-lg transition-colors sm:h-9 sm:px-5 md:h-10 md:px-6 md:text-xs ${
                         cta.secondary ? variant.ctaSecondary : variant.cta
                       }`}
                     >
@@ -467,8 +467,8 @@ export const HomeHeroSlider = () => {
               <div
                 className={
                   isHeroSlide
-                    ? "relative z-10 h-[220px] w-full shrink-0 overflow-hidden p-4 sm:h-[240px] md:h-full md:w-[48%] md:flex-none md:p-6"
-                    : `relative z-10 h-[220px] w-full shrink-0 overflow-hidden bg-[#071128] shadow-[-18px_0_38px_rgba(15,23,42,0.35)] sm:h-[240px] md:h-full md:w-[48%] md:flex-none ${photoClipClass(isRtl)}`
+                    ? "relative z-10 h-[200px] w-full shrink-0 overflow-hidden p-3 sm:h-[220px] md:h-full md:w-[48%] md:flex-none md:p-6"
+                    : `relative z-10 h-[200px] w-full shrink-0 overflow-hidden bg-[#071128] shadow-[-18px_0_38px_rgba(15,23,42,0.35)] sm:h-[220px] md:h-full md:w-[48%] md:flex-none ${photoClipClass(isRtl)}`
                 }
               >
                 {/* Sophisticated atmospheric depth overlay matching reference image   non-hero slides only; skipped on slide 1 so the whole 3D picture stays fully visible. */}
