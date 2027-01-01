@@ -727,11 +727,16 @@ export const Navbar = () => {
           </button>
         </nav>
 
-        {/* On the Way sheet: small popover under the tab row, fairly
-              small radius, anchored to the end side. */}
+        {/* On the Way sheet: small popover directly under the tab
+              row, overlaying the search/filter row and the Filter
+              button area at the end side, because it belongs to the
+              tab. It is positioned against the header wrapper (not
+              the scrollable tab row, which would clip it): top is
+              the 42px logo row + 34px tab row + 2px gap. Fairly
+              small radius, clamped inside the viewport padding. */}
         <div
           className={clsx(
-            "absolute end-3 top-[calc(100%+4px)] z-50 w-48 max-w-[calc(100vw-24px)] rounded-md glass-panel-strong p-1 shadow-lg transition-all duration-200 lg:hidden",
+            "absolute end-3 top-[78px] z-50 w-48 max-w-[calc(100vw-24px)] rounded-md glass-panel-strong p-1 shadow-lg transition-all duration-200 lg:hidden",
             onTheWayOpen
               ? "pointer-events-auto translate-y-0 opacity-100"
               : "pointer-events-none -translate-y-1 opacity-0",
