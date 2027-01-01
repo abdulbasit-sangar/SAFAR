@@ -43,26 +43,26 @@ const FilterSection = ({
       disabled={disabled}
       aria-expanded={open}
       className={clsx(
-        "flex w-full items-center gap-3 rounded-sm py-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40",
+        "flex w-full items-center gap-2.5 rounded-sm py-2.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/40 lg:gap-3 lg:py-3.5",
         disabled && "cursor-not-allowed",
       )}
     >
       <Icon
         className={clsx(
-          "h-5 w-5 shrink-0",
+          "h-[18px] w-[18px] shrink-0 lg:h-5 lg:w-5",
           open || valueLabel ? "text-icon-accent" : "text-ash",
         )}
         aria-hidden="true"
       />
-      <span className="text-sm font-semibold text-bone">{title}</span>
+      <span className="text-[13px] font-semibold text-bone lg:text-sm">{title}</span>
       {valueLabel && (
-        <span className="ms-auto max-w-[45%] truncate text-xs font-medium text-ash">
+        <span className="ms-auto max-w-[45%] truncate text-[11px] font-medium text-ash lg:text-xs">
           {valueLabel}
         </span>
       )}
       <ChevronDownIcon
         className={clsx(
-          "h-4 w-4 shrink-0 text-ash transition-transform duration-200",
+          "h-3.5 w-3.5 shrink-0 text-ash transition-transform duration-200 lg:h-4 lg:w-4",
           !valueLabel && "ms-auto",
           open && "rotate-180",
         )}
@@ -74,7 +74,7 @@ const FilterSection = ({
     jump taller on expand and shift the rows below. Fields with
     real visible height (Registration input) carry their own
     bottom margin instead. */}
-    {open && <div className="ps-8">{children}</div>}
+    {open && <div className="ps-7 lg:ps-8">{children}</div>}
   </div>
 );
 
@@ -228,7 +228,7 @@ export const FilterPanel = ({
       className="flex min-h-0 w-full flex-1 flex-col"
     >
       {/* Fields scroll inside the modal; the footer below stays fixed. */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 lg:px-5">
         {sortSection}
         {optionsError && (
           <div
@@ -302,7 +302,7 @@ export const FilterPanel = ({
               update("registrationNumber", event.target.value)
             }
             placeholder={t("filters.registrationNumberPlaceholder")}
-            className="mb-4 h-11 w-full rounded-md border border-card bg-white/70 px-3 text-sm font-medium text-bone shadow-sm outline-none transition-all placeholder:text-ash/70 focus:border-brass focus:ring-2 focus:ring-brass/40"
+            className="mb-3 h-10 w-full rounded-md border border-card bg-white/70 px-3 text-[13px] font-medium text-bone shadow-sm outline-none transition-all placeholder:text-ash/70 focus:border-brass focus:ring-2 focus:ring-brass/40 lg:mb-4 lg:h-11 lg:text-sm"
           />
         </FilterSection>
 
@@ -371,15 +371,15 @@ export const FilterPanel = ({
         {fixedProvince ? (
           // Category tab: location is predefined and read-only, so the
           // row is not expandable   it simply shows the tab's location.
-          <div className="flex items-center gap-3 border-b border-card py-3.5">
+          <div className="flex items-center gap-2.5 border-b border-card py-2.5 lg:gap-3 lg:py-3.5">
             <MapPinIcon
-              className="h-5 w-5 shrink-0 text-icon-accent"
+              className="h-[18px] w-[18px] shrink-0 text-icon-accent lg:h-5 lg:w-5"
               aria-hidden="true"
             />
-            <span className="text-sm font-semibold text-bone">
+            <span className="text-[13px] font-semibold text-bone lg:text-sm">
               {t("filters.location")}
             </span>
-            <span className="ms-auto max-w-[45%] truncate text-xs font-medium text-ash">
+            <span className="ms-auto max-w-[45%] truncate text-[11px] font-medium text-ash lg:text-xs">
               {label("province", fixedProvince)}
             </span>
           </div>
@@ -610,19 +610,21 @@ export const FilterPanel = ({
       </div>
 
       {/* Fixed footer: always visible while the fields above scroll. */}
-      <div className="flex shrink-0 gap-3 border-t border-card bg-white px-4 py-3 sm:px-5">
+      <div className="flex shrink-0 gap-2 border-t border-card bg-white px-3.5 py-2.5 lg:gap-3 lg:px-5 lg:py-3">
         <button
           type="submit"
           className="
             flex
-            h-11
+            h-10
+            lg:h-11
 flex-1
 items-center
 justify-center
 rounded-md
             bg-brass
             px-4
-            text-sm
+            text-[13px]
+            lg:text-sm
             font-semibold
             text-graphite-950
             shadow-sm
@@ -641,7 +643,8 @@ rounded-md
           onClick={handleReset}
           className="
             flex
-            h-11
+            h-10
+            lg:h-11
             shrink-0
             items-center
             justify-center
@@ -651,7 +654,8 @@ rounded-md
             border-card
             bg-white
             px-4
-            text-sm
+            text-[13px]
+            lg:text-sm
             font-semibold
             text-ash
             transition-all
@@ -663,7 +667,7 @@ rounded-md
           "
         >
           <ResetIcon
-            className="h-5 w-5 shrink-0 text-current"
+            className="h-[18px] w-[18px] shrink-0 text-current lg:h-5 lg:w-5"
             aria-hidden="true"
           />
           {t("filters.reset")}

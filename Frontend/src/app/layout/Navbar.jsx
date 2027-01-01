@@ -570,12 +570,16 @@ export const Navbar = () => {
   const onTheWayActive = ON_THE_WAY_LINKS.some((link) =>
     isCategoryActive(location, link.to),
   );
+  // Selected top tab is covered with a fairly small glass pill:
+  // translucent brand-blue tint, backdrop blur, hairline border and
+  // a soft inner highlight + shadow. brass-dark adapts per theme
+  // (#1d4ed8 light / #38bdf8 dark), so text stays readable in both.
   const mobileTabClass = (isActive) =>
     clsx(
-      "relative flex h-[34px] shrink-0 items-center whitespace-nowrap px-2.5 text-[13px] font-medium transition-colors after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brass after:transition-opacity",
+      "relative my-[3px] flex h-[28px] shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 text-[12.5px] font-medium transition-all duration-200",
       isActive
-        ? "text-brass-dark after:opacity-100"
-        : "text-ash hover:text-bone after:opacity-0",
+        ? "border-brass/35 bg-brass/15 font-semibold text-brass-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_14px_rgba(37,99,235,0.18)] backdrop-blur-md"
+        : "border-transparent text-ash hover:text-bone",
     );
 
   return (
@@ -585,8 +589,9 @@ export const Navbar = () => {
     <header className="sticky top-0 z-50 lg:fixed lg:inset-x-0">
       {/* Full-width navbar   edge to edge, no floating pill. */}
       <div ref={topNavRef} className="glass-nav relative">
-        <div className="container-listing flex h-[42px] items-center justify-center lg:h-[58px] lg:items-start lg:justify-between lg:gap-3 lg:pt-[12px]">
-          {/* Logo: centered on mobile, at the start on desktop. */}
+        <div className="container-listing flex h-[42px] items-center justify-between lg:h-[58px] lg:items-start lg:gap-3 lg:pt-[12px]">
+          {/* Logo: at the start (left in LTR, mirrored in RTL) on
+              mobile and desktop. */}
           <NavLink
             to="/"
             className="flex shrink-0 items-center lg:self-start"
@@ -603,6 +608,15 @@ export const Navbar = () => {
               className="logo-dark h-7 w-auto object-contain lg:h-8 xl:h-9"
             />
           </NavLink>
+
+          {/* Mobile theme button: end side (right in LTR, mirrored
+              in RTL) of the logo row, fairly small. It lives only
+              here below lg, so it is removed from the Menu drawer
+              to avoid duplicate display. Desktop keeps its own
+              ThemeToggle in the tools row below. */}
+          <div className="lg:hidden">
+            <ThemeToggle className="!h-8 !w-8 [&>svg]:h-[18px] [&>svg]:w-[18px]" />
+          </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden items-stretch justify-center gap-3 self-stretch lg:flex xl:gap-5 2xl:gap-6">
@@ -629,9 +643,9 @@ export const Navbar = () => {
             <OnTheWayDropdown />
           </nav>
 
-          {/* Desktop tools only. Below lg the top shows the centered
-                logo, the tab row and search/filter; language and
-                theme live in the Menu drawer. */}
+          {/* Desktop tools only. Below lg the top shows the logo,
+                theme button, tab row and search/filter; language
+                lives in the Menu drawer. */}
           <div className="hidden shrink-0 items-center gap-0.5 sm:gap-1 lg:flex">
             {/* Desktop search field: constant width per breakpoint,
                   stepping down with the rest of the navbar so items
@@ -669,11 +683,11 @@ export const Navbar = () => {
         </div>
 
         {/* Mobile top tabs (below lg only): one row, text only, no
-              icons, horizontally scrollable, active blue underline.
+              icons, horizontally scrollable, active glass pill.
               On the Way Cars opens the small America/Dubai sheet. */}
         <nav
           ref={tabsRef}
-          className="flex overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
+          className="flex gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
           aria-label={t("nav.mobileNavigation")}
         >
           {MOBILE_TABS.map((tab) => {
@@ -834,8 +848,9 @@ export const Navbar = () => {
           </button>
         </div>
 
-        {/* Menu holds only settings: language and theme. Tabs live
-              in the top row; Home, Favorite, Sell and Account live
+        {/* Menu holds only language. Theme lives in the top logo
+              row; tabs live in the top row; Home, Favorite, Sell
+              and Account live
               in the bottom row; search/filter live under the tabs.
               Nothing is duplicated here. */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
@@ -845,10 +860,6 @@ export const Navbar = () => {
             </div>
             <LanguageSwitcher variant="list" />
 
-            <div className="mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-bone">
-              <span>{t("nav.theme")}</span>
-              <ThemeToggle />
-            </div>
           </div>
         </div>
       </nav>
@@ -878,19 +889,18 @@ export const Navbar = () => {
               badgeCount={favoritesCount}
               isActive={location.pathname === FAVORITES_PATH}
             />
-            {/* Sell: raised centre button. No account -> Create
-                  Account; unverified seller -> verification;
-                  verified seller -> dashboard. */}
+            {/* Sell: compact centre pill with the Sell text inside
+                  the button. No account -> Create Account;
+                  unverified seller -> verification; verified
+                  seller -> dashboard. */}
             <button
               type="button"
               onClick={handleSellClick}
               aria-label={t("nav.sell")}
-              className="flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[10px] font-semibold leading-none text-brass-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
+              className="flex min-h-[54px] min-w-0 items-center justify-center px-0.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
             >
-              <span className="-mt-5 flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white shadow-[0_8px_18px_rgba(37,99,235,0.4)] ring-4 ring-white/80 transition-transform active:scale-95 dark:ring-graphite-900/80">
-                <PlusIcon className="h-5 w-5 text-white" aria-hidden="true" />
-              </span>
-              <span className="max-w-full truncate whitespace-nowrap">
+              <span className="flex h-8 max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-full bg-brand px-2.5 text-[11px] font-semibold leading-none text-white shadow-[0_6px_14px_rgba(37,99,235,0.35)] transition-transform active:scale-95">
+                <PlusIcon className="h-3.5 w-3.5 shrink-0 text-white" aria-hidden="true" />
                 {t("nav.sell")}
               </span>
             </button>

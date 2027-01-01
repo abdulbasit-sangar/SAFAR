@@ -4,13 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useEscapeKey } from "../../../shared/hooks/useEscapeKey.js";
 import { CloseIcon } from "../../../shared/components/icons.jsx";
 
-// Filter & Sort drawer: full-height panel sliding in from the inline-end
-// side (right in LTR, mirrored in RTL), starting directly below the
-// navbar and extending to the bottom edge with no gaps. The top
-// offsets match the navbar heights exactly (128px below lg: logo
-// 42 + tabs 34 + search/filter 52; 52px lg   see Navbar.jsx); keep
-// them in sync if the navbar changes.
-const NAVBAR_TOP_OFFSET = "top-[128px] lg:top-[52px]";
+// Filter & Sort drawer: panel sliding in from the inline-end side
+// (right in LTR, mirrored in RTL). Below lg it covers the complete
+// right side from top to bottom (top-0 to bottom-0, above the
+// header and bottom bar); desktop keeps its previous position
+// directly below the navbar (52px lg   see Navbar.jsx).
+const NAVBAR_TOP_OFFSET = "top-0 lg:top-[52px]";
 
 export const FilterSheet = ({
   open,
@@ -45,8 +44,8 @@ export const FilterSheet = ({
       aria-label={sheetTitle}
       aria-hidden={!open}
     >
-      {/* BACKDROP   below the navbar only, so the navbar stays visible
-          and usable above the drawer. */}
+      {/* BACKDROP   full height below lg with the drawer; on
+          desktop it starts below the navbar, which stays visible. */}
       <div
         className={clsx(
           "absolute inset-x-0 bottom-0 bg-graphite-950/65 backdrop-blur-sm transition-opacity duration-300",
@@ -61,7 +60,7 @@ export const FilterSheet = ({
       <div
         inert={!open}
         className={clsx(
-          "absolute end-0 bottom-0 z-10 flex w-[min(92vw,420px)] flex-col overflow-hidden border-s border-card bg-white shadow-[0_24px_80px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "absolute end-0 bottom-0 z-10 flex w-[min(88vw,380px)] flex-col overflow-hidden border-s border-card bg-white shadow-[0_24px_80px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:w-[min(92vw,420px)]",
           NAVBAR_TOP_OFFSET,
           open ? "translate-x-0" : "ltr:translate-x-full rtl:-translate-x-full",
         )}
@@ -91,25 +90,26 @@ const SheetHeader = ({ title, description, onClose }) => {
       shrink-0
       items-center
       justify-between
-      gap-4
+      gap-3
       border-b
       border-card
       bg-white
-      px-4
-      py-3.5
-      sm:px-5
-      sm:py-4
+      px-3.5
+      py-2.5
+      lg:gap-4
+      lg:px-5
+      lg:py-4
     "
     >
       <div className="min-w-0">
         <h2
           className="
           font-display
-          text-lg
+          text-base
           font-bold
           leading-tight
           text-bone
-          sm:text-xl
+          lg:text-xl
         "
         >
           {title}
@@ -137,8 +137,8 @@ const SheetHeader = ({ title, description, onClose }) => {
         aria-label={t("filters.closeFilters")}
         className="
         flex
-        h-9
-        w-9
+        h-8
+        w-8
         shrink-0
         items-center
         justify-center
@@ -155,11 +155,11 @@ const SheetHeader = ({ title, description, onClose }) => {
         focus-visible:outline-none
         focus-visible:ring-2
         focus-visible:ring-brass/40
-        sm:h-10
-        sm:w-10
+        lg:h-10
+        lg:w-10
       "
       >
-        <CloseIcon className="h-4 w-4 sm:h-[17px] sm:w-[17px]" />
+        <CloseIcon className="h-4 w-4 lg:h-[17px] lg:w-[17px]" />
       </button>
     </header>
   );

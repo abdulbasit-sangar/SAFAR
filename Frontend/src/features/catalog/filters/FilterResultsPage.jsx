@@ -573,7 +573,13 @@ export default function FilterResultsPage({
 
   return (
     <div className="container-listing pb-10 pt-2.5 sm:pb-14 sm:pt-2.5 lg:pt-[68px]">
-      <div className="relative z-10 mb-8">
+      {/* Banner picture + inline fields/Search row: desktop only.
+          Below lg they are removed from display (hidden, not
+          deleted, so filter state logic is untouched) and the
+          header search + Filter button are the mobile entry;
+          sponsored/results then start directly under the header
+          with only the 10px top padding above. */}
+      <div className="relative z-10 mb-8 hidden lg:block">
         {categoryTitle && (
           <section
             aria-labelledby="category-title"
@@ -757,8 +763,8 @@ export default function FilterResultsPage({
             // toggles independently alongside either. The picked
             // sort is pending until Apply, exactly like the fields;
             // tapping a selected chip deselects it.
-            <div className="border-b border-card py-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ash">
+            <div className="border-b border-card py-3 lg:py-4">
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ash lg:mb-2 lg:text-xs">
                 {t("results.sortLabel")}
               </p>
               <div
@@ -785,11 +791,11 @@ export default function FilterResultsPage({
                       }}
                       className={
                         selected
-                          ? "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg border border-brass bg-brass/12 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-brass-dark transition-colors"
-                          : "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg border border-card px-1.5 py-2 text-center text-[11px] font-medium leading-tight text-bone transition-colors hover:border-brass/40 hover:bg-brass/8"
+                          ? "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg border border-brass bg-brass/12 px-1.5 py-1.5 text-center text-[10.5px] font-semibold leading-tight text-brass-dark transition-colors lg:gap-1 lg:py-2 lg:text-[11px]"
+                          : "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg border border-card px-1.5 py-1.5 text-center text-[10.5px] font-medium leading-tight text-bone transition-colors hover:border-brass/40 hover:bg-brass/8 lg:gap-1 lg:py-2 lg:text-[11px]"
                       }
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <Icon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" aria-hidden="true" />
                       <span className="min-w-0">{label("sort", value)}</span>
                       {selected && (
                         <CheckIcon
@@ -825,7 +831,7 @@ export default function FilterResultsPage({
       </FilterSheet>
 
       {activeChips.length > 0 && (
-        <div className="mb-8 flex flex-wrap items-center gap-2">
+        <div className="mb-4 flex flex-wrap items-center gap-2 lg:mb-8">
           {activeChips.map((chip) => (
             <button
               key={chip.id}
