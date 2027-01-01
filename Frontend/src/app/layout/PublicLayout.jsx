@@ -13,5 +13,12 @@ export const PublicLayout = () => (
       <Outlet />
     </main>
     <Footer />
+    {/* Clearance for the mobile bottom navigation bar (below lg only),
+          so the footer is never hidden behind it. */}
+    <div
+      aria-hidden="true"
+      className="bg-white lg:hidden"
+      style={{ height: "calc(56px + env(safe-area-inset-bottom))" }}
+    />
   </div>
 );
