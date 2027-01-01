@@ -6,7 +6,7 @@ import clsx from "clsx";
 const LTR_TYPES = ["email", "tel", "url", "number"];
 
 export const Input = forwardRef(
-  ({ label, error, hint, className, id, required, ...props }, ref) => {
+  ({ label, error, hint, className, id, required, compact = false, ...props }, ref) => {
     const isLtrField = LTR_TYPES.includes(props.type);
     const generatedId = useId();
     const inputId = id || generatedId;
@@ -16,7 +16,14 @@ export const Input = forwardRef(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="field-label">
+          <label
+            htmlFor={inputId}
+            className={
+              compact
+                ? "mb-1.5 block text-xs font-semibold text-bone"
+                : "field-label"
+            }
+          >
             {label}
             {required && <span className="text-danger ms-1">*</span>}
           </label>
@@ -30,21 +37,21 @@ export const Input = forwardRef(
           dir={isLtrField ? "ltr" : undefined}
           className={clsx(
             isLtrField && "rtl:text-end",
-            "w-full h-11 px-3.5 bg-white/70 border border-card text-bone placeholder:text-ash/60",
-            "rounded-xl text-sm transition-colors backdrop-blur-sm",
-            "focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20 focus:bg-white",
+            compact
+              ? "h-[38px] w-full rounded-md border border-steel bg-graphite-950 px-3 text-[13px] text-bone placeholder:text-ash/60 transition-colors focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20"
+              : "w-full h-11 px-3.5 bg-white/70 border border-card text-bone placeholder:text-ash/60 rounded-xl text-sm transition-colors backdrop-blur-sm focus:outline-none focus:border-brass focus:ring-2 focus:ring-brass/20 focus:bg-white",
             error && "border-danger focus:border-danger focus:ring-danger/20",
             className
           )}
           {...props}
         />
         {hint && !error && (
-          <p id={hintId} className="mt-1.5 text-xs text-ash">
+          <p id={hintId} className="mt-1 text-[11px] leading-relaxed text-ash">
             {hint}
           </p>
         )}
         {error && (
-          <p id={errorId} role="alert" className="mt-1.5 text-xs text-danger">
+          <p id={errorId} role="alert" className="mt-1 text-[11px] leading-relaxed text-danger">
             {error}
           </p>
         )}

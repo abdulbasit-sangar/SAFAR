@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useEscapeKey } from "../../../shared/hooks/useEscapeKey.js";
 import { CloseIcon } from "../../../shared/components/icons.jsx";
+import logoLight from "../../../assets/safarLogo-Light.svg";
+import logoDark from "../../../assets/safarLogo-Dark.svg";
 import LoginPage from "../login/LoginPage.jsx";
 import SellerSignUpForm from "../seller-register/SellerSignUpForm.jsx";
 import { safeSellerReturnPath } from "../../../shared/utils/authReturnPath.js";
@@ -69,22 +71,37 @@ export const AuthModal = ({ mode, error, returnTo, onModeChange, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-label={
-          mode === "signUp" ? t("auth.signUpTitle") : t("auth.signInTitle")
+          mode === "signUp" ? t("auth.signUpNow") : t("auth.welcomeBack")
         }
-        className={`relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-premium-lg glass-panel-strong p-5 shadow-2xl motion-safe:transition-all motion-safe:duration-200 sm:max-h-[calc(100dvh-2rem)] sm:p-6 ${
+        className={`relative max-h-[calc(100dvh-1.5rem)] w-full max-w-[380px] overflow-y-auto overscroll-contain rounded-md border border-steel bg-graphite-950 p-5 pt-[23px] shadow-card motion-safe:transition-all motion-safe:duration-200 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[420px] sm:p-6 sm:pt-[27px] lg:max-w-[440px] lg:p-7 lg:pt-[31px] ${
           visible
             ? "translate-y-0 scale-100 opacity-100"
             : "translate-y-3 scale-[0.98] opacity-0"
         }`}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={tCommon("actions.close")}
-          className="absolute end-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full text-bone transition-colors hover:bg-graphite-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass"
-        >
-          <CloseIcon className="h-5 w-5" aria-hidden="true" />
-        </button>
+       
+        <div className="mb-3.5 flex items-center justify-between gap-3">
+          <span className="relative inline-grid items-center justify-items-start">
+            <img
+              src={logoLight}
+              alt=""
+              className="logo-light h-6 w-auto object-contain"
+            />
+            <img
+              src={logoDark}
+              alt=""
+              className="logo-dark h-6 w-auto object-contain"
+            />
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={tCommon("actions.close")}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-steel text-ash transition-colors hover:bg-graphite-100 hover:text-bone focus:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+          >
+            <CloseIcon className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
         {mode === "signUp" ? (
           <SellerSignUpForm
@@ -98,9 +115,8 @@ export const AuthModal = ({ mode, error, returnTo, onModeChange, onClose }) => {
             dashboardPath="/seller/dashboard"
             initialError={error}
             heading={{
-              eyebrow: t("auth.eyebrow"),
-              title: t("auth.signInTitle"),
-              subtitle: t("auth.signInSubtitle"),
+              title: t("auth.welcomeBack"),
+              subtitle: t("auth.pleaseLogin"),
             }}
             onSuccess={handleSuccess}
             onSwitchMode={() => onModeChange("signUp")}

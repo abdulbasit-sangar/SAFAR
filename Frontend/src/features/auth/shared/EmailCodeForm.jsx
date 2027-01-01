@@ -121,12 +121,12 @@ export const EmailCodeForm = ({ email, onVerified, notice }) => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="text-center">
-        <h2 className="text-lg font-semibold text-bone">
+        <h2 className="text-base font-semibold leading-snug text-bone">
           {t("auth.emailCode.title")}
         </h2>
-        <p className="mt-1 text-sm text-ash">
+        <p className="mt-1 text-xs leading-relaxed text-ash">
           {t("auth.emailCode.subtitle", { email })}
         </p>
       </div>
@@ -135,7 +135,7 @@ export const EmailCodeForm = ({ email, onVerified, notice }) => {
       {info && !error && (
         <p
           role="status"
-          className="rounded-xl border border-signal/30 bg-signal/10 px-4 py-3 text-sm font-medium text-bone"
+          className="rounded-md border border-signal/30 bg-signal/10 px-3 py-2.5 text-xs leading-relaxed font-medium text-bone"
         >
           {info}
         </p>
@@ -158,7 +158,7 @@ export const EmailCodeForm = ({ email, onVerified, notice }) => {
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
             aria-label={t("auth.emailCode.digitLabel", { index: index + 1 })}
-            className="h-14 w-11 rounded-xl border border-card bg-white text-center text-xl font-bold text-[#252722] shadow-sm focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass dark:bg-transparent dark:text-bone sm:w-12"
+            className="h-11 w-10 rounded-md border border-steel bg-graphite-950 text-center text-lg font-bold text-bone focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/20"
           />
         ))}
       </div>
@@ -166,6 +166,7 @@ export const EmailCodeForm = ({ email, onVerified, notice }) => {
       <Button
         type="button"
         variant="primary"
+        size="auth"
         className="w-full"
         loading={submitting}
         disabled={digits.some((digit) => !digit)}
@@ -174,7 +175,7 @@ export const EmailCodeForm = ({ email, onVerified, notice }) => {
         {t("auth.emailCode.verify")}
       </Button>
 
-      <p className="text-center text-sm text-ash">
+      <p className="text-center text-xs leading-relaxed text-ash">
         {t("auth.emailCode.noCode")}{" "}
         <button
           type="button"

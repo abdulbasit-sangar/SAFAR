@@ -32,7 +32,7 @@ export const GoogleIcon = ({ className = "h-5 w-5" }) => (
 // the page; if the status check itself fails, the link still goes to
 // the backend start endpoint, which redirects back with a message
 // when unconfigured.
-export const GoogleButton = () => {
+export const GoogleButton = ({ compact = false }) => {
   const { t } = useTranslation("seller");
   const [enabled, setEnabled] = useState(null);
   const [showUnavailable, setShowUnavailable] = useState(false);
@@ -59,23 +59,28 @@ export const GoogleButton = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className={compact ? "space-y-3" : "space-y-4"}>
       <a
         href={`${BASE_URL}/sellers/google/start`}
         onClick={handleClick}
-        className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-card bg-white text-sm font-semibold text-[#252722] shadow-sm transition-colors hover:bg-[#F8F7F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+        className={
+          compact
+            ? "flex h-[38px] w-full items-center justify-center gap-2.5 rounded-md border border-steel bg-graphite-950 text-[13px] font-semibold text-bone transition-colors hover:bg-graphite-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+            : "flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-card bg-white text-sm font-semibold text-[#252722] shadow-sm transition-colors hover:bg-[#F8F7F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+        }
       >
-        <GoogleIcon />
+        <GoogleIcon className={compact ? "h-[18px] w-[18px]" : "h-5 w-5"} />
         <span>{t("auth.continueWithGoogle")}</span>
       </a>
       {showUnavailable && (
         <p
           role="status"
-          className="rounded-xl border border-card bg-card px-4 py-3 text-sm font-medium text-card"
+          className="rounded-md border border-steel bg-graphite-100 px-3 py-2.5 text-xs leading-relaxed font-medium text-bone"
         >
           {t("auth.googleNotConfigured")}
         </p>
       )}
+      {!compact && (
       <div className="flex items-center gap-3" aria-hidden="true">
         <span className="h-px flex-1 bg-card" />
         <span className="text-xs uppercase tracking-wider text-ash">
@@ -83,6 +88,7 @@ export const GoogleButton = () => {
         </span>
         <span className="h-px flex-1 bg-card" />
       </div>
+      )}
     </div>
   );
 };

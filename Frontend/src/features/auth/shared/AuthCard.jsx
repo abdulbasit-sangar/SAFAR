@@ -12,40 +12,51 @@ export const AuthShell = ({ children }) => (
 );
 
 export const AuthHeading = ({ eyebrow, title, subtitle, compact = false }) => (
-  <div className={`text-center ${compact ? "mb-5 px-8" : "mb-8"}`}>
-    {eyebrow && (
+  <div className={compact ? "mb-3.5 text-start" : "mb-8 text-center"}>
+    {eyebrow && !compact && (
       <p className="font-mono text-xs text-brass uppercase tracking-widest mb-2">
         {eyebrow}
       </p>
     )}
     <h1
-      className={`font-display font-semibold text-bone ${compact ? "text-3xl" : "text-4xl"}`}
+      className={`font-display font-semibold text-bone ${
+        compact ? "text-[19px] leading-snug" : "text-4xl"
+      }`}
     >
       {title}
     </h1>
     {subtitle && (
-      <p className="text-ash text-sm mt-2 leading-relaxed">{subtitle}</p>
+      <p
+        className={`text-ash leading-relaxed ${
+          compact ? "mt-1 text-xs" : "mt-2 text-sm"
+        }`}
+      >
+        {subtitle}
+      </p>
     )}
   </div>
 );
 
-export const AuthCardPanel = ({ children, className = "" }) => (
-  <div
-    className={`glass-panel-strong rounded-premium-lg p-6 sm:p-8 ${className}`}
-  >
-    {children}
-  </div>
-);
+export const AuthCardPanel = ({ children, className = "", flat = false }) =>
+  flat ? (
+    <div className={className}>{children}</div>
+  ) : (
+    <div
+      className={`glass-panel-strong rounded-premium-lg p-6 sm:p-8 ${className}`}
+    >
+      {children}
+    </div>
+  );
 
 export const AuthFormError = ({ messages, children }) => {
   if (!messages?.length && !children) return null;
   return (
     <div
       role="alert"
-      className="bg-danger/8 border border-danger/25 rounded-xl px-4 py-3 space-y-1"
+      className="bg-danger/8 border border-danger/25 rounded-md px-3 py-2.5 space-y-1"
     >
       {messages?.map((msg, i) => (
-        <p key={i} className="text-danger text-sm leading-snug">
+        <p key={i} className="text-danger text-xs leading-relaxed">
           {msg}
         </p>
       ))}
@@ -54,8 +65,12 @@ export const AuthFormError = ({ messages, children }) => {
   );
 };
 
-export const AuthFootnote = ({ children }) => (
-  <p className="text-center text-ash text-xs mt-6 leading-relaxed">
+export const AuthFootnote = ({ children, compact = false }) => (
+  <p
+    className={`text-center text-ash text-xs leading-relaxed ${
+      compact ? "mt-3.5" : "mt-6"
+    }`}
+  >
     {children}
   </p>
 );

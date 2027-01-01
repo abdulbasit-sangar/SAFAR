@@ -88,12 +88,11 @@ export default function SellerSignUpForm({ onSuccess, onSwitchMode } = {}) {
   const content = (
     <>
       <AuthHeading
-        eyebrow={t("auth.eyebrow")}
-        title={t("auth.signUpTitle")}
-        subtitle={t("auth.signUpSubtitle")}
+        title={t("auth.signUpNow")}
+        subtitle={t("auth.createFreeAccount")}
         compact
       />
-      <AuthCardPanel>
+      <AuthCardPanel flat>
         {codeStep ? (
           <EmailCodeForm
             email={codeStep.email}
@@ -111,10 +110,11 @@ export default function SellerSignUpForm({ onSuccess, onSwitchMode } = {}) {
           />
         ) : (
           <>
-        <GoogleButton />
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
+        <GoogleButton compact />
+        <form onSubmit={handleSubmit} className="mt-3.5 space-y-3" noValidate>
           <AuthFormError messages={formError} />
           <Input
+            compact
             label={t("auth.fullName")}
             autoComplete="name"
             required
@@ -123,7 +123,8 @@ export default function SellerSignUpForm({ onSuccess, onSwitchMode } = {}) {
             error={fieldErrors.name}
           />
           <Input
-            label={tAuth("common.email")}
+            compact
+            label={t("auth.emailAddress")}
             type="email"
             autoComplete="email"
             required
@@ -133,6 +134,7 @@ export default function SellerSignUpForm({ onSuccess, onSwitchMode } = {}) {
           />
           <div className="relative">
             <Input
+              compact
               label={tAuth("common.password")}
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
@@ -141,22 +143,23 @@ export default function SellerSignUpForm({ onSuccess, onSwitchMode } = {}) {
               onChange={updateField("password")}
               error={fieldErrors.password}
               hint={t("auth.passwordHint", { min: 8 })}
-              className="pe-12"
+              className="pe-10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute end-3.5 top-[22px] flex h-11 items-center justify-center text-ash transition-colors hover:text-bone focus:outline-none"
+              className="absolute end-2.5 top-[18px] flex h-[38px] items-center justify-center text-ash transition-colors hover:text-bone focus:outline-none"
               aria-label={showPassword ? tAuth("common.hidePassword") : tAuth("common.showPassword")}
             >
               {showPassword ? (
-                <EyeOffIcon className="h-[18px] w-[18px]" />
+                <EyeOffIcon className="h-4 w-4" />
               ) : (
-                <EyeIcon className="h-[18px] w-[18px]" />
+                <EyeIcon className="h-4 w-4" />
               )}
             </button>
           </div>
           <Input
+            compact
             label={tAuth("common.confirmPassword")}
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
@@ -165,15 +168,21 @@ export default function SellerSignUpForm({ onSuccess, onSwitchMode } = {}) {
             onChange={updateField("confirmPassword")}
             error={fieldErrors.confirmPassword}
           />
-          <Button type="submit" variant="primary" className="w-full" loading={submitting}>
+          <Button
+            type="submit"
+            variant="primary"
+            size="auth"
+            className="w-full"
+            loading={submitting}
+          >
             {t("auth.signUp")}
           </Button>
         </form>
           </>
         )}
       </AuthCardPanel>
-      <AuthFootnote>
-        {t("auth.alreadyHaveAccount")}{" "}
+      <AuthFootnote compact>
+        {t("auth.alreadyHaveAccountShort")}{" "}
         <button
           type="button"
           onClick={onSwitchMode}

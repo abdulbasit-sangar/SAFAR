@@ -126,7 +126,7 @@ export default function LoginPage({
         compact={embedded}
       />
 
-      <AuthCardPanel>
+      <AuthCardPanel flat={embedded}>
         {isSeller && codeStep ? (
           <EmailCodeForm
             email={codeStep.email}
@@ -142,8 +142,8 @@ export default function LoginPage({
           />
         ) : (
           <>
-            <div className="space-y-4">
-              {isSeller && <GoogleButton />}
+            <div className={embedded ? "space-y-3" : "space-y-4"}>
+              {isSeller && <GoogleButton compact={embedded} />}
               {isSeller && googleError && (
                 <AuthFormError
                   messages={[
@@ -156,11 +156,18 @@ export default function LoginPage({
                 />
               )}
             </div>
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
+            <form
+              onSubmit={handleSubmit}
+              className={embedded ? "mt-3.5 space-y-3" : "mt-4 space-y-4"}
+              noValidate
+            >
               <AuthFormError messages={formError} />
 
               <Input
-                label={t("common.email")}
+                compact={embedded}
+                label={
+                  embedded ? tSeller("auth.emailAddress") : t("common.email")
+                }
                 type="email"
                 autoComplete="email"
                 required
@@ -170,6 +177,7 @@ export default function LoginPage({
               />
               <div className="relative">
                 <Input
+                  compact={embedded}
                   label={t("common.password")}
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
@@ -177,12 +185,16 @@ export default function LoginPage({
                   value={form.password}
                   onChange={updateField("password")}
                   error={fieldErrors.password}
-                  className="pe-12"
+                  className={embedded ? "pe-10" : "pe-12"}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute end-3.5 top-[22px] h-11 flex items-center justify-center text-ash hover:text-bone transition-colors focus:outline-none"
+                  className={
+                    embedded
+                      ? "absolute end-2.5 top-[18px] flex h-[38px] items-center justify-center text-ash transition-colors hover:text-bone focus:outline-none"
+                      : "absolute end-3.5 top-[22px] h-11 flex items-center justify-center text-ash hover:text-bone transition-colors focus:outline-none"
+                  }
                   aria-label={
                     showPassword
                       ? t("common.hidePassword")
@@ -190,9 +202,9 @@ export default function LoginPage({
                   }
                 >
                   {showPassword ? (
-                    <EyeOffIcon className="h-[18px] w-[18px]" />
+                    <EyeOffIcon className={embedded ? "h-4 w-4" : "h-[18px] w-[18px]"} />
                   ) : (
-                    <EyeIcon className="h-[18px] w-[18px]" />
+                    <EyeIcon className={embedded ? "h-4 w-4" : "h-[18px] w-[18px]"} />
                   )}
                 </button>
               </div>
@@ -205,7 +217,7 @@ export default function LoginPage({
                       : "/admin/forgot-password"
                   }
                   onClick={onClose}
-                  className="text-xs text-brass-dark hover:underline"
+                  className="text-[11px] font-medium text-brass-dark hover:underline"
                 >
                   {t("login.forgot")}
                 </Link>
@@ -214,6 +226,7 @@ export default function LoginPage({
               <Button
                 type="submit"
                 variant="primary"
+                size={embedded ? "auth" : "md"}
                 className="w-full"
                 loading={submitting}
               >
@@ -225,8 +238,8 @@ export default function LoginPage({
       </AuthCardPanel>
 
       {isSeller ? (
-        <AuthFootnote>
-          {tSeller("auth.noAccount")}{" "}
+        <AuthFootnote compact={embedded}>
+          {tSeller("auth.dontHaveAccount")}{" "}
           <button
             type="button"
             onClick={onSwitchMode}
