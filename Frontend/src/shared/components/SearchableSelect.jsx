@@ -33,9 +33,10 @@ export const SearchableSelect = ({
   // Filter accordion rows: `autoOpen` opens the dropdown as soon as the
   // field appears, so one click on the row header expands the row AND
   // opens the dropdown   no second click on the field itself. These
-  // dropdowns also always open below the row, never above it (see
-  // updatePosition). Opt-in; every other use opens on trigger click
-  // and may flip above exactly as before.
+  // dropdowns open below the row whenever the list fits there, and
+  // only flip above it when space below is too small for a usable
+  // list (see updatePosition). Opt-in; every other use opens on
+  // trigger click and may flip above exactly as before.
   autoOpen = false,
   // Filter accordion rows: `hideTrigger` removes the placeholder field
   // entirely   clicking the row shows the dropdown list directly.
@@ -62,35 +63,44 @@ export const SearchableSelect = ({
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
 
-    const desiredHeight = 340;
+    // The panel is exactly as tall as the visible list: up to
+    // VISIBLE_ITEM_COUNT rows of ITEM_ROW_HEIGHT, including the
+    // clear/placeholder row when it renders.
+    const optionRowCount =
+      options.length + (allowClear && shownPlaceholder ? 1 : 0);
+    const desiredHeight =
+      Math.min(VISIBLE_ITEM_COUNT, Math.max(1, optionRowCount)) *
+      ITEM_ROW_HEIGHT;
     const spaceBelow = window.innerHeight - rect.bottom - 12;
     const spaceAbove = rect.top - 12;
-    // Filter accordion rows (`autoOpen`) always display the dropdown
-    // below the row   never flip above it. If space below is short,
-    // the panel height is capped to that space (no 120px floor) and
-    // the option list scrolls inside the panel instead.
+    // Prefer opening below the row. Flip above only when the list
+    // cannot fit below and there is more room above   e.g. the Year
+    // row, which sits last in the mobile filter window right above
+    // the fixed footer, where forcing the panel below squeezed it
+    // into a slim strip too short to select from.
     const openBelow =
-      autoOpen || spaceBelow >= desiredHeight || spaceBelow >= spaceAbove;
+      spaceBelow >= desiredHeight || spaceBelow >= spaceAbove;
 
     const availableSpace = openBelow ? spaceBelow : spaceAbove;
-    const maxHeight = Math.min(
-      desiredHeight,
-      autoOpen ? Math.max(0, availableSpace) : Math.max(120, availableSpace),
-    );
+    const maxHeight = Math.min(desiredHeight, Math.max(0, availableSpace));
 
     const width = Math.min(rect.width, window.innerWidth - 24);
     const left = Math.min(
       Math.max(12, rect.left),
       window.innerWidth - width - 12,
     );
+    const top = openBelow ? rect.bottom + 6 : rect.top - maxHeight - 6;
 
     setPosition({
-      top: openBelow ? rect.bottom + 6 : rect.top - maxHeight - 6,
+      top: Math.min(
+        Math.max(12, top),
+        Math.max(12, window.innerHeight - maxHeight - 12),
+      ),
       left,
       width,
       maxHeight,
     });
-  }, [autoOpen]);
+  }, [allowClear, options.length, shownPlaceholder]);
 
   const openDropdown = useCallback(() => {
     if (disabled) return;
