@@ -1,48 +1,53 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRightIcon,
-  AwardIcon,
-  BoltIcon,
   CheckIcon,
 } from "../../../shared/components/icons.jsx";
+import { useAuthModal } from "../../auth/shared/AuthModalContext.jsx";
+import { useSellerAuth } from "../../../store/auth/AuthContext.jsx";
 
-// ── The only two things to change when prices or contact change ────────────
-// WhatsApp number: the same official number already used in Footer.jsx.
-// Prices: $50 for 1 month and $90 for 2 months are the prices the owner
-// gave, with unlimited car listings. `was` is the regular price shown
-// struck through   $80 a month, so $160 for two months. If `was` changes,
-// change the "save" line for that plan in home.json to match.
-const MEMBERSHIP_WHATSAPP_NUMBER = "93770957493";
-
-const PLANS = [
-  { key: "oneMonth", price: 50, was: 80, limitedOffer: true, popular: false },
-  { key: "twoMonths", price: 90, was: 160, limitedOffer: false, popular: true },
-];
-
-const BENEFIT_KEYS = ["b1", "b2", "b3", "b4"];
-
+// Sell Your Car on Safar: create a seller account, verify it, then create
+// a listing. No pricing is shown here. The file and export keep their old
+// MembershipSection name so HomePage.jsx stays untouched.
+//
 // Theme-adaptive band artwork: the gradient is built from the site's own
-// CSS variables, so it flips with the theme toggle   a clear pale-blue wash
-// in light mode, fairly dark deep blue in dark mode   with no JavaScript
+// CSS variables, so it flips with the theme toggle, with no JavaScript
 // theme listener. The gradient mirrors in RTL, like the slider. The only
 // decoration on the band is the small halftone dots below.
 const BAND = (isRtl) =>
   `linear-gradient(to ${isRtl ? "left" : "right"}, var(--color-graphite-900) 0%, var(--color-brand-soft) 50%, var(--color-graphite-900) 100%)`;
 
+const STEP_KEYS = ["create", "verify", "listing"];
+const TRUST_KEYS = ["reviewed", "buyers", "support"];
+
+// **highlighted** words inside a translated string.
+const renderHighlighted = (text) =>
+  String(text)
+    .split(/(\*\*[^*]+\*\*)/g)
+    .filter(Boolean)
+    .map((part, index) =>
+      part.startsWith("**") && part.endsWith("**") ? (
+        <span key={index} className="font-semibold text-bone">
+          {part.slice(2, -2)}
+        </span>
+      ) : (
+        part
+      ),
+    );
+
 export const MembershipSection = () => {
   const { t, i18n } = useTranslation("home");
   const isRtl = i18n.dir() === "rtl";
+  const { openAuth } = useAuthModal();
+  const { isAuthenticated, isChecking } = useSellerAuth();
 
-  const planHref = (plan) =>
-    `https://wa.me/${MEMBERSHIP_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      t("membership.whatsappMessage", {
-        plan: t(`membership.plans.${plan.key}.name`),
-      }),
-    )}`;
+  const ctaClassName =
+    "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brass px-7 text-sm font-bold text-white shadow-premium transition-colors hover:bg-brass-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2";
 
   return (
     <section
-      aria-labelledby="membership-title"
+      aria-labelledby="sell-title"
       className="relative overflow-hidden border-y border-steel py-16 sm:py-24"
     >
       {/* Pale-blue band in light mode, deep-blue band in dark mode. */}
@@ -70,124 +75,93 @@ export const MembershipSection = () => {
 
       <div className="container-page relative z-10">
         <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-brass-dark">
+            {t("sell.eyebrow")}
+          </p>
           <h2
-            id="membership-title"
-            className="font-display text-xl font-bold leading-tight text-bone sm:text-2xl lg:text-3xl"
+            id="sell-title"
+            className="mt-3 font-display text-2xl font-bold leading-tight text-bone sm:text-3xl lg:text-4xl"
           >
-            {t("membership.title")}
+            {t("sell.title")}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-xs leading-relaxed text-ash sm:text-sm">
-            {t("membership.subtitle")}
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ash sm:text-base">
+            {renderHighlighted(t("sell.subtitle"))}
           </p>
         </div>
 
-        <div className="mx-auto mt-10 max-w-4xl sm:mt-12">
-          <h3 className="text-center text-xs font-semibold uppercase tracking-wider text-ash">
-            {t("membership.benefitsTitle")}
-          </h3>
-          <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-            {BENEFIT_KEYS.map((benefitKey) => (
-              <li key={benefitKey} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brass/10">
-                  <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                <span className="text-xs leading-relaxed text-bone sm:text-sm">
-                  {t(`membership.benefits.${benefitKey}`)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-5 sm:mt-12 md:grid-cols-2">
-          {PLANS.map((plan) => {
-            const popular = plan.popular;
-            return (
-              <div
-                key={plan.key}
-                className={
-                  popular
-                    ? "relative flex flex-col rounded-premium bg-[#2563EB] p-5 shadow-premium ring-1 ring-white/25 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6"
-                    : "card-light relative flex flex-col rounded-premium p-5 shadow-premium transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6"
-                }
+        <ol className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-5 sm:mt-12 md:grid-cols-3">
+          {STEP_KEYS.map((stepKey, index) => (
+            <li
+              key={stepKey}
+              className="card-light flex h-full flex-col rounded-premium p-6 shadow-card transition-shadow duration-300 hover:shadow-lift"
+            >
+              <span
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-brass font-display text-base font-bold text-white shadow-premium"
+                aria-hidden="true"
               >
-                {plan.limitedOffer && (
-                  <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#DC2626] px-3 py-1 text-xs font-semibold text-white">
-                    <BoltIcon
-                      className="h-3.5 w-3.5 text-white"
-                      aria-hidden="true"
-                    />
-                    {t("membership.limitedOffer")}
-                  </span>
-                )}
+                {index + 1}
+              </span>
+              <h3 className="mt-4 font-display text-lg font-bold text-card">
+                {t(`sell.steps.${stepKey}.title`)}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-card-muted">
+                {t(`sell.steps.${stepKey}.description`)}
+              </p>
+            </li>
+          ))}
+        </ol>
 
-                {popular && (
-                  <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">
-                    <AwardIcon
-                      className="h-3.5 w-3.5 text-white"
-                      aria-hidden="true"
-                    />
-                    {t("membership.popular")}
-                  </span>
-                )}
-
-                <h3
-                  className={`font-display text-lg font-bold ${popular ? "text-white" : "text-card"}`}
+        <div className="mt-10 text-center">
+          {isChecking ? (
+            <div
+              className="mx-auto h-12 w-56 animate-pulse rounded-xl bg-brass/15"
+              aria-hidden="true"
+            />
+          ) : isAuthenticated ? (
+            <Link to="/seller/listings/create" className={ctaClassName}>
+              {t("sell.ctaSignedIn")}
+              <ArrowRightIcon className="h-4 w-4 text-white" aria-hidden="true" />
+            </Link>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => openAuth("signUp")}
+                className={ctaClassName}
+              >
+                {t("sell.cta")}
+                <ArrowRightIcon
+                  className="h-4 w-4 text-white"
+                  aria-hidden="true"
+                />
+              </button>
+              <p className="mt-4 text-sm text-ash">
+                {t("sell.signInPrompt")}{" "}
+                <button
+                  type="button"
+                  onClick={() => openAuth("signIn")}
+                  className="font-bold text-brass-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
                 >
-                  {t(`membership.plans.${plan.key}.name`)}
-                </h3>
-
-                <p className="mt-3 flex items-baseline gap-2">
-                  <span
-                    className={`ltr-isolate text-lg font-semibold line-through ${popular ? "text-white/60" : "text-card-muted"}`}
-                  >
-                    ${plan.was}
-                  </span>
-                  <span
-                    className={`ltr-isolate font-display text-4xl font-bold ${popular ? "text-white" : "text-card"}`}
-                  >
-                    ${plan.price}
-                  </span>
-                  <span
-                    className={`text-sm ${popular ? "text-white/85" : "text-card-muted"}`}
-                  >
-                    {t(`membership.plans.${plan.key}.period`)}
-                  </span>
-                </p>
-
-                <p
-                  className={`mt-3 w-fit rounded-full px-3 py-1.5 text-xs font-semibold leading-snug ${popular ? "bg-white/15 text-white" : "bg-brass/10 text-brass-dark"}`}
-                >
-                  {t(`membership.plans.${plan.key}.save`)}
-                </p>
-
-                <div className="mt-auto pt-6">
-                  <a
-                    href={planHref(plan)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={
-                      "flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors " +
-                      (popular
-                        ? "bg-[#FFFFFF] text-[#1D4ED8] shadow-sm hover:bg-[#EFF6FF]"
-                        : "border border-brass/40 text-brass-dark hover:bg-brass/10")
-                    }
-                  >
-                    {t("membership.cta")}
-                    <ArrowRightIcon
-                      className={
-                        popular
-                          ? "h-4 w-4 text-[#1D4ED8]"
-                          : "h-4 w-4 text-brass-dark"
-                      }
-                      aria-hidden="true"
-                    />
-                  </a>
-                </div>
-              </div>
-            );
-          })}
+                  {t("sell.signIn")}
+                </button>
+              </p>
+            </>
+          )}
         </div>
+
+        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+          {TRUST_KEYS.map((trustKey) => (
+            <li
+              key={trustKey}
+              className="flex items-center gap-2 text-sm font-medium text-ash"
+            >
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brass/10">
+                <CheckIcon className="h-3 w-3" aria-hidden="true" />
+              </span>
+              {t(`sell.trust.${trustKey}`)}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

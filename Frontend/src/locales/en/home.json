@@ -21,41 +21,25 @@
     "sectionLabel": "Find your vehicle"
   },
   "why": {
-    "eyebrow": "Why Salar Motors",
-    "title": "Why Choose Salar Motors",
-    "subtitle": "We combine verified inventory, transparent pricing, and dedicated support to make importing your next car effortless.",
+    "eyebrow": "Why Safar",
+    "title": "Why Choose Safar",
+    "subtitle": "Verified inventory, transparent pricing and dedicated support.",
     "items": {
       "verified": {
-        "title": "Verified Vehicles",
-        "description": "Every listing is screened and verified so you can browse with complete confidence.",
-        "point1": "Screened listings",
-        "point2": "Verified details",
-        "point3": "Clear specifications",
-        "point4": "Browse with confidence"
+        "title": "Reviewed Listings",
+        "description": "Every listing is reviewed before it goes public, so you browse with confidence."
       },
       "inspection": {
-        "title": "Quality Inspection",
-        "description": "Detailed condition reports and transparent specs help you make informed decisions.",
-        "point1": "Condition reports",
-        "point2": "Transparent specs",
-        "point3": "Honest condition",
-        "point4": "Informed decisions"
+        "title": "Clear Vehicle Details",
+        "description": "Photos, specifications, price and location, honest details for informed decisions."
       },
       "import": {
-        "title": "Trusted Import Process",
-        "description": "From sourcing to delivery, our import process is built on reliability and trust.",
-        "point1": "Sourcing to delivery",
-        "point2": "From Dubai & America",
-        "point3": "Reliable process",
-        "point4": "Built on trust"
+        "title": "America & Dubai Imports",
+        "description": "From sourcing to delivery, a trusted import process built on reliability."
       },
       "support": {
         "title": "Customer Support",
-        "description": "Our dedicated team guides you through every step of your car buying journey.",
-        "point1": "Dedicated team",
-        "point2": "Guided every step",
-        "point3": "Search to handover",
-        "point4": "Answers to questions"
+        "description": "Our dedicated team guides you through every step of buying your car."
       }
     }
   },
@@ -132,42 +116,45 @@
     "emptyTitle": "No promoted vehicles yet",
     "emptyMessage": "Check back soon   new featured listings are added regularly."
   },
-  "membership": {
-    "eyebrow": "Membership",
-    "title": "Become a Safar Member",
-    "subtitle": "For a short time only, list unlimited cars for just $50 a month and reach buyers across Afghanistan. Choose the plan that fits you   our team guides you through the rest.",
-    "popular": "Most popular",
-    "limitedOffer": "Limited-time offer",
-    "cta": "Start Membership",
-    "note": "Choose a plan to start on WhatsApp   our team will confirm the next steps with you directly.",
-    "whatsappMessage": "Hello Safar, I want to become a member with the {{plan}} plan. Please share the next steps.",
-    "benefitsTitle": "Every membership includes",
-    "plans": {
-      "oneMonth": {
-        "name": "1 Month",
-        "period": "for 1 month",
-        "save": "Save $30"
+  "sell": {
+    "eyebrow": "For Sellers",
+    "title": "Sell Your Car on Safar",
+    "subtitle": "Create your seller account, complete verification, and publish your own listing for **buyers across Afghanistan**.",
+    "steps": {
+      "create": {
+        "title": "Create Your Account",
+        "description": "Sign up in minutes with your email or Google account."
       },
-      "twoMonths": {
-        "name": "2 Months",
-        "period": "for 2 months",
-        "save": "Save $70 on two months"
+      "verify": {
+        "title": "Verify Your Account",
+        "description": "Complete seller verification so buyers can trust your listings."
+      },
+      "listing": {
+        "title": "Create Your Listing",
+        "description": "Add your car's photos, price and details. After review, your listing goes live and buyers can contact you."
       }
     },
-    "benefits": {
-      "b1": "List unlimited cars to buyers across Afghanistan",
-      "b2": "Keep your listings visible for the full membership period",
-      "b3": "Direct support from the Safar team",
-      "b4": "A simple start   our team guides you step by step"
+    "cta": "Create Seller Account",
+    "ctaSignedIn": "Create Your Listing",
+    "signInPrompt": "Already have an account?",
+    "signIn": "Sign in",
+    "trust": {
+      "reviewed": "Reviewed listings",
+      "buyers": "Buyers across Afghanistan",
+      "support": "Safar team support"
     }
   },
   "whatIs": {
     "eyebrow": "About Safar",
     "title": "Afghanistan's Home For Imported Cars",
-    "p1": "Safar is a vehicle marketplace built for Afghanistan. We promote **newly imported vehicles**   whether a car is **on the way from Dubai or America**, wherever it is right now, or already arrived. If it is coming to Afghanistan, Safar promotes it.",
-    "p2": "We promote **all existing cars** and **all coming new cars**. Every listing carries detailed specifications, clear pricing and location information, so you can compare options side by side and decide with confidence   no guesswork, no hidden details.",
-    "p3": "Whether you need a **reliable daily driver**, a **luxury import** or a **family SUV**, Safar connects you with the vehicle   and the people you can trust, from first search to final handover.",
-    "cta": "View All Listings"
+    "p1": "Safar is a vehicle marketplace built for Afghanistan. We promote **newly imported vehicles** whether a car is **on the way from Dubai or America**, or already arrived.",
+    "p2": "Every listing carries clear specifications, pricing and location, so you can compare options side by side and decide with confidence.",
+    "checklist": {
+      "c1": "Cars in Afghanistan and cars on the way",
+      "c2": "Reviewed listings with price and location",
+      "c3": "Support from first search to handover"
+    },
+    "cta": "Browse All Cars"
   },
   "followUs": {
     "eyebrow": "Stay Connected",
