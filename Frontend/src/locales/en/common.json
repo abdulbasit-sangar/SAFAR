@@ -8,6 +8,10 @@
     "viewAll": "View all"
   },
   "carCard": {
+    "call": "Call",
+    "callSeller": "Call seller",
+    "chat": "Chat",
+    "chatSeller": "Chat with seller on WhatsApp",
     "nextImage": "View next image",
     "previousImage": "View previous image"
   },

@@ -10,6 +10,10 @@ import { getTheme, THEME_EVENT, THEMES } from "../../../shared/theme/theme.js";
 const HERO_IMAGE = "/Images/Slide1.jpg";
 const SLIDE_COUNT = 5;
 const AUTOPLAY_MS = 7000;
+// First load only: the first slide stays still for this long before the
+// normal 7-second autoplay begins, so the page does not start moving
+// immediately. Manual arrows/dots/swipe work right away.
+const INITIAL_DELAY_MS = 3000;
 
 const SLIDES = [
   {
@@ -218,6 +222,7 @@ export const HomeHeroSlider = () => {
   const [instant, setInstant] = useState(false);
   const [theme, setThemeState] = useState(getTheme);
   const [paused, setPaused] = useState(false);
+  const [autoplayStarted, setAutoplayStarted] = useState(false);
   const touchStartX = useRef(null);
 
   const isRtl = i18n.dir() === "rtl";
@@ -230,10 +235,16 @@ export const HomeHeroSlider = () => {
   const arrowsOnDark = SLIDES[active].variant === "dark" || isDarkSite;
   const arrowColorClass = arrowsOnDark ? "text-white" : "text-brand-navy";
 
-  const stepBy = (delta) => setPos((value) => advancePos(value, delta));
+  const stepBy = (delta) => {
+    setAutoplayStarted(true);
+    setPos((value) => advancePos(value, delta));
+  };
 
   // Dots jump straight to a slide.
-  const goTo = (index) => setPos(index + 1);
+  const goTo = (index) => {
+    setAutoplayStarted(true);
+    setPos(index + 1);
+  };
 
   // A clone has finished sliding into view: snap back to the identical
   // real slide with the transition off, so the loop continues without
@@ -284,7 +295,7 @@ export const HomeHeroSlider = () => {
       return undefined;
     }
 
-    if (paused) return undefined;
+    if (paused || !autoplayStarted) return undefined;
 
     const id = window.setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
@@ -292,7 +303,24 @@ export const HomeHeroSlider = () => {
     }, AUTOPLAY_MS);
 
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, [paused, autoplayStarted]);
+
+  // Initial wait on first load (see INITIAL_DELAY_MS). Reduced-motion
+  // users never get autoplay, exactly as before.
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return undefined;
+    }
+    const id = window.setTimeout(
+      () => setAutoplayStarted(true),
+      INITIAL_DELAY_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, []);
 
   const handleTouchStart = (event) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;

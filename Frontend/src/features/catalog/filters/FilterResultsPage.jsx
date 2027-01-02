@@ -724,7 +724,7 @@ export default function FilterResultsPage({
           <button
             type="button"
             onClick={handleInlineSearch}
-            className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-4 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:flex-none sm:gap-2 sm:px-5 sm:text-sm"
+            className="inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-4 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:flex-none sm:gap-2 sm:px-5 sm:text-sm lg:h-12 lg:px-6"
           >
             <SearchIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
             <span>{t("select.search", { ns: "common" })}</span>
@@ -740,7 +740,7 @@ export default function FilterResultsPage({
             // this same sheet, so this duplicate button is hidden there;
             // desktop keeps it exactly as before. The inline Search
             // button stays: it applies the inline fields, a different job.
-            className="hidden h-11 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:gap-2 sm:px-4 sm:text-sm lg:inline-flex"
+            className="hidden h-11 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:bg-brand-dark hover:shadow-[0_5px_18px_rgba(37,99,235,0.25)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[132px] sm:gap-2 sm:px-4 sm:text-sm lg:inline-flex lg:h-12 lg:min-w-[148px] lg:px-5"
           >
             <FilterIcon className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
             <span>

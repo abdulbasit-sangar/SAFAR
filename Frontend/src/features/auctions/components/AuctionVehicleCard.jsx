@@ -14,7 +14,7 @@ export const AuctionVehicleCard = ({ vehicle }) => {
   const image = getPrimaryImage(vehicle);
   const to = `/usa-auction-cars/${vehicle.slug || vehicle._id}`;
   return (
-    <article className="overflow-hidden rounded-premium-lg border border-card bg-card shadow-card transition-shadow hover:shadow-lg">
+    <article className="overflow-hidden rounded-premium-lg border border-card bg-card shadow-card transition-shadow duration-300 hover:shadow-card-hover">
       <Link
         to={to}
         className="block"

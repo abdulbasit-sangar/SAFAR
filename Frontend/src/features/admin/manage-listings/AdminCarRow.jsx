@@ -141,7 +141,7 @@ export const AdminCarRow = ({
 
   return (
     <>
-      <article className="rounded-2xl border border-card bg-card shadow-sm transition-all duration-200 hover:border-brass/35 hover:shadow-md">
+      <article className="rounded-2xl border border-card bg-card shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-brass/35 hover:shadow-card-hover">
         <div className="flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap sm:gap-4 sm:p-4">
           {/* Circular vehicle thumbnail */}
           <button

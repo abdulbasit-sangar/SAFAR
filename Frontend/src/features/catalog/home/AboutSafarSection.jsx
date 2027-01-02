@@ -61,7 +61,7 @@ const PictureCard = ({ item }) => {
   const Icon = item.icon;
 
   return (
-    <article className="card-light flex h-full flex-col overflow-hidden rounded-premium shadow-card transition-shadow duration-300 hover:shadow-lift">
+    <article className="card-light flex h-full flex-col overflow-hidden rounded-premium shadow-card transition-shadow duration-300 hover:shadow-card-hover">
       <div className="relative h-28 shrink-0 overflow-hidden sm:h-32">
         <img
           src={item.image}

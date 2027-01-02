@@ -43,7 +43,7 @@ export const MembershipSection = () => {
   const { isAuthenticated, isChecking } = useSellerAuth();
 
   const ctaClassName =
-    "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brass px-7 text-sm font-bold text-white shadow-premium transition-colors hover:bg-brass-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2";
+    "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brass px-5 text-[13px] font-bold text-white shadow-premium transition-colors hover:bg-brass-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 sm:h-12 sm:px-7 sm:text-sm";
 
   return (
     <section
@@ -93,10 +93,10 @@ export const MembershipSection = () => {
           {STEP_KEYS.map((stepKey, index) => (
             <li
               key={stepKey}
-              className="card-light flex h-full flex-col rounded-premium p-6 shadow-card transition-shadow duration-300 hover:shadow-lift"
+              className="card-light flex h-full flex-col rounded-premium p-6 shadow-card transition-shadow duration-300 hover:shadow-card-hover"
             >
               <span
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-brass font-display text-base font-bold text-white shadow-premium"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-brass font-display text-sm font-bold text-white shadow-premium"
                 aria-hidden="true"
               >
                 {index + 1}
@@ -114,7 +114,7 @@ export const MembershipSection = () => {
         <div className="mt-10 text-center">
           {isChecking ? (
             <div
-              className="mx-auto h-12 w-56 animate-pulse rounded-xl bg-brass/15"
+              className="mx-auto h-10 w-48 animate-pulse rounded-xl bg-brass/15 sm:h-12 sm:w-56"
               aria-hidden="true"
             />
           ) : isAuthenticated ? (

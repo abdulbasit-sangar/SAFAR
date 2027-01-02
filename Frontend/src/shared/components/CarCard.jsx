@@ -17,6 +17,8 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   HashIcon,
+  PhoneIcon,
+  WhatsappBrandIcon,
 } from "./icons.jsx";
 import { LOCATION_USA_AUCTION } from "../constants/locations.js";
 import { formatSaleTime } from "../utils/saleTime.js";
@@ -125,6 +127,62 @@ export const CarCard = ({
       </div>
     ) : null;
 
+
+  // Mobile Call / Chat buttons. Numbers come from the listing itself
+  // (Car.sellerPhone / Car.sellerWhatsapp, sent by the public card
+  // projections). Buttons render only when a usable number exists.
+  const digitsOnly = (phone) =>
+    (phone || "").replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+  const callDigits = digitsOnly(car.sellerPhone);
+  const whatsappDigits = digitsOnly(car.sellerWhatsapp || car.sellerPhone);
+  const hasCall = callDigits.replace("+", "").length >= 7;
+  const hasWhatsapp = whatsappDigits.replace("+", "").length >= 7;
+
+  // The whole card is a Link, so these are buttons (never nested anchors)
+  // that stop the card navigation before dialling / opening WhatsApp.
+  const handleCall = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    window.location.href = `tel:${callDigits}`;
+  };
+  const handleWhatsapp = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    window.open(
+      `https://wa.me/${whatsappDigits.replace("+", "")}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+
+  const contactButtons =
+    hasCall || hasWhatsapp ? (
+      <div className="mt-3 flex gap-2 lg:hidden">
+        {hasCall && (
+          <button
+            type="button"
+            onClick={handleCall}
+            aria-label={t("carCard.callSeller")}
+            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md bg-brand px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <PhoneIcon className="h-4 w-4 text-white" aria-hidden="true" />
+            {t("carCard.call")}
+          </button>
+        )}
+        {hasWhatsapp && (
+          <button
+            type="button"
+            onClick={handleWhatsapp}
+            aria-label={t("carCard.chatSeller")}
+            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#25D366] px-3 text-sm font-semibold text-white shadow-sm transition-[filter] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+          >
+            <WhatsappBrandIcon className="h-[18px] w-[18px]" />
+            {t("carCard.chat")}
+          </button>
+        )}
+      </div>
+    ) : null;
+
   useEffect(() => {
     setActiveImageIndex(0);
   }, [car?._id]);
@@ -156,8 +214,10 @@ export const CarCard = ({
         "border border-card bg-card",
         premium && "border-brass/20",
         "shadow-card",
-        "transition-all duration-300 ease-out",
-        "hover:-translate-y-1 hover:border-brass/40",
+        // Flat 2D card: hover adds a little shadow only. The card never
+        // moves, lifts or scales.
+        "transition-[box-shadow,border-color] duration-300 ease-out",
+        "hover:border-brass/40",
         "hover:shadow-card-hover",
         "focus-visible:outline-none focus-visible:ring-2",
         "focus-visible:ring-brass/50",
@@ -167,7 +227,9 @@ export const CarCard = ({
       <div
         className={clsx(
           "relative overflow-hidden bg-graphite-100",
-          compact ? "aspect-[16/10]" : "aspect-[4/3]",
+          compact
+            ? "aspect-[16/9] sm:aspect-[16/10]"
+            : "aspect-[16/10] sm:aspect-[4/3]",
         )}
       >
         {image ? (
@@ -188,8 +250,6 @@ export const CarCard = ({
             height={compact ? 300 : 360}
             className={clsx(
               "h-full w-full object-cover",
-              "transition-transform duration-700 ease-out",
-              "group-hover:scale-[1.045]",
               car.isSold && "grayscale-[35%] opacity-90",
             )}
           />
@@ -252,8 +312,8 @@ export const CarCard = ({
 
       {/* CONTENT */}
       {compact ? (
-        <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-          <p className="font-display text-xl font-bold leading-tight text-brass-dark">
+        <div className="flex flex-1 flex-col p-3 sm:p-4">
+          <p className="font-display text-lg font-bold leading-tight text-brass-dark sm:text-xl">
             {isUsa
               ? compactPrice(usaTotal, "USD")
               : compactPrice(car.price, car.currency)}
@@ -264,7 +324,7 @@ export const CarCard = ({
             </p>
           )}
 
-          <h3 className="mt-1.5 truncate font-display text-base font-bold leading-snug text-card">
+          <h3 className="mt-1.5 truncate font-display text-[15px] font-bold leading-snug text-card sm:text-base">
             {carTitle(car)}
           </h3>
 
@@ -326,11 +386,12 @@ export const CarCard = ({
             </div>
           )}
           {usaInfo}
+          {contactButtons}
         </div>
       ) : (
-        <div className={clsx("flex flex-1 flex-col p-4 sm:p-5")}>
+        <div className={clsx("flex flex-1 flex-col p-3.5 sm:p-5")}>
           <div className="min-w-0">
-            <h3 className="truncate font-display text-lg font-semibold leading-snug text-card">
+            <h3 className="truncate font-display text-base font-semibold leading-snug text-card sm:text-lg">
               {carTitle(car)}
             </h3>
 
@@ -404,6 +465,7 @@ export const CarCard = ({
             </div>
           )}
           {usaInfo}
+          {contactButtons}
         </div>
       )}
     </Link>

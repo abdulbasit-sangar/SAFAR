@@ -669,7 +669,7 @@ export const Navbar = () => {
                 value={keyword}
                 onChange={(event) => setKeyword(event.target.value)}
                 placeholder={t("nav.searchPlaceholder")}
-                className="h-10 w-40 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-64 2xl:w-96"
+                className="h-11 w-44 rounded-full border border-card bg-card ps-9 pe-3 text-sm text-bone outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ash/80 focus:border-brass focus:ring-2 focus:ring-brass/20 xl:w-72 2xl:w-[26rem]"
               />
             </form>
 

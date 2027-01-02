@@ -114,7 +114,7 @@ function OverviewCard({
   return (
     <div
       title={tooltip || label}
-      className="group min-w-0 cursor-default rounded-2xl border border-card bg-white/[0.025] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-brass/40 hover:bg-white/[0.055] hover:shadow-lg hover:shadow-black/10 sm:p-5"
+      className="group min-w-0 cursor-default rounded-2xl border border-card bg-white/[0.025] p-4 transition-[box-shadow,border-color,background-color] duration-200 hover:border-brass/40 hover:bg-white/[0.055] hover:shadow-card-hover sm:p-5"
     >
       <div className="mb-5 flex items-center justify-between">
         <div

@@ -55,7 +55,7 @@ export const UsaAuctionRow = ({ car }) => {
   )}`;
 
   return (
-    <article className="overflow-hidden rounded-xl border border-card bg-card shadow-card transition-all duration-300 hover:border-brass/40 hover:shadow-card-hover">
+    <article className="overflow-hidden rounded-xl border border-card bg-card shadow-card transition-[box-shadow,border-color] duration-300 hover:border-brass/40 hover:shadow-card-hover">
       <div className="flex flex-col sm:flex-row">
         {/* PHOTO   links to the detail page, like CarCard. */}
         <Link

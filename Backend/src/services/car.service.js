@@ -207,6 +207,8 @@ const runSaleTimePagedQuery = async (filter, skip, limit) => {
         bodyType: 1,
         vin: 1,
         registrationNumber: 1,
+        sellerPhone: 1,
+        sellerWhatsapp: 1,
         "images.url": 1,
         featured: 1,
         isSold: 1,
@@ -488,7 +490,7 @@ export const getAllCarsService = async (
     runPagedQuery(
       Car.find(filter)
         .select(
-          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber ${imageField} featured isSold features slug createdAt isHidden reviewStatus reviewReason ${PUBLIC_AUCTION_FIELDS}`,
+          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber sellerPhone sellerWhatsapp ${imageField} featured isSold features slug createdAt isHidden reviewStatus reviewReason ${PUBLIC_AUCTION_FIELDS}`,
         )
         .sort(sortOption)
         .skip(skip),
@@ -662,7 +664,7 @@ export const searchCarsService = async (query = {}) => {
     runPagedQuery(
       Car.find(filter)
         .select(
-          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
+          `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber sellerPhone sellerWhatsapp images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
         )
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip),
@@ -785,7 +787,7 @@ export const filterCarsService = async (query = {}) => {
       : runPagedQuery(
           Car.find(filter)
             .select(
-              `title brand model year price currency mileage mileageUnit province city fuelType bodyType vin registrationNumber images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
+              `title brand model year price currency mileage mileageUnit province city fuelType bodyType vin registrationNumber sellerPhone sellerWhatsapp images.url featured isSold slug createdAt ${PUBLIC_AUCTION_FIELDS}`,
             )
             .sort(sortOption)
             .skip(skip),
@@ -836,7 +838,7 @@ export const getSimilarCarsService = async (id) => {
 
   const cars = await Car.find(filter)
     .select(
-      `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
+      `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber sellerPhone sellerWhatsapp images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
     )
     .limit(6)
     .lean();
@@ -1310,7 +1312,7 @@ export const getFeaturedCarsService = async (limitNum = 8, province = "") => {
 
   const cars = await Car.find(filter)
     .select(
-      `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
+      `title brand model year price currency mileage mileageUnit province city fuelType vin registrationNumber sellerPhone sellerWhatsapp images.url featured isSold slug ${PUBLIC_AUCTION_FIELDS}`,
     )
     .sort({ createdAt: -1 })
     .limit(limitNum)

@@ -241,12 +241,12 @@
     color: var(--card-text);
   }
 
+  /* Flat 2D hover: a little shadow only, the card never moves. */
   .hover-lift {
-    @apply transition-all duration-300 ease-out;
+    @apply transition-shadow duration-300 ease-out;
   }
 
   .hover-lift:hover {
-    transform: translateY(-2px);
     box-shadow:
       0 6px 20px rgba(15, 23, 42, 0.08),
       0 1px 4px rgba(15, 23, 42, 0.04);

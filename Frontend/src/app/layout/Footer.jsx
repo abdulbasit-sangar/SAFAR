@@ -6,7 +6,6 @@ import {
   InstagramIcon,
   PhoneIcon,
 } from "../../shared/components/icons.jsx";
-import { LanguageSwitcher } from "../../shared/components/LanguageSwitcher.jsx";
 import {
   LOCATION_ON_THE_WAY,
   dubaiCarsPath,
@@ -259,22 +258,6 @@ export const Footer = () => {
               </a>
             </div>
 
-            {/* Language   in the empty space on the right side of the
-              desktop footer, aligned to the inline-end edge. The menu
-              opens upward (menuPlacement="up") and its end edge lines
-              up with the button, so it is never cut off at the bottom
-              or sides of the viewport. On mobile it sits below the
-              contact rows, aligned to the start like the rest of the
-              column. No tone prop: default theme-flipping tokens stay
-              readable in light and dark mode. */}
-            <div className="mt-6 flex lg:justify-end">
-              <LanguageSwitcher
-                className="w-fit"
-                menuAlign="end"
-                menuPlacement="up"
-                showLabelOnMobile
-              />
-            </div>
           </div>
         </div>
       </div>

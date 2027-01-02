@@ -8,6 +8,10 @@
     "viewAll": "دیدن همه"
   },
   "carCard": {
+    "call": "تماس",
+    "callSeller": "تماس با فروشنده",
+    "chat": "چت",
+    "chatSeller": "چت با فروشنده در واتس‌اپ",
     "nextImage": "دیدن تصویر بعدی",
     "previousImage": "دیدن تصویر قبلی"
   },
