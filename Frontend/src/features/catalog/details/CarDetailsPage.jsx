@@ -17,7 +17,6 @@ import { Skeleton } from "../../../shared/components/Skeleton.jsx";
 import { SellerCard } from "../../../shared/components/SellerCard.jsx";
 import { FeaturesList } from "../../../shared/components/FeaturesList.jsx";
 import { FavoriteButton } from "../../../shared/components/FavoriteButton.jsx";
-import { BackToCarsButton } from "../../../shared/components/BackToCarsButton.jsx";
 import {
   carTitle,
   formatPrice,
@@ -36,6 +35,7 @@ import {
   LayersIcon,
   CalendarIcon,
   BanknoteIcon,
+  BoltIcon,
 } from "../../../shared/components/icons.jsx";
 
 export default function CarDetailsPage() {
@@ -131,12 +131,22 @@ export default function CarDetailsPage() {
 
   const saleTime = isUsa ? formatSaleTime(car.saleTime) : "";
 
+  const hasFeatures = (car.features?.length ?? 0) > 0;
   const infoTabs = [
     {
       id: "specification",
       label: t("details.specification"),
       icon: ClipboardCheckIcon,
     },
+    ...(hasFeatures
+      ? [
+          {
+            id: "features",
+            label: t("features.title", { ns: "common" }),
+            icon: BoltIcon,
+          },
+        ]
+      : []),
     ...(isUsa
       ? [
           {
@@ -159,8 +169,9 @@ export default function CarDetailsPage() {
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
           {/* LEFT COLUMN */}
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <BackToCarsButton />
+            {/* No Cars/back button here: the clean top bar carries
+                only the back arrow on detail pages. */}
+            <div className="flex items-center justify-end mb-3">
               <FavoriteButton carId={car._id} className="shadow-lg" />
             </div>
 
@@ -190,9 +201,9 @@ export default function CarDetailsPage() {
                       aria-controls={`car-info-panel-${tab.id}`}
                       onClick={() => setActiveInfoTab(tab.id)}
                       className={`
-                        flex-1 min-w-0 flex flex-col sm:flex-row
+                        flex-1 min-w-0 flex h-11 flex-row
                         items-center justify-center gap-1.5 sm:gap-2
-                        px-3 sm:px-4 py-4 text-xs sm:text-sm
+                        px-2 sm:px-4 text-xs sm:text-sm
                         font-semibold whitespace-nowrap
                         border-b-2 transition-colors duration-200
                         ${
@@ -229,6 +240,29 @@ export default function CarDetailsPage() {
                     </div>
 
                     <SpecsGrid car={car} />
+                  </div>
+                )}
+
+                {/* FEATURES */}
+                {activeInfoTab === "features" && hasFeatures && (
+                  <div
+                    id="car-info-panel-features"
+                    role="tabpanel"
+                    aria-labelledby="car-info-tab-features"
+                  >
+                    <div className="flex items-center gap-2.5 mb-5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                        <BoltIcon className="h-[18px] w-[18px]" />
+                      </span>
+                      <h2 className="font-display text-lg font-semibold text-bone">
+                        {t("features.title", { ns: "common" })}
+                      </h2>
+                    </div>
+                    <FeaturesList
+                      embedded
+                      featureGroups={options?.featureGroups}
+                      selectedFeatures={car.features}
+                    />
                   </div>
                 )}
 
@@ -409,7 +443,7 @@ export default function CarDetailsPage() {
               )}
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-bone leading-tight">
+            <h1 className="font-display text-xl sm:text-2xl font-semibold text-bone leading-snug">
               {carTitle(car)}
             </h1>
 
@@ -420,8 +454,8 @@ export default function CarDetailsPage() {
               </p>
             )}
 
-            <div className="mt-6 glass-panel rounded-premium-lg px-6 py-5">
-              <p className="font-mono text-4xl text-brass-dark font-semibold">
+            <div className="mt-4 glass-panel rounded-premium-lg px-5 py-4">
+              <p className="font-mono text-2xl sm:text-3xl text-brass-dark font-semibold">
                 {isUsa
                   ? formatPrice(expenseTotals.totalEstimatedCost, "USD")
                   : formatPrice(car.price, car.currency)}
@@ -452,11 +486,6 @@ export default function CarDetailsPage() {
               </div>
             )}
 
-            <FeaturesList
-              featureGroups={options?.featureGroups}
-              selectedFeatures={car.features}
-            />
-
             {!isUsa && <SellerCard car={car} />}
           </div>
         </div>
@@ -468,6 +497,7 @@ export default function CarDetailsPage() {
           <CarSection
             containerClassName="container-listing"
             dense
+            compactHeading
             eyebrowBelow
             icon={LayersIcon}
             eyebrow={t("details.similarEyebrow")}

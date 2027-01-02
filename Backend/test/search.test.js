@@ -36,6 +36,8 @@ const matchesFilter = (doc, filter) => {
     } else if (cond !== null && typeof cond === "object") {
       for (const [op, arg] of Object.entries(cond)) {
         if (op === "$ne" && String(val) === String(arg)) return false;
+        if (op === "$in" && !arg.map(String).includes(String(val)))
+          return false;
       }
     } else if (String(val) !== String(cond)) return false;
   }
@@ -110,6 +112,57 @@ const docs = [
     isHidden: false,
     featured: false,
     createdAt: new Date("2026-01-01T00:00:00Z"),
+  },
+  {
+    _id: "car5",
+    title: "Honda Accord Dubai",
+    brand: "Honda",
+    model: "Accord",
+    year: 2021,
+    province: "Dubai",
+    city: "Dubai",
+    color: "Silver",
+    fuelType: "Petrol",
+    transmission: "Automatic",
+    bodyType: "Coupe",
+    vin: "1HGCM82633B009352",
+    isHidden: false,
+    featured: false,
+    createdAt: new Date("2026-01-05T00:00:00Z"),
+  },
+  {
+    _id: "car6",
+    title: "Honda Accord Herat",
+    brand: "Honda",
+    model: "Accord",
+    year: 2021,
+    province: "Afghanistan",
+    city: "Herat",
+    color: "Silver",
+    fuelType: "Petrol",
+    transmission: "Automatic",
+    bodyType: "Coupe",
+    vin: "1HGCM82633B009353",
+    isHidden: false,
+    featured: false,
+    createdAt: new Date("2026-01-06T00:00:00Z"),
+  },
+  {
+    _id: "car7",
+    title: "Honda Accord On Way",
+    brand: "Honda",
+    model: "Accord",
+    year: 2021,
+    province: "From Dubai to Herat",
+    city: "",
+    color: "Silver",
+    fuelType: "Petrol",
+    transmission: "Automatic",
+    bodyType: "Coupe",
+    vin: "1HGCM82633B009354",
+    isHidden: false,
+    featured: false,
+    createdAt: new Date("2026-01-07T00:00:00Z"),
   },
 ];
 
@@ -203,4 +256,20 @@ test("regex characters in the keyword are treated literally", async () => {
     () => searchCarsService({ keyword: "   ", page: 1, limit: 10 }),
     /Search keyword is required/,
   );
+});
+
+test("category scope searches only inside the selected tab", async () => {
+  installMocks();
+  const scoped = async (keyword, category) =>
+    (
+      await searchCarsService({ keyword, category, page: 1, limit: 10 })
+    ).cars.map((c) => c._id);
+  assert.deepEqual(await scoped("Honda", "dubai"), ["car5"]);
+  assert.deepEqual(await scoped("Honda", "imported"), ["car6"]);
+  assert.deepEqual(await scoped("Honda", "on-the-way"), ["car7"]);
+  assert.deepEqual(await scoped("Corolla", "usa-auction"), ["car4"]);
+  assert.deepEqual(await scoped("Corolla", "dubai"), []);
+  // All / unknown category keeps the original behaviour (no USA cars).
+  assert.deepEqual(await scoped("Corolla", "all"), ["car1"]);
+  assert.deepEqual(await scoped("Corolla", "nonsense"), ["car1"]);
 });

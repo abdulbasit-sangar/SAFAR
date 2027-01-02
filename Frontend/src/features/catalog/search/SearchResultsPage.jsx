@@ -12,13 +12,29 @@ import { CarSilhouetteIcon } from "../../../shared/components/icons.jsx";
 
 const LIMIT = 12;
 
-// Mounted only for a non-empty keyword; a new keyword resets the list.
-function SearchResultsList({ keyword }) {
+const SEARCH_CATEGORIES = [
+  "all",
+  "imported",
+  "dubai",
+  "on-the-way",
+  "usa-auction",
+];
+
+// Mounted only for a non-empty keyword; a new keyword or category
+// resets the list, so switching tabs never shows stale results from
+// the previous category.
+function SearchResultsList({ keyword, category }) {
   const { t } = useTranslation("catalog");
 
   const fetchBatch = useCallback(
-    (page) => searchCars({ keyword, page, limit: LIMIT }),
-    [keyword],
+    (page) =>
+      searchCars({
+        keyword,
+        page,
+        limit: LIMIT,
+        ...(category ? { category } : {}),
+      }),
+    [keyword, category],
   );
 
   const {
@@ -32,7 +48,7 @@ function SearchResultsList({ keyword }) {
     sentinelRef,
     retryInitial,
     retryLoadMore,
-  } = useInfiniteCars(fetchBatch, keyword);
+  } = useInfiniteCars(fetchBatch, `${category ?? ""}:${keyword}`);
 
   if (initialError) return <ErrorState onRetry={retryInitial} />;
 
@@ -81,6 +97,10 @@ export default function SearchResultsPage() {
   const { t } = useTranslation("catalog");
   const [searchParams] = useSearchParams();
   const keyword = searchParams.get("keyword") || "";
+  const rawCategory = searchParams.get("category") || "";
+  const category = SEARCH_CATEGORIES.includes(rawCategory)
+    ? rawCategory
+    : null;
   return (
     <div className="container-listing pb-10 pt-2.5 sm:pb-14 sm:pt-2.5 lg:pt-[68px]">
 
@@ -103,7 +123,7 @@ export default function SearchResultsPage() {
           description={t("search.promptDescription")}
         />
         ) : (
-        <SearchResultsList keyword={keyword} />
+        <SearchResultsList keyword={keyword} category={category} />
       )}
     </div>
   );

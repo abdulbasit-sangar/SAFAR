@@ -638,8 +638,23 @@ const buildTokenFilter = (token) => {
   return { $or };
 };
 
+// Tab-scoped search: the mobile search bar sends the selected category
+// tab so results never leak in from another category. Unknown/absent
+// category keeps the original all-catalog behaviour (USA Auction Cars
+// excluded, as on All Cars); the usa-auction scope is the one place
+// USA listings are searchable, matching their dedicated page.
+const SEARCH_CATEGORY_PROVINCES = {
+  imported: [LOCATION_AFGHANISTAN],
+  dubai: [LOCATION_DUBAI],
+  "on-the-way": [
+    LOCATION_ON_THE_WAY.AMERICA_TO_HERAT,
+    LOCATION_ON_THE_WAY.DUBAI_TO_HERAT,
+  ],
+  "usa-auction": [LOCATION_USA_AUCTION],
+};
+
 export const searchCarsService = async (query = {}) => {
-  const { keyword = "" } = query;
+  const { keyword = "", category = "" } = query;
   const { page, limit, skip } = parsePagination(query);
 
   if (!keyword.trim()) throw new ApiError(400, "Search keyword is required");
@@ -649,14 +664,17 @@ export const searchCarsService = async (query = {}) => {
   // each word lives in a different field. Capped so a pasted paragraph
   // cannot build an unbounded query.
   const tokens = keyword.trim().split(/\s+/).slice(0, 8);
+  const categoryProvinces = SEARCH_CATEGORY_PROVINCES[category];
   const filter = {
     isHidden: false,
     ...PUBLIC_REVIEW_FILTER,
     // Sponsored cars ARE included: the search page has no sponsored row
     // to duplicate, and excluding them made an exact search for a
     // sponsored car return nothing. USA Auction Cars stay excluded
-    // they live only on their dedicated page.
-    ...NOT_USA_AUCTION,
+    // unless the USA Auction tab scope asks for them explicitly.
+    ...(categoryProvinces
+      ? { province: { $in: categoryProvinces } }
+      : NOT_USA_AUCTION),
     $and: tokens.map(buildTokenFilter),
   };
 

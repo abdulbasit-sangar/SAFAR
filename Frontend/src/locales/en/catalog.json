@@ -149,7 +149,6 @@
   "infinite": {
     "loadingMore": "Loading more cars…",
     "loadMoreError": "Couldn't load more cars.",
-    "retry": "Retry",
-    "endOfResults": "You've seen all available cars."
+    "retry": "Retry"
   }
 }

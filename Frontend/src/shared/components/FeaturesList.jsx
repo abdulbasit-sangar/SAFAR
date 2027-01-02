@@ -9,7 +9,7 @@ import { CheckIcon, BoltIcon } from "./icons.jsx";
  * has no features (old listings created before this feature shipped simply
  * default to an empty array   see car.model.js).
  */
-export const FeaturesList = ({ featureGroups, selectedFeatures }) => {
+export const FeaturesList = ({ featureGroups, selectedFeatures, embedded = false }) => {
   const { t } = useTranslation();
   const label = useOptionLabel();
   const selected = new Set(selectedFeatures || []);
@@ -25,6 +25,42 @@ export const FeaturesList = ({ featureGroups, selectedFeatures }) => {
   if (!groups.length) return null;
 
   const total = groups.reduce((count, g) => count + g.features.length, 0);
+
+  // Embedded: rendered inside the detail page Specifications/Features
+  // tab panel, which already provides the panel, padding and heading.
+  if (embedded) {
+    return (
+      <div>
+        {groups.map((g, groupIndex) => (
+          <div key={g.group}>
+            {groupIndex > 0 && (
+              <div aria-hidden="true" className="border-t border-card my-5" />
+            )}
+            <p className="flex items-center gap-2 mb-2.5">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-brass shrink-0"
+              />
+              <span className="font-display text-[13px] font-bold text-bone uppercase tracking-wider">
+                {label("featureGroup", g.group)}
+              </span>
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {g.features.map((feature) => (
+                <li
+                  key={feature}
+                  className="chip-glass !px-3 !py-1.5 !text-[13px]"
+                >
+                  <CheckIcon className="h-3.5 w-3.5 text-icon-success shrink-0" />
+                  <span>{label("feature", feature)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="mt-8">

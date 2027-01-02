@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { WhatsappIcon, PhoneIcon, MapPinIcon } from "./icons.jsx";
+import { WhatsappBrandIcon, PhoneIcon, MapPinIcon } from "./icons.jsx";
 import { Button } from "./Button.jsx";
 
 /**
@@ -53,7 +53,7 @@ export const SellerCard = ({ car }) => {
               variant="primary"
               className="!bg-[#25D366] !text-white hover:!brightness-105"
             >
-              <WhatsappIcon className="w-4 h-4" />
+              <WhatsappBrandIcon className="h-5 w-5 shrink-0 text-white" />
               {t("seller.whatsapp")}
             </Button>
           )}

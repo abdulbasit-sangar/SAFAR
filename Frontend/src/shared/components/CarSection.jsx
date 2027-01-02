@@ -21,6 +21,7 @@ export const CarSection = ({
   containerClassName = "container-page",
   dense = false,
   eyebrowBelow = false,
+  compactHeading = false,
   icon: Icon,
 }) => {
   const { t } = useTranslation();
@@ -34,13 +35,20 @@ export const CarSection = ({
           )}
           <div className="flex items-center gap-2.5">
             {Icon && (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
-                <Icon className="h-[18px] w-[18px]" />
+              <span
+                className={clsx(
+                  "flex shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark",
+                  compactHeading ? "h-7 w-7 rounded-lg" : "h-9 w-9",
+                )}
+              >
+                <Icon className={compactHeading ? "h-4 w-4" : "h-[18px] w-[18px]"} />
               </span>
             )}
             <h2
               className={clsx(
-                "font-display text-3xl sm:text-4xl font-bold leading-tight",
+                compactHeading
+                  ? "font-display text-xl sm:text-2xl font-bold leading-tight"
+                  : "font-display text-3xl sm:text-4xl font-bold leading-tight",
                 dark ? "text-bone" : "text-section-light",
               )}
             >

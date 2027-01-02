@@ -3,8 +3,8 @@ import { Spinner } from "./Spinner.jsx";
 
 /**
  * Footer for an infinite-scrolling list: the observed sentinel, a compact
- * loading indicator, an error + Retry (existing cars stay visible), and a
- * quiet end-of-results message.
+ * loading indicator, and an error + Retry (existing cars stay
+ * visible). No end-of-results message: the list simply ends.
  */
 export const InfiniteScrollFooter = ({
   hasMore,
@@ -50,9 +50,5 @@ export const InfiniteScrollFooter = ({
     );
   }
 
-  return (
-    <p role="status" className="mt-10 text-center text-sm text-ash">
-      {t("infinite.endOfResults")}
-    </p>
-  );
+  return null;
 };

@@ -154,12 +154,12 @@ export const Footer = () => {
               <img
                 src={logoLight}
                 alt="Safar"
-                className="logo-light h-9 w-auto object-contain sm:h-10"
+                className="logo-light h-7 w-auto object-contain sm:h-8"
               />
               <img
                 src={logoDark}
                 alt="Safar"
-                className="logo-dark h-9 w-auto object-contain sm:h-10"
+                className="logo-dark h-7 w-auto object-contain sm:h-8"
               />
             </Link>
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../../i18n/useLanguage.js";
@@ -13,19 +13,25 @@ import {
   buildSrcSet,
 } from "../../../shared/utils/imagekit.js";
 
-// Above this many photos, the mosaic caps at MOSAIC_TILE_COUNT tiles and the
-// last one gets a "+N" overlay instead of trying to cram every photo in.
-const MOSAIC_TILE_COUNT = 6;
-
 export const ImageGallery = ({ images = [], title }) => {
   const { t } = useTranslation("catalog");
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const thumbsRef = useRef(null);
 
-  const openLightboxAt = (index) => {
-    setActive(index);
-    setLightboxOpen(true);
-  };
+  // A different vehicle (e.g. via Similar Listings) starts on its
+  // first photo, never on a stale index from the previous car.
+  useEffect(() => {
+    setActive(0);
+    setLightboxOpen(false);
+  }, [images]);
+
+  // Keep the selected thumbnail visible inside the scrollable row.
+  useEffect(() => {
+    thumbsRef.current
+      ?.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
 
   if (!images.length) {
     return (
@@ -35,89 +41,80 @@ export const ImageGallery = ({ images = [], title }) => {
     );
   }
 
-  // A single photo doesn't benefit from a mosaic   just show it full-size.
-  if (images.length === 1) {
-    return (
-      <>
-        <button
-          type="button"
-          onClick={() => openLightboxAt(0)}
-          aria-label={t("gallery.viewFullScreen")}
-          className="relative block w-full bg-graphite-100 border border-card rounded-premium overflow-hidden aspect-[4/3] sm:aspect-[16/10] shadow-card cursor-zoom-in"
-        >
-          <img
-            src={optimizedImageUrl(images[0]?.url, { width: 900 })}
-            srcSet={buildSrcSet(images[0]?.url, [480, 640, 900, 1200])}
-            sizes="(min-width: 1024px) 640px, 100vw"
-            alt={title}
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-contain mx-auto"
-          />
-        </button>
-
-        {lightboxOpen && (
-          <ImageLightbox
-            images={images}
-            title={title}
-            active={active}
-            onChangeActive={setActive}
-            onClose={() => setLightboxOpen(false)}
-          />
-        )}
-      </>
-    );
-  }
-
-  const visibleTiles = images.slice(0, MOSAIC_TILE_COUNT);
-  const remainingCount = images.length - MOSAIC_TILE_COUNT;
-  const showMoreOverlay = remainingCount > 0;
+  const activeImage = images[Math.min(active, images.length - 1)];
 
   return (
     <div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-        {visibleTiles.map((img, i) => {
-          const isLastTile = showMoreOverlay && i === visibleTiles.length - 1;
-          return (
+      {/* Main image: object-contain inside a fixed aspect frame, so
+          the vehicle is never stretched, cropped or distorted.
+          Clicking opens the existing full-screen viewer. */}
+      <button
+        type="button"
+        onClick={() => setLightboxOpen(true)}
+        aria-label={t("gallery.viewFullScreen")}
+        className="relative block w-full bg-graphite-100 border border-card rounded-premium overflow-hidden aspect-[4/3] sm:aspect-[16/10] shadow-card cursor-zoom-in"
+      >
+        <img
+          key={activeImage?.public_id || active}
+          src={optimizedImageUrl(activeImage?.url, { width: 900 })}
+          srcSet={buildSrcSet(activeImage?.url, [480, 640, 900, 1200])}
+          sizes="(min-width: 1024px) 640px, 100vw"
+          alt={t("gallery.imageAlt", {
+            title,
+            index: active + 1,
+            total: images.length,
+          })}
+          loading="eager"
+          decoding="async"
+          className="w-full h-full object-contain mx-auto"
+        />
+        {images.length > 1 && (
+          <span className="ltr-isolate absolute bottom-3 end-3 chip-glass !bg-black/45 !border-white/20 !text-white font-mono normal-case tracking-normal">
+            {active + 1} / {images.length}
+          </span>
+        )}
+      </button>
+
+      {/* Thumbnail row directly below the main image: every photo,
+          horizontally scrollable both ways, comfortable touch size,
+          selected thumbnail ringed in brand blue. */}
+      {images.length > 1 && (
+        <div
+          ref={thumbsRef}
+          className="mt-2.5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="listbox"
+          aria-label={t("gallery.viewerLabel", { title })}
+        >
+          {images.map((img, i) => (
             <button
               key={img.public_id || i}
               type="button"
-              onClick={() => openLightboxAt(i)}
-              aria-label={
-                isLastTile
-                  ? t("gallery.viewAll", { count: images.length })
-                  : t("gallery.viewImage", {
-                      index: i + 1,
-                      total: images.length,
-                    })
-              }
-              className="relative aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden bg-graphite-100 border border-card shadow-card cursor-zoom-in group"
+              role="option"
+              aria-selected={i === active}
+              data-active={i === active}
+              onClick={() => setActive(i)}
+              aria-label={t("gallery.viewImage", {
+                index: i + 1,
+                total: images.length,
+              })}
+              className={clsx(
+                "relative h-14 w-[4.5rem] shrink-0 overflow-hidden rounded-lg border-2 bg-graphite-100 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass sm:h-16 sm:w-24",
+                i === active
+                  ? "border-brass opacity-100 shadow-sm"
+                  : "border-transparent opacity-70 hover:opacity-100",
+              )}
             >
               <img
-                src={optimizedImageUrl(img.url, { width: 480 })}
-                srcSet={buildSrcSet(img.url, [320, 480, 640])}
-                sizes="(min-width: 1024px) 300px, 45vw"
-                alt={t("gallery.imageAlt", {
-                  title,
-                  index: i + 1,
-                  total: images.length,
-                })}
-                loading={i === 0 ? "eager" : "lazy"}
+                src={optimizedImageUrl(img.url, { width: 192 })}
+                alt=""
+                loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                className="block h-full w-full object-cover"
               />
-
-              {isLastTile && (
-                <div className="absolute inset-0 bg-graphite/60 flex items-center justify-center">
-                  <span className="text-white font-display text-lg sm:text-xl font-semibold">
-                    <span dir="ltr">+{remainingCount}</span>
-                  </span>
-                </div>
-              )}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
       {lightboxOpen && (
         <ImageLightbox

@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { PublicLayout } from "../layout/PublicLayout.jsx";
+import { ScrollRestoration } from "../../shared/components/ScrollRestoration.jsx";
 import { AuthLayout } from "../layout/AuthLayout.jsx";
 import { AdminLayout } from "../layout/AdminLayout.jsx";
 import { GuestOnlyRoute } from "./GuestOnlyRoute.jsx";
@@ -147,6 +148,7 @@ const AuthEntryRedirect = ({ mode }) => {
 
 export const AppRouter = () => (
   <BrowserRouter>
+    <ScrollRestoration />
     <AuthModalProvider>
       <Routes>
         {/* ── Public site ─────────────────────────────────────────────── */}
