@@ -76,10 +76,10 @@ export default function CarDetailsPage() {
 
   if (carLoading) {
     return (
-      <div className="container-listing pb-10 pt-2.5 sm:pb-14 sm:pt-2.5 lg:pt-[68px]">
+      <div className="container-listing max-[639px]:px-3 pb-8 pt-2 sm:pb-14 sm:pt-2.5 lg:pt-[68px]">
         <Skeleton className="h-4 w-24 mb-6" />
-        <div className="grid lg:grid-cols-2 gap-10">
-          <Skeleton className="aspect-[4/3] sm:aspect-[16/10] w-full rounded-premium-lg" />
+        <div className="grid lg:grid-cols-2 gap-5 sm:gap-10">
+          <Skeleton className="aspect-[16/10] w-full rounded-premium-lg" />
           <div className="space-y-4">
             <Skeleton className="h-10 w-3/4" />
             <Skeleton className="h-6 w-1/2" />
@@ -165,13 +165,13 @@ export default function CarDetailsPage() {
 
   return (
     <div>
-      <div className="container-listing pb-8 pt-2.5 sm:pb-10 sm:pt-2.5 lg:pt-[68px]">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+      <div className="container-listing max-[639px]:px-3 pb-6 pt-2 sm:pb-10 sm:pt-2.5 lg:pt-[68px]">
+        <div className="grid min-w-0 lg:grid-cols-2 gap-5 sm:gap-10 lg:gap-14 items-start">
           {/* LEFT COLUMN */}
-          <div>
+          <div className="min-w-0">
             {/* No Cars/back button here: the clean top bar carries
                 only the back arrow on detail pages. */}
-            <div className="flex items-center justify-end mb-3">
+            <div className="flex items-center justify-end mb-2 sm:mb-3">
               <FavoriteButton carId={car._id} className="shadow-lg" />
             </div>
 
@@ -180,7 +180,7 @@ export default function CarDetailsPage() {
             </div>
 
             {/* COMBINED VEHICLE INFORMATION TABS */}
-            <div className="mt-8 glass-panel rounded-premium-lg overflow-hidden">
+            <div className="mt-5 sm:mt-8 glass-panel rounded-premium-lg overflow-hidden">
               {/* TAB BUTTONS */}
               <div
                 className="flex border-b border-card overflow-x-auto"
@@ -221,7 +221,7 @@ export default function CarDetailsPage() {
               </div>
 
               {/* TAB CONTENT */}
-              <div className="p-5 sm:p-6">
+              <div className="p-4 sm:p-6">
                 {/* SPECIFICATION */}
                 {activeInfoTab === "specification" && (
                   <div
@@ -229,12 +229,12 @@ export default function CarDetailsPage() {
                     role="tabpanel"
                     aria-labelledby="car-info-tab-specification"
                   >
-                    <div className="flex items-center gap-2.5 mb-5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                    <div className="flex items-center gap-2 sm:gap-2.5 mb-4 sm:mb-5">
+                      <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
                         <ClipboardCheckIcon className="h-[18px] w-[18px]" />
                       </span>
 
-                      <h2 className="font-display text-lg font-semibold text-bone">
+                      <h2 className="font-display text-base sm:text-lg font-semibold text-bone">
                         {t("details.specification")}
                       </h2>
                     </div>
@@ -250,11 +250,11 @@ export default function CarDetailsPage() {
                     role="tabpanel"
                     aria-labelledby="car-info-tab-features"
                   >
-                    <div className="flex items-center gap-2.5 mb-5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                    <div className="flex items-center gap-2 sm:gap-2.5 mb-4 sm:mb-5">
+                      <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
                         <BoltIcon className="h-[18px] w-[18px]" />
                       </span>
-                      <h2 className="font-display text-lg font-semibold text-bone">
+                      <h2 className="font-display text-base sm:text-lg font-semibold text-bone">
                         {t("features.title", { ns: "common" })}
                       </h2>
                     </div>
@@ -273,12 +273,12 @@ export default function CarDetailsPage() {
                     role="tabpanel"
                     aria-labelledby="car-info-tab-auction"
                   >
-                    <div className="flex items-center gap-2.5 mb-5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                    <div className="flex items-center gap-2 sm:gap-2.5 mb-4 sm:mb-5">
+                      <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
                         <CalendarIcon className="h-[18px] w-[18px]" />
                       </span>
 
-                      <h2 className="font-display text-lg font-semibold text-bone">
+                      <h2 className="font-display text-base sm:text-lg font-semibold text-bone">
                         {t("details.auctionTitle")}
                       </h2>
                     </div>
@@ -347,12 +347,12 @@ export default function CarDetailsPage() {
                     role="tabpanel"
                     aria-labelledby="car-info-tab-expenses"
                   >
-                    <div className="flex items-center gap-2.5 mb-5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+                    <div className="flex items-center gap-2 sm:gap-2.5 mb-4 sm:mb-5">
+                      <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
                         <BanknoteIcon className="h-[18px] w-[18px]" />
                       </span>
 
-                      <h2 className="font-display text-lg font-semibold text-bone">
+                      <h2 className="font-display text-base sm:text-lg font-semibold text-bone">
                         {t("details.expensesTitle")}
                       </h2>
                     </div>
@@ -430,8 +430,8 @@ export default function CarDetailsPage() {
           </div>
 
           {/* RIGHT COLUMN */}
-          <div>
-            <div className="flex items-center gap-2 flex-wrap mb-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap mb-2 sm:mb-3">
               {car.isSold && (
                 <Badge variant="danger">
                   {t("sold.label", { ns: "common" })}
@@ -443,19 +443,19 @@ export default function CarDetailsPage() {
               )}
             </div>
 
-            <h1 className="font-display text-xl sm:text-2xl font-semibold text-bone leading-snug">
+            <h1 className="font-display text-lg sm:text-2xl font-semibold text-bone leading-snug break-words">
               {carTitle(car)}
             </h1>
 
             {location && (
-              <p className="flex items-center gap-1.5 text-ash text-sm mt-2">
+              <p className="flex items-center gap-1.5 text-ash text-[13px] sm:text-sm mt-1.5 sm:mt-2">
                 <MapPinIcon className="w-4 h-4" />
                 {location}
               </p>
             )}
 
-            <div className="mt-4 glass-panel rounded-premium-lg px-5 py-4">
-              <p className="font-mono text-2xl sm:text-3xl text-brass-dark font-semibold">
+            <div className="mt-3 sm:mt-4 glass-panel rounded-premium-lg px-4 py-3 sm:px-5 sm:py-4">
+              <p className="font-mono text-xl sm:text-3xl text-brass-dark font-semibold">
                 {isUsa
                   ? formatPrice(expenseTotals.totalEstimatedCost, "USD")
                   : formatPrice(car.price, car.currency)}
@@ -469,18 +469,18 @@ export default function CarDetailsPage() {
             </div>
 
             {car.description && (
-              <div className="mt-8 glass-panel rounded-premium-lg p-5 sm:p-6">
-                <div className="flex items-center gap-2.5 mb-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
+              <div className="mt-5 sm:mt-8 glass-panel rounded-premium-lg p-4 sm:p-6">
+                <div className="flex items-center gap-2 sm:gap-2.5 mb-3 sm:mb-4">
+                  <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-brass/20 bg-brass/10 text-brass-dark">
                     <CommentIcon className="h-[18px] w-[18px]" />
                   </span>
 
-                  <h2 className="font-display text-lg font-semibold text-bone">
+                  <h2 className="font-display text-base sm:text-lg font-semibold text-bone">
                     {t("details.description")}
                   </h2>
                 </div>
 
-                <p className="text-ash text-sm leading-relaxed whitespace-pre-line">
+                <p className="text-ash text-[13px] sm:text-sm leading-relaxed whitespace-pre-line break-words">
                   {car.description}
                 </p>
               </div>

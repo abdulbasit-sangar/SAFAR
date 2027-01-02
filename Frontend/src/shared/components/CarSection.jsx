@@ -26,9 +26,9 @@ export const CarSection = ({
 }) => {
   const { t } = useTranslation();
   return (
-  <section className={clsx(dark ? "" : `${containerClassName} py-12 sm:py-16`)}>
+  <section className={clsx(dark ? "" : `${containerClassName} ${compactHeading ? "max-[639px]:px-3 py-8" : "py-12"} sm:py-16`)}>
     <div className={clsx(dark && containerClassName)}>
-      <div className="flex items-end justify-between mb-8 sm:mb-10">
+      <div className={clsx("flex items-end justify-between sm:mb-10", compactHeading ? "mb-5" : "mb-8")}>
         <div>
           {eyebrow && !eyebrowBelow && (
             <p className="section-eyebrow">{eyebrow}</p>
@@ -47,7 +47,7 @@ export const CarSection = ({
             <h2
               className={clsx(
                 compactHeading
-                  ? "font-display text-xl sm:text-2xl font-bold leading-tight"
+                  ? "font-display text-lg sm:text-2xl font-bold leading-tight"
                   : "font-display text-3xl sm:text-4xl font-bold leading-tight",
                 dark ? "text-bone" : "text-section-light",
               )}

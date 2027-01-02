@@ -30,20 +30,20 @@ export const SellerCard = ({ car }) => {
   if (!hasWhatsapp && !hasCall && !sellerLocation) return null;
 
   return (
-    <div className="mt-8 glass-panel rounded-premium-lg p-5 sm:p-6">
-      <h2 className="font-display text-lg font-semibold text-bone mb-4">
+    <div className="mt-5 sm:mt-8 glass-panel rounded-premium-lg p-4 sm:p-6">
+      <h2 className="font-display text-base sm:text-lg font-semibold text-bone mb-3 sm:mb-4">
         {t("seller.title")}
       </h2>
 
       {sellerLocation && (
-        <p className="flex items-center gap-1.5 text-ash text-sm mb-4">
+        <p className="flex items-center gap-1.5 text-ash text-[13px] sm:text-sm mb-3 sm:mb-4">
           <MapPinIcon className="w-4 h-4" />
           {sellerLocation}
         </p>
       )}
 
       {(hasWhatsapp || hasCall) && (
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid sm:grid-cols-2 gap-2.5 sm:gap-3">
           {hasWhatsapp && (
             <Button
               as="a"

@@ -27,12 +27,12 @@ import {
 const SpecCell = ({ icon: Icon, label, value }) => {
   if (value === null || value === undefined || value === "") return null;
   return (
-    <div className="flex items-center justify-between gap-4 py-3 border-b border-card">
-      <span className="flex items-center gap-2 text-ash text-xs uppercase tracking-wider">
+    <div className="flex min-w-0 items-center justify-between gap-3 sm:gap-4 py-2.5 sm:py-3 border-b border-card">
+      <span className="flex min-w-0 items-center gap-1.5 sm:gap-2 text-ash text-[11px] sm:text-xs uppercase tracking-wider">
         {Icon && <Icon className="w-4 h-4 text-icon-accent shrink-0" />}
         {label}
       </span>
-      <span className="text-bone text-sm font-mono text-end">{value}</span>
+      <span className="min-w-0 break-words text-bone text-[13px] sm:text-sm font-mono text-end">{value}</span>
     </div>
   );
 };

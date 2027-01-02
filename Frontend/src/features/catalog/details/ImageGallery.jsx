@@ -35,7 +35,7 @@ export const ImageGallery = ({ images = [], title }) => {
 
   if (!images.length) {
     return (
-      <div className="aspect-[4/3] sm:aspect-[16/10] bg-graphite-100 border border-card rounded-premium flex items-center justify-center text-steel">
+      <div className="aspect-[16/10] bg-graphite-100 border border-card rounded-premium flex items-center justify-center text-steel">
         <CarSilhouetteIcon className="w-24 h-14 text-icon-secondary" />
       </div>
     );
@@ -52,7 +52,7 @@ export const ImageGallery = ({ images = [], title }) => {
         type="button"
         onClick={() => setLightboxOpen(true)}
         aria-label={t("gallery.viewFullScreen")}
-        className="relative block w-full bg-graphite-100 border border-card rounded-premium overflow-hidden aspect-[4/3] sm:aspect-[16/10] shadow-card cursor-zoom-in"
+        className="relative block w-full max-w-full bg-graphite-100 border border-card rounded-premium overflow-hidden aspect-[16/10] shadow-card cursor-zoom-in"
       >
         <img
           key={activeImage?.public_id || active}
@@ -81,7 +81,7 @@ export const ImageGallery = ({ images = [], title }) => {
       {images.length > 1 && (
         <div
           ref={thumbsRef}
-          className="mt-2.5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-2 sm:mt-2.5 flex max-w-full gap-1.5 sm:gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="listbox"
           aria-label={t("gallery.viewerLabel", { title })}
         >
@@ -98,7 +98,7 @@ export const ImageGallery = ({ images = [], title }) => {
                 total: images.length,
               })}
               className={clsx(
-                "relative h-14 w-[4.5rem] shrink-0 overflow-hidden rounded-lg border-2 bg-graphite-100 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass sm:h-16 sm:w-24",
+                "relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-graphite-100 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass sm:h-16 sm:w-24",
                 i === active
                   ? "border-brass opacity-100 shadow-sm"
                   : "border-transparent opacity-70 hover:opacity-100",
